@@ -1,16 +1,53 @@
 name: EAS Update
 
+# Pull requests: run the checks, so a broken PR shows a red ✗ before merging.
+# Pushes to main (merged PRs): run the checks, then publish an EAS Update to
+# the "preview" branch only if they pass.
 on:
   push:
     branches: [main]
+  pull_request:
 
 concurrency:
   group: eas-update-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  check:
+    name: Type check, lint, tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: porcupine-pen
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: porcupine-pen/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
   update:
     name: Publish EAS Update (preview)
+    needs: check
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
       contents: read

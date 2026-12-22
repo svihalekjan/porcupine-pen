@@ -48,6 +48,12 @@
         "projectId": "fae4b0dc-dc32-40ce-b53b-350deaade7f9"
       }
     },
-    "owner": "svihalekjan"
+    "owner": "svihalekjan",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/fae4b0dc-dc32-40ce-b53b-350deaade7f9"
+    }
   }
 }

@@ -1,4 +1,4 @@
-import { getHint, type Hint } from '@/core/assist';
+import { applyExplanation, explainNextStep, focusCells, targetCells, type Explanation } from '@/core/explain';
 import { createEmptyBoard, createPuzzle } from '@/core/puzzle';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { isSolved } from '@/core/validator';
@@ -6,8 +6,19 @@ import type { SavedGame } from '@/services/storage';
 
 const HISTORY_LIMIT = 200;
 
-/** A hint currently shown to the player (never `none`). */
-export type ActiveHint = Exclude<Hint, { kind: 'none' }>;
+/**
+ * A hint currently shown to the player: the explained step, which cells to
+ * highlight, and the board it was computed for. Tapping Hint again while the
+ * board is unchanged applies the step.
+ */
+export interface ActiveHint {
+  readonly explanation: Exclude<Explanation, { kind: 'none' }>;
+  /** Where to look (softly highlighted). */
+  readonly focus: readonly CellIndex[];
+  /** What the conclusion is about (outlined). */
+  readonly targets: readonly CellIndex[];
+  readonly board: Board;
+}
 
 export interface GameState {
   readonly level: LevelDefinition;
@@ -179,15 +190,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'hint': {
       if (state.solved) return state;
-      const hint = getHint(puzzleFor(state.level), state.board);
-      if (hint.kind === 'none') return state;
-      if (hint.kind === 'reveal') {
-        const board = [...state.board];
-        board[hint.cell] = 'porcupine';
-        return commit(state, board, action.now, null, hint);
+      // Second tap on an unchanged board: carry out the explained step.
+      if (state.hint && state.hint.board === state.board) {
+        return commit(state, applyExplanation(state.board, state.hint.explanation), action.now);
       }
-      // Mistakes are only pointed out; the player fixes them.
-      return { ...state, hint };
+      const puzzle = puzzleFor(state.level);
+      const explanation = explainNextStep(puzzle, state.board);
+      if (explanation.kind === 'none') return state;
+      return {
+        ...state,
+        hint: {
+          explanation,
+          focus: focusCells(puzzle, explanation),
+          targets: targetCells(explanation),
+          board: state.board,
+        },
+      };
     }
     case 'dismissHint':
       return state.hint ? { ...state, hint: null } : state;

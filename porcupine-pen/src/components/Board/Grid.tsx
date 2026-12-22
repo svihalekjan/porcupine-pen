@@ -16,7 +16,10 @@ interface GridProps {
   readonly board: Board;
   readonly conflicts: ReadonlySet<CellIndex>;
   readonly autoMarks: ReadonlySet<CellIndex>;
-  readonly hintCell: CellIndex | null;
+  /** Cells the current hint asks the player to look at (the rest of the board is faded). */
+  readonly hintFocus: readonly CellIndex[];
+  /** Cells the current hint's conclusion is about (outlined). */
+  readonly hintTargets: readonly CellIndex[];
   /** Side length of the whole board in points. */
   readonly boardSize: number;
   readonly onTap: (cell: CellIndex) => void;
@@ -75,7 +78,8 @@ export function Grid({
   board,
   conflicts,
   autoMarks,
-  hintCell,
+  hintFocus,
+  hintTargets,
   boardSize,
   onTap,
   onDragMark,
@@ -111,6 +115,10 @@ export function Grid({
     });
     return result;
   }, [puzzle, board]);
+  const focusSet = useMemo(() => new Set(hintFocus), [hintFocus]);
+  const targetSet = useMemo(() => new Set(hintTargets), [hintTargets]);
+  // While a hint is shown, everything it isn't about is faded (a spotlight).
+  const hintActive = focusSet.size + targetSet.size > 0;
   const handlers = usePointerDrag({ size, cellSize, onTap, onDrag: onDragMark });
 
   return (
@@ -125,7 +133,7 @@ export function Grid({
           state={state}
           conflict={conflicts.has(i)}
           autoMarked={autoMarks.has(i)}
-          hinted={hintCell === i}
+          hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : hintActive ? 'dim' : null}
           baby={babies.has(i)}
           size={cellSize}
           color={regionColor(theme, puzzle.regionOf[i])}

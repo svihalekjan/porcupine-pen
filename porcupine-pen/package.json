@@ -45,10 +45,11 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "expo lint",
-    "generate-packs": "tsx scripts/generate-packs.ts",
     "test": "node --import tsx --test \"tests/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint && npm test"
+    "check": "npm run typecheck && npm run lint && npm test",
+    "generate-pool": "tsx scripts/generate-pool.ts",
+    "validate-pool": "tsx scripts/validate-pool.ts"
   },
   "private": true
 }

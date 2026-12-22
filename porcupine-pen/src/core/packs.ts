@@ -41,21 +41,26 @@ export const DIFFICULTY_LABEL: Readonly<Record<Difficulty, string>> = {
   hard: 'Hard',
 };
 
-/** Levels per pack: ten easy, ten medium, ten hard, in that order. */
-export const LEVELS_PER_PACK = 30;
-const BAND = LEVELS_PER_PACK / DIFFICULTIES.length;
+/**
+ * Bundled levels per mode, board size and difficulty, once a list is full (see
+ * src/core/pool/). Some lists ship shorter and grow in later updates; use
+ * `levelCount` in levelRegistry.ts for the actual number.
+ */
+export const LEVELS_PER_LIST = 1000;
 
-/** Intended difficulty band for level number `n` (1-based) in a pack. */
-export function bandOf(n: number): Difficulty {
-  return DIFFICULTIES[Math.min(DIFFICULTIES.length - 1, Math.floor((n - 1) / BAND))];
-}
-
+/** A board size's levels screen: "<mode>-<size>", e.g. "classic-6". */
 export function packId(mode: Mode, size: number): string {
   return `${mode}-${size}`;
 }
 
-export function packLevelId(mode: Mode, size: number, n: number): string {
-  return `${mode}-${size}-${n}`;
+/** A level list: one mode, board size and difficulty. */
+export function listId(mode: Mode, size: number, difficulty: Difficulty): string {
+  return `${mode}-${size}-${difficulty}`;
+}
+
+/** Id of level `n` (1-based) of a list, e.g. "classic-6-easy-12". */
+export function packLevelId(mode: Mode, size: number, difficulty: Difficulty, n: number): string {
+  return `${listId(mode, size, difficulty)}-${n}`;
 }
 
 export function packTitle(mode: Mode, size: number): string {

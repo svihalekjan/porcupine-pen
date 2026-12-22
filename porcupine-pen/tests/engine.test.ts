@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { excludedCells, getHint } from '@/core/assist';
+import { excludedCells } from '@/core/assist';
+import { applyExplanation, explainNextStep, focusCells, targetCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
 import { LEVELS } from '@/core/levels';
 import { createPuzzle } from '@/core/puzzle';
@@ -15,7 +16,7 @@ import { boardWith } from './helpers';
 
 const classic = createPuzzle(LEVELS[1]); // 6×6
 const classicSolution = solve(classic, 1).firstSolution!;
-const twins = createPuzzle(resolveLevel('twins-8-1')!);
+const twins = createPuzzle(resolveLevel('twins-8-easy-1')!);
 const twinsSolution = solve(twins, 1).firstSolution!;
 
 describe('validator', () => {
@@ -81,24 +82,53 @@ describe('Auto-X', () => {
   });
 });
 
-describe('hints', () => {
-  test('flags a misplaced porcupine first', () => {
+describe('explained hints', () => {
+  test('a misplaced porcupine is pointed out first, then a wrong ×', () => {
     const wrong = [...Array(36).keys()].find((i) => !classicSolution.includes(i))!;
-    assert.deepEqual(getHint(classic, boardWith(36, [wrong])), { kind: 'wrongPorcupine', cell: wrong });
-  });
-
-  test('then a × on a solution cell', () => {
+    assert.deepEqual(explainNextStep(classic, boardWith(36, [wrong])), { kind: 'wrongPorcupine', cell: wrong });
     const board = boardWith(36, []).map((s, i) => (i === classicSolution[2] ? 'marked' : s));
-    assert.deepEqual(getHint(classic, board), { kind: 'wrongMark', cell: classicSolution[2] });
+    assert.deepEqual(explainNextStep(classic, board), { kind: 'wrongMark', cell: classicSolution[2] });
   });
 
-  test('otherwise reveals a solution cell', () => {
-    const hint = getHint(twins, boardWith(64, []));
-    assert.equal(hint.kind, 'reveal');
-    assert.ok(hint.kind === 'reveal' && twinsSolution.includes(hint.cell));
+  test('nothing to explain once solved', () => {
+    assert.equal(explainNextStep(classic, boardWith(36, classicSolution)).kind, 'none');
   });
 
-  test('nothing to say once solved', () => {
-    assert.equal(getHint(classic, boardWith(36, classicSolution)).kind, 'none');
+  test('a forced step highlights its group and outlines the forced cells', () => {
+    const level = resolveLevel('classic-5-easy-1')!;
+    const puzzle = createPuzzle(level);
+    const step = explainNextStep(puzzle, boardWith(25, []));
+    assert.equal(step.kind, 'forced');
+    assert.ok(focusCells(puzzle, step).length >= targetCells(step).length);
   });
+
+  // Follow hints from an empty board to the end. Every step must be correct
+  // (never cross out a solution cell, never place a wrong porcupine), and fair
+  // puzzles should always have a logical step (no "reveal" fallback).
+  const levels = [
+    'classic-5-easy-1', 'classic-6-medium-11', 'classic-7-hard-42', 'classic-10-hard-500',
+    'twins-8-easy-3', 'twins-9-medium-77', 'twins-10-hard-900',
+  ];
+  for (const id of levels) {
+    test(`following hints solves ${id} with logic only`, () => {
+      const level = resolveLevel(id)!;
+      const puzzle = createPuzzle(level);
+      const solution = new Set(solve(puzzle, 1).firstSolution!);
+      let board = boardWith(level.size * level.size, []);
+      const used = new Set<string>();
+      for (let step = 0; step < 400 && !isSolved(puzzle, board); step++) {
+        const e = explainNextStep(puzzle, board);
+        assert.notEqual(e.kind, 'none');
+        assert.notEqual(e.kind, 'reveal', `${id}: no logical step at step ${step}`);
+        assert.ok(e.kind !== 'wrongPorcupine' && e.kind !== 'wrongMark', `${id}: hints led to a mistake`);
+        used.add(e.kind);
+        board = applyExplanation(board, e);
+        board.forEach((state, cell) => {
+          if (state === 'marked') assert.ok(!solution.has(cell), `${id}: crossed out a solution cell`);
+          if (state === 'porcupine') assert.ok(solution.has(cell), `${id}: placed a wrong porcupine`);
+        });
+      }
+      assert.ok(isSolved(puzzle, board), `${id} solved`);
+    });
+  }
 });

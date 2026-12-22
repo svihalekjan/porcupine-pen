@@ -57,9 +57,29 @@ describe('reducer', () => {
     assert.equal(initialGameState(level, { board: ['empty'], elapsedMs: 9 }).board.length, 36);
   });
 
+  test('hint: first tap explains without changing the board, second tap applies', () => {
+    const start = initialGameState(level);
+    const explained = gameReducer(start, { type: 'hint', now: 0 });
+    assert.ok(explained.hint);
+    assert.equal(explained.board, start.board);
+    const applied = gameReducer(explained, { type: 'hint', now: 1 });
+    assert.notEqual(applied.board, start.board);
+    assert.equal(applied.hint, null);
+    assert.equal(applied.past.length, 1, 'applying a hint can be undone');
+  });
+
+  test('a board change after a hint makes the next tap explain again', () => {
+    const explained = gameReducer(initialGameState(level), { type: 'hint', now: 0 });
+    const moved = gameReducer(explained, { type: 'tap', cell: 0, now: 1 });
+    assert.equal(moved.hint, null);
+    const again = gameReducer(moved, { type: 'hint', now: 2 });
+    assert.ok(again.hint);
+    assert.equal(again.board, moved.board);
+  });
+
   test('hints solve the level once; solved boards are locked; undo unsolves', () => {
     let s = initialGameState(level);
-    for (let i = 0; i < solution.length; i++) s = gameReducer(s, { type: 'hint', now: i });
+    for (let i = 0; i < 200 && !s.solved; i++) s = gameReducer(s, { type: 'hint', now: i });
     assert.equal(s.solved, true);
     assert.equal(s.solveCount, 1);
     assert.equal(s.hint, null);
@@ -77,7 +97,7 @@ describe('reducer', () => {
   });
 
   test('works for Twins boards too', () => {
-    const twins = resolveLevel('twins-8-1')!;
+    const twins = resolveLevel('twins-8-easy-1')!;
     const twinsSolution = solve(createPuzzle(twins), 1).firstSolution!;
     const solved = twinsSolution.reduce((s, cell) => place(s, cell), initialGameState(twins));
     assert.equal(solved.solved, true);
@@ -99,14 +119,14 @@ describe('saved progress', () => {
   test('round trip', async () => {
     const { repo } = memoryRepo();
     await repo.save({
-      games: { 'classic-6-3': { board: Array(36).fill('empty'), elapsedMs: 5000 } },
-      completed: { 'classic-5-1': { bestMs: 1234, completedAt: 1 } },
+      games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000 } },
+      completed: { 'classic-5-easy-1': { bestMs: 1234, completedAt: 1 } },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       settings: { autoX: true, haptics: false, theme: 'night' },
     });
     const back = await repo.load();
-    assert.equal(back.games['classic-6-3'].elapsedMs, 5000);
-    assert.equal(back.completed['classic-5-1'].bestMs, 1234);
+    assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
+    assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
     assert.deepEqual(back.settings, { autoX: true, haptics: false, theme: 'night' });
   });
@@ -123,8 +143,8 @@ describe('saved progress', () => {
       }),
     );
     const p = await repo.load();
-    assert.equal(p.completed['classic-5-1']?.bestMs, 1234);
-    assert.ok(p.games['classic-6-1']);
+    assert.equal(p.completed['classic-5-easy-1']?.bestMs, 1234);
+    assert.ok(p.games['classic-6-easy-1']);
     assert.equal(p.settings.theme, 'meadow');
   });
 
@@ -165,7 +185,7 @@ describe('daily streak', () => {
   });
 
   test('month and year boundaries; non-daily ids ignored', () => {
-    assert.equal(computeStreak([...ids('2026-11-30', '2026-12-01', '2026-12-02'), 'classic-5-1'], today).best, 3);
+    assert.equal(computeStreak([...ids('2026-11-30', '2026-12-01', '2026-12-02'), 'classic-5-easy-1'], today).best, 3);
     assert.equal(computeStreak(ids('2026-12-31', '2027-01-01'), new Date(2027, 0, 1)).current, 2);
   });
 });

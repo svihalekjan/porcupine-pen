@@ -28,3 +28,14 @@ export function pensAreConnected(regions: readonly number[], size: number): bool
   }
   return true;
 }
+
+/** Same pens, ignoring how they are numbered. */
+export function samePartition(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length || new Set(a).size !== new Set(b).size) return false;
+  const map = new Map<number, number>();
+  return a.every((value, i) => {
+    const mapped = map.get(value);
+    if (mapped === undefined) map.set(value, b[i]);
+    return (mapped ?? b[i]) === b[i];
+  });
+}

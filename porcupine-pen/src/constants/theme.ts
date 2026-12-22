@@ -13,6 +13,9 @@ export const Palette = {
   conflict: 'rgba(229, 72, 77, 0.38)',
   conflictRing: '#D9434A',
   success: '#4F8A4B',
+  hint: '#E0A100',
+  /** Soft background behind controls. */
+  well: '#EFE6DA',
 } as const;
 
 /**

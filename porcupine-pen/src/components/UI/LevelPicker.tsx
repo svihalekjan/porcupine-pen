@@ -6,22 +6,25 @@ import { Palette, Spacing } from '@/constants/theme';
 interface LevelPickerProps {
   readonly levels: readonly LevelDefinition[];
   readonly currentId: string;
+  /** Ids of levels the player has solved at least once. */
+  readonly completedIds: ReadonlySet<string>;
   readonly onSelect: (level: LevelDefinition) => void;
 }
 
 /** Segmented control for the bundled levels. */
-export function LevelPicker({ levels, currentId, onSelect }: LevelPickerProps) {
+export function LevelPicker({ levels, currentId, completedIds, onSelect }: LevelPickerProps) {
   return (
     <View style={styles.container} accessibilityRole="tablist">
       {levels.map((level) => {
         const selected = level.id === currentId;
+        const done = completedIds.has(level.id);
         return (
           <Pressable
             key={level.id}
             onPress={() => onSelect(level)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            accessibilityLabel={level.name}
+            accessibilityLabel={done ? `${level.name}, solved` : level.name}
             style={({ pressed }) => [
               styles.option,
               selected && styles.optionSelected,
@@ -29,6 +32,7 @@ export function LevelPicker({ levels, currentId, onSelect }: LevelPickerProps) {
             ]}>
             <Text style={[styles.label, selected && styles.labelSelected]}>
               {level.size}×{level.size}
+              {done ? ' ✓' : ''}
             </Text>
           </Pressable>
         );
@@ -41,7 +45,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignSelf: 'stretch',
-    backgroundColor: '#EFE6DA',
+    backgroundColor: Palette.well,
     borderRadius: 12,
     padding: Spacing.xs,
     gap: Spacing.xs,

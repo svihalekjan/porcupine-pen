@@ -1,0 +1,127 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import type { Board, CellState } from '@/core/types';
+
+/**
+ * Minimal key-value contract. AsyncStorage satisfies it today; IndexedDB or a
+ * backend API can replace it without touching the rest of the app.
+ */
+export interface KeyValueStore {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
+}
+
+/** An in-progress (or finished) board for one level. */
+export interface SavedGame {
+  readonly board: Board;
+  readonly elapsedMs: number;
+}
+
+export interface LevelRecord {
+  readonly bestMs: number;
+  readonly completedAt: number;
+}
+
+export interface Settings {
+  /** Show soft × on cells ruled out by placed porcupines. */
+  readonly autoX: boolean;
+  readonly haptics: boolean;
+}
+
+export interface Progress {
+  readonly currentLevelId: string | null;
+  readonly games: Readonly<Record<string, SavedGame>>;
+  readonly completed: Readonly<Record<string, LevelRecord>>;
+  readonly settings: Settings;
+}
+
+export const DEFAULT_SETTINGS: Settings = { autoX: false, haptics: true };
+
+export const EMPTY_PROGRESS: Progress = {
+  currentLevelId: null,
+  games: {},
+  completed: {},
+  settings: DEFAULT_SETTINGS,
+};
+
+const STORAGE_KEY = 'porcupine-pen/progress/v1';
+
+export interface ProgressRepository {
+  load(): Promise<Progress>;
+  save(progress: Progress): Promise<void>;
+}
+
+export function createProgressRepository(store: KeyValueStore): ProgressRepository {
+  return {
+    async load() {
+      try {
+        const raw = await store.getItem(STORAGE_KEY);
+        return raw ? parseProgress(JSON.parse(raw)) : EMPTY_PROGRESS;
+      } catch {
+        // Unreadable or corrupt data must never stop the game from starting.
+        return EMPTY_PROGRESS;
+      }
+    },
+    async save(progress) {
+      try {
+        await store.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {
+        // Losing a save is better than crashing mid-game; the next save retries.
+      }
+    },
+  };
+}
+
+export const progressRepository = createProgressRepository(AsyncStorage);
+
+// --- Parsing: stored JSON is untrusted, so validate its shape field by field. ---
+
+const CELL_STATES: readonly unknown[] = ['empty', 'marked', 'porcupine'] satisfies CellState[];
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isFiniteNumber(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value);
+}
+
+function parseSavedGame(value: unknown): SavedGame | null {
+  if (!isRecord(value) || !Array.isArray(value.board) || !isFiniteNumber(value.elapsedMs)) {
+    return null;
+  }
+  const board = value.board;
+  if (!board.every((cell) => CELL_STATES.includes(cell))) return null;
+  return { board: board as CellState[], elapsedMs: Math.max(0, value.elapsedMs) };
+}
+
+function parseLevelRecord(value: unknown): LevelRecord | null {
+  if (!isRecord(value) || !isFiniteNumber(value.bestMs) || !isFiniteNumber(value.completedAt)) {
+    return null;
+  }
+  return { bestMs: value.bestMs, completedAt: value.completedAt };
+}
+
+function parseMap<T>(value: unknown, parse: (item: unknown) => T | null): Record<string, T> {
+  const result: Record<string, T> = {};
+  if (!isRecord(value)) return result;
+  for (const [key, item] of Object.entries(value)) {
+    const parsed = parse(item);
+    if (parsed) result[key] = parsed;
+  }
+  return result;
+}
+
+function parseProgress(value: unknown): Progress {
+  if (!isRecord(value)) return EMPTY_PROGRESS;
+  const settings = isRecord(value.settings) ? value.settings : {};
+  return {
+    currentLevelId: typeof value.currentLevelId === 'string' ? value.currentLevelId : null,
+    games: parseMap(value.games, parseSavedGame),
+    completed: parseMap(value.completed, parseLevelRecord),
+    settings: {
+      autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
+      haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,
+    },
+  };
+}

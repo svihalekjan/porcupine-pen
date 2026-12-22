@@ -1,7 +1,11 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
 import { migrateLevelId } from '@/core/levelRegistry';
 import type { Board, CellState } from '@/core/types';
+
+/**
+ * Saved-progress model, validation and repository. Pure TypeScript (no React
+ * Native imports) so it can be unit-tested in Node; the AsyncStorage-backed
+ * instance lives in `deviceStorage.ts`.
+ */
 
 /**
  * Minimal key-value contract. AsyncStorage satisfies it today; IndexedDB or a
@@ -87,8 +91,6 @@ export function createProgressRepository(store: KeyValueStore): ProgressReposito
     },
   };
 }
-
-export const progressRepository = createProgressRepository(AsyncStorage);
 
 // --- Parsing: stored JSON is untrusted, so validate its shape field by field. ---
 

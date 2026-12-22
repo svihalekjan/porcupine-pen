@@ -3,9 +3,9 @@ import { AppState } from 'react-native';
 
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import type { LevelDefinition } from '@/core/types';
+import { progressRepository } from '@/services/deviceStorage';
 import {
   EMPTY_PROGRESS,
-  progressRepository,
   type Progress,
   type SavedGame,
   type Settings,

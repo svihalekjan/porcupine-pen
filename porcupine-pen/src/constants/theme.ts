@@ -1,65 +1,43 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://unistyl.es/), etc.
- */
-
-import '@/global.css';
-
-import { Platform } from 'react-native';
-
-export const Colors = {
-  light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
-  },
-  dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
-  },
+/** Cozy pastel palette for Porcupine Pen. */
+export const Palette = {
+  background: '#FBF6EE',
+  surface: '#FFFFFF',
+  text: '#3B2F2A',
+  textMuted: '#7D6E66',
+  accent: '#B5683A',
+  /** Thick borders between pens and around the board. */
+  penBorder: '#4A3B35',
+  /** Hairlines between cells of the same pen. */
+  cellLine: 'rgba(74, 59, 53, 0.18)',
+  mark: '#8A7A70',
+  conflict: 'rgba(229, 72, 77, 0.38)',
+  conflictRing: '#D9434A',
+  success: '#4F8A4B',
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+/**
+ * One fill colour per pen (region id). Neighbouring pens are also separated by
+ * thick borders, so the puzzle stays readable without relying on colour alone.
+ */
+export const RegionColors = [
+  '#F4B6B6', // rose
+  '#F9D7A6', // apricot
+  '#F3E89A', // butter
+  '#BFE3B4', // mint
+  '#A9DCD6', // teal
+  '#B7D3F2', // sky
+  '#D3C4F0', // lavender
+  '#F2C6E0', // pink (for future 8×8+)
+] as const;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: 'var(--font-display)',
-    serif: 'var(--font-serif)',
-    rounded: 'var(--font-rounded)',
-    mono: 'var(--font-mono)',
-  },
-});
+export function regionColor(regionId: number): string {
+  return RegionColors[regionId % RegionColors.length];
+}
 
 export const Spacing = {
-  half: 2,
-  one: 4,
-  two: 8,
-  three: 16,
-  four: 24,
-  five: 32,
-  six: 64,
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
 } as const;
-
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
-export const MaxContentWidth = 800;

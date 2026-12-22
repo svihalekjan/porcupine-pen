@@ -1,98 +1,83 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { useCallback } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Grid } from '@/components/Board/Grid';
+import { Header } from '@/components/UI/Header';
+import { LevelPicker } from '@/components/UI/LevelPicker';
+import { LEVELS } from '@/core/levels';
+import type { CellIndex, LevelDefinition } from '@/core/types';
+import { Palette, Spacing } from '@/constants/theme';
+import { useGame } from '@/store/gameStore';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+const MAX_BOARD = 480;
+
+export default function GameScreen() {
+  const { width } = useWindowDimensions();
+  const boardSize = Math.min(width - Spacing.md * 2, MAX_BOARD);
+  const { state, puzzle, conflicts, solved, porcupineCount, dispatch } = useGame(LEVELS[0]);
+
+  const onTap = useCallback((cell: CellIndex) => dispatch({ type: 'tap', cell }), [dispatch]);
+  const onDragMark = useCallback(
+    (cells: CellIndex[], strokeId: number) => dispatch({ type: 'markCells', cells, strokeId }),
+    [dispatch],
   );
-}
+  const onSelectLevel = useCallback(
+    (level: LevelDefinition) => dispatch({ type: 'loadLevel', level }),
+    [dispatch],
+  );
 
-export default function HomeScreen() {
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <SafeAreaView style={styles.screen}>
+      <View style={[styles.content, { width: boardSize }]}>
+        <Header levelName={state.level.name} placed={porcupineCount} total={puzzle.size} />
+        <LevelPicker levels={LEVELS} currentId={state.level.id} onSelect={onSelectLevel} />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <Grid
+          puzzle={puzzle}
+          board={state.board}
+          conflicts={conflicts}
+          boardSize={boardSize}
+          onTap={onTap}
+          onDragMark={onDragMark}
+        />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {solved ? (
+          <Text style={[styles.status, styles.solved]} accessibilityLiveRegion="polite">
+            Every porcupine has its own space. Solved! 🎉
+          </Text>
+        ) : (
+          <Text style={styles.status}>
+            One porcupine in every row, column and pen. They can’t touch, not even diagonally.
+            {'\n'}Tap: × → 🦔 → empty · Drag to mark ×
+          </Text>
+        )}
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
+    backgroundColor: Palette.background,
   },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
+  content: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    alignItems: 'center',
+    gap: Spacing.md,
+    paddingTop: Spacing.md,
   },
-  title: {
+  status: {
+    fontSize: 15,
+    lineHeight: 22,
+    color: Palette.textMuted,
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  solved: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: Palette.success,
   },
 });

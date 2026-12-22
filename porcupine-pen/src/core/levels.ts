@@ -2,7 +2,11 @@ import { regionsFromRows } from './puzzle';
 import type { LevelDefinition } from './types';
 
 /**
- * Bundled starter levels. Each letter is one pen (region).
+ * The original hand-picked starter levels. They are now level 1 of the Classic
+ * 5×5, 6×6 and 7×7 packs (see scripts/generate-packs.ts); old saves that use
+ * their `starter-N` ids are migrated by `migrateLevelId`.
+ *
+ * Each letter is one pen (region).
  *
  * Generated with `generateLevel` (seeds 1005, 1006, 1007) and verified to have
  * exactly one solution and connected regions. If you edit a layout, re-run that

@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import { migrateLevelId } from '@/core/levelRegistry';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -22,10 +23,14 @@ export interface LevelRecord {
   readonly completedAt: number;
 }
 
+export type ThemeId = 'meadow' | 'ocean' | 'night';
+export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night'];
+
 export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */
   readonly autoX: boolean;
   readonly haptics: boolean;
+  readonly theme: ThemeId;
 }
 
 /** Endless mode stats for one board size. */
@@ -41,12 +46,12 @@ export interface Progress {
   readonly games: Readonly<Record<string, SavedGame>>;
   /** Solved starter and daily levels. Endless results go into `endless`. */
   readonly completed: Readonly<Record<string, LevelRecord>>;
-  /** Keyed by board size ("5", "6", "7"). */
+  /** Keyed by mode, size and difficulty, e.g. "classic-8-hard" (see endlessKey). */
   readonly endless: Readonly<Record<string, EndlessRecord>>;
   readonly settings: Settings;
 }
 
-export const DEFAULT_SETTINGS: Settings = { autoX: false, haptics: true };
+export const DEFAULT_SETTINGS: Settings = { autoX: false, haptics: true, theme: 'meadow' };
 
 export const EMPTY_PROGRESS: Progress = {
   games: {},
@@ -122,12 +127,16 @@ function parseEndlessRecord(value: unknown): EndlessRecord | null {
   };
 }
 
-function parseMap<T>(value: unknown, parse: (item: unknown) => T | null): Record<string, T> {
+function parseMap<T>(
+  value: unknown,
+  parse: (item: unknown) => T | null,
+  migrateKey: (key: string) => string = (key) => key,
+): Record<string, T> {
   const result: Record<string, T> = {};
   if (!isRecord(value)) return result;
   for (const [key, item] of Object.entries(value)) {
     const parsed = parse(item);
-    if (parsed) result[key] = parsed;
+    if (parsed) result[migrateKey(key)] = parsed;
   }
   return result;
 }
@@ -136,12 +145,16 @@ function parseProgress(value: unknown): Progress {
   if (!isRecord(value)) return EMPTY_PROGRESS;
   const settings = isRecord(value.settings) ? value.settings : {};
   return {
-    games: parseMap(value.games, parseSavedGame),
-    completed: parseMap(value.completed, parseLevelRecord),
+    // Level ids from older versions (e.g. starter-5) are renamed on load.
+    games: parseMap(value.games, parseSavedGame, migrateLevelId),
+    completed: parseMap(value.completed, parseLevelRecord, migrateLevelId),
     endless: parseMap(value.endless, parseEndlessRecord),
     settings: {
       autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
       haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,
+      theme: THEME_IDS.includes(settings.theme as ThemeId)
+        ? (settings.theme as ThemeId)
+        : DEFAULT_SETTINGS.theme,
     },
   };
 }

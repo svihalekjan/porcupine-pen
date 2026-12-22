@@ -13,7 +13,7 @@ export function createPuzzle(level: LevelDefinition): Puzzle {
     rowOf.push(Math.floor(i / size));
     colOf.push(i % size);
   }
-  return { level, size, cellCount, rowOf, colOf, regionOf: regions };
+  return { level, size, quota: level.quota ?? 1, cellCount, rowOf, colOf, regionOf: regions };
 }
 
 /**

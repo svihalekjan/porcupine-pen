@@ -1,9 +1,9 @@
 import { memo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
-import { Palette } from '@/constants/theme';
+import { makeStyles } from '@/constants/theme';
 
 interface CellProps {
   readonly index: number;
@@ -13,6 +13,8 @@ interface CellProps {
   readonly autoMarked: boolean;
   /** Highlighted by the current hint. */
   readonly hinted: boolean;
+  /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
+  readonly baby: boolean;
   readonly size: number;
   readonly color: string;
   readonly accessibilityLabel: string;
@@ -37,14 +39,16 @@ function CellView({
   conflict,
   autoMarked,
   hinted,
+  baby,
   size,
   color,
   accessibilityLabel,
   onAccessibilityTap,
 }: CellProps) {
+  const styles = useStyles();
   const label = [
     accessibilityLabel,
-    STATE_LABEL[state],
+    state === 'porcupine' && baby ? 'porcupette' : STATE_LABEL[state],
     state === 'empty' && autoMarked ? 'ruled out' : null,
     conflict ? 'conflict' : null,
     hinted ? 'hint' : null,
@@ -66,7 +70,7 @@ function CellView({
             { width: size * 0.82, height: size * 0.82, borderRadius: size },
             conflict && styles.tokenConflict,
           ]}>
-          <PorcupineIcon size={size * 0.7} />
+          <PorcupineIcon size={size * 0.72} baby={baby} />
         </View>
       )}
       {state === 'marked' && (
@@ -82,7 +86,7 @@ function CellView({
 
 export const Cell = memo(CellView);
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   cell: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -93,16 +97,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tokenConflict: {
-    backgroundColor: Palette.conflict,
+    backgroundColor: theme.conflict,
     borderWidth: 2,
-    borderColor: Palette.conflictRing,
+    borderColor: theme.conflictRing,
   },
   mark: {
-    color: Palette.mark,
+    color: theme.mark,
     fontWeight: '700',
   },
   autoMark: {
-    color: Palette.mark,
+    color: theme.mark,
     opacity: 0.6,
     fontWeight: '500',
   },
@@ -113,7 +117,7 @@ const styles = StyleSheet.create({
     right: 4,
     bottom: 4,
     borderWidth: 3,
-    borderColor: Palette.hint,
+    borderColor: theme.hint,
     borderRadius: 6,
   },
-});
+}));

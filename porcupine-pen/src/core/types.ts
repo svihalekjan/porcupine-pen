@@ -19,12 +19,24 @@ export type CellIndex = number;
 /** The player's board: one `CellState` per cell, in flat-index order. */
 export type Board = readonly CellState[];
 
+/**
+ * Porcupines required in every row, column and pen.
+ * 1 = Classic; 2 = Twins (a porcupine and its porcupette share each pen).
+ */
+export type Quota = 1 | 2;
+
+export type Difficulty = 'easy' | 'medium' | 'hard';
+
 /** A level as authored or generated. */
 export interface LevelDefinition {
   readonly id: string;
   readonly name: string;
   /** Grid side length N. The puzzle has N rows, N columns and N regions. */
   readonly size: number;
+  /** Porcupines per row, column and pen. Defaults to 1. */
+  readonly quota?: Quota;
+  /** Difficulty label, when known (bundled or graded levels). */
+  readonly difficulty?: Difficulty;
   /**
    * Region (pen) id for every cell, in flat-index order. Ids are 0..size-1.
    * Every region must be one orthogonally connected area.
@@ -36,6 +48,7 @@ export interface LevelDefinition {
 export interface Puzzle {
   readonly level: LevelDefinition;
   readonly size: number;
+  readonly quota: Quota;
   readonly cellCount: number;
   readonly rowOf: readonly number[];
   readonly colOf: readonly number[];

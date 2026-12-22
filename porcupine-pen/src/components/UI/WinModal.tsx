@@ -1,6 +1,6 @@
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, Text, View } from 'react-native';
 
-import { Palette, Spacing } from '@/constants/theme';
+import { Spacing, makeStyles } from '@/constants/theme';
 
 import { PorcupineIcon } from './PorcupineIcon';
 import { formatDuration } from './Timer';
@@ -23,6 +23,7 @@ interface WinModalProps {
 }
 
 export function WinModal({ visible, levelName, timeMs, bestMs, primary, note, onClose }: WinModalProps) {
+  const styles = useStyles();
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -57,12 +58,12 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, note, on
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   backdrop: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(59, 47, 42, 0.45)',
+    backgroundColor: theme.backdrop,
     padding: Spacing.lg,
   },
   card: {
@@ -70,25 +71,25 @@ const styles = StyleSheet.create({
     maxWidth: 380,
     alignItems: 'center',
     gap: Spacing.sm,
-    backgroundColor: Palette.background,
+    backgroundColor: theme.background,
     borderRadius: 24,
     padding: Spacing.lg,
   },
   title: {
     fontSize: 30,
     fontWeight: '800',
-    color: Palette.text,
+    color: theme.text,
   },
   body: {
     fontSize: 16,
     lineHeight: 22,
-    color: Palette.textMuted,
+    color: theme.textMuted,
     textAlign: 'center',
   },
   time: {
     fontSize: 18,
     fontWeight: '700',
-    color: Palette.success,
+    color: theme.success,
     marginBottom: Spacing.sm,
     fontVariant: ['tabular-nums'],
   },
@@ -98,12 +99,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: Palette.accent,
+    backgroundColor: theme.accent,
   },
   primaryLabel: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.onAccent,
   },
   secondary: {
     alignSelf: 'stretch',
@@ -115,9 +116,9 @@ const styles = StyleSheet.create({
   secondaryLabel: {
     fontSize: 16,
     fontWeight: '600',
-    color: Palette.accent,
+    color: theme.accent,
   },
   pressed: {
     opacity: 0.7,
   },
-});
+}));

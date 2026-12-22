@@ -1,7 +1,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
-import { levelKind } from '@/core/levelRegistry';
+import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import type { LevelDefinition } from '@/core/types';
 import {
   EMPTY_PROGRESS,
@@ -20,8 +20,11 @@ export interface ProgressApi {
   saveGame(levelId: string, game: SavedGame): void;
   /** Records a solve: best time for starter/daily, stats for endless. */
   recordWin(level: LevelDefinition, timeMs: number): void;
-  /** Makes `levelId` the current endless puzzle for its size, dropping the old board. */
-  startEndless(size: number, levelId: string): void;
+  /**
+   * Makes `levelId` the current endless puzzle for its slot (mode, size and
+   * difficulty; see `endlessKey`), dropping the previous unfinished board.
+   */
+  startEndless(slot: string, levelId: string): void;
   updateSettings(patch: Partial<Settings>): void;
   /** Writes immediately (used when the app goes to the background). */
   flush(): void;
@@ -84,8 +87,9 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
         update((prev) => ({ ...prev, games: { ...prev.games, [levelId]: game } })),
       recordWin: (level, timeMs) =>
         update((prev) => {
-          if (levelKind(level.id) === 'endless') {
-            const key = String(level.size);
+          const info = levelInfo(level.id);
+          if (info?.kind === 'endless') {
+            const key = endlessKey(info.mode, info.size, info.endlessDifficulty ?? 'medium');
             const record = prev.endless[key] ?? { currentId: null, solved: 0, bestMs: null };
             // A finished endless board is not kept; the next tap starts a fresh puzzle.
             const { [level.id]: _finished, ...games } = prev.games;
@@ -114,9 +118,9 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
             },
           };
         }),
-      startEndless: (size, levelId) =>
+      startEndless: (slot, levelId) =>
         update((prev) => {
-          const key = String(size);
+          const key = slot;
           const record = prev.endless[key] ?? { currentId: null, solved: 0, bestMs: null };
           const games = { ...prev.games };
           if (record.currentId && record.currentId !== levelId) delete games[record.currentId];

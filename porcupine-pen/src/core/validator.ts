@@ -22,11 +22,11 @@ export interface Rule {
 }
 
 /**
- * Builds an "exactly one porcupine per group" rule, where `groupOf` maps a
- * cell to its row, column or region.
+ * Builds an "exactly `quota` porcupines per group" rule, where `groupOf` maps a
+ * cell to its row, column or region. Quota is 1 in Classic and 2 in Twins.
  */
-function onePerGroup(id: RuleId, groupOf: (puzzle: Puzzle, cell: CellIndex) => number): Rule {
-  const groupCounts = ({ puzzle, porcupines }: RuleContext): Map<number, CellIndex[]> => {
+function quotaPerGroup(id: RuleId, groupOf: (puzzle: Puzzle, cell: CellIndex) => number): Rule {
+  const groupMembers = ({ puzzle, porcupines }: RuleContext): Map<number, CellIndex[]> => {
     const groups = new Map<number, CellIndex[]>();
     for (const cell of porcupines) {
       const key = groupOf(puzzle, cell);
@@ -41,26 +41,26 @@ function onePerGroup(id: RuleId, groupOf: (puzzle: Puzzle, cell: CellIndex) => n
     id,
     findViolations(ctx) {
       const violations: Violation[] = [];
-      for (const cells of groupCounts(ctx).values()) {
-        if (cells.length > 1) violations.push({ rule: id, cells });
+      for (const cells of groupMembers(ctx).values()) {
+        if (cells.length > ctx.puzzle.quota) violations.push({ rule: id, cells });
       }
       return violations;
     },
     isSatisfied(ctx) {
-      const groups = groupCounts(ctx);
+      const groups = groupMembers(ctx);
       // Rows, columns and regions each number exactly `size`.
       if (groups.size !== ctx.puzzle.size) return false;
       for (const cells of groups.values()) {
-        if (cells.length !== 1) return false;
+        if (cells.length !== ctx.puzzle.quota) return false;
       }
       return true;
     },
   };
 }
 
-export const checkRowConstraint = onePerGroup('row', (p, cell) => p.rowOf[cell]);
-export const checkColumnConstraint = onePerGroup('column', (p, cell) => p.colOf[cell]);
-export const checkRegionConstraint = onePerGroup('region', (p, cell) => p.regionOf[cell]);
+export const checkRowConstraint = quotaPerGroup('row', (p, cell) => p.rowOf[cell]);
+export const checkColumnConstraint = quotaPerGroup('column', (p, cell) => p.colOf[cell]);
+export const checkRegionConstraint = quotaPerGroup('region', (p, cell) => p.regionOf[cell]);
 
 /** No two porcupines may touch, including diagonally (the "quill" rule). */
 export const checkAdjacencyConstraint: Rule = {

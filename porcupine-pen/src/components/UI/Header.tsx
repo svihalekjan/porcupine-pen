@@ -1,11 +1,13 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Palette, Spacing } from '@/constants/theme';
+import { Spacing, makeStyles } from '@/constants/theme';
 
 import { Timer } from './Timer';
 
 interface HeaderProps {
   readonly levelName: string;
+  /** Difficulty label shown under the title, if known. */
+  readonly difficulty: string | null;
   readonly placed: number;
   readonly total: number;
   readonly elapsedMs: number;
@@ -16,6 +18,7 @@ interface HeaderProps {
 
 export function Header({
   levelName,
+  difficulty,
   placed,
   total,
   elapsedMs,
@@ -23,10 +26,11 @@ export function Header({
   onBack,
   onOpenSettings,
 }: HeaderProps) {
+  const styles = useStyles();
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <IconButton glyph="‹" label="Back to home" onPress={onBack} large />
+        <IconButton glyph="‹" label="Back" onPress={onBack} large />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {levelName}
         </Text>
@@ -34,6 +38,7 @@ export function Header({
       </View>
       <View style={styles.infoRow}>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
+        {difficulty ? <Text style={styles.difficulty}>{difficulty}</Text> : null}
         <Text style={styles.count} accessibilityLabel={`${placed} of ${total} porcupines placed`}>
           🦔 {placed}/{total}
         </Text>
@@ -50,6 +55,7 @@ interface IconButtonProps {
 }
 
 function IconButton({ glyph, label, onPress, large }: IconButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -62,7 +68,7 @@ function IconButton({ glyph, label, onPress, large }: IconButtonProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   container: {
     alignSelf: 'stretch',
     gap: Spacing.xs,
@@ -75,7 +81,7 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 22,
     fontWeight: '800',
-    color: Palette.text,
+    color: theme.text,
     textAlign: 'center',
   },
   iconButton: {
@@ -87,7 +93,7 @@ const styles = StyleSheet.create({
   },
   iconGlyph: {
     fontSize: 24,
-    color: Palette.textMuted,
+    color: theme.textMuted,
   },
   iconGlyphLarge: {
     fontSize: 38,
@@ -95,7 +101,7 @@ const styles = StyleSheet.create({
     marginTop: -4,
   },
   pressed: {
-    backgroundColor: Palette.well,
+    backgroundColor: theme.well,
   },
   infoRow: {
     flexDirection: 'row',
@@ -103,10 +109,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: Spacing.xs,
   },
+  difficulty: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.textMuted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
+  },
   count: {
     fontSize: 16,
     fontWeight: '700',
-    color: Palette.text,
+    color: theme.text,
     fontVariant: ['tabular-nums'],
   },
-});
+}));

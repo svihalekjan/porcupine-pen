@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 
-import { Palette } from '@/constants/theme';
+import { makeStyles } from '@/constants/theme';
 
 /** Formats milliseconds as m:ss (or h:mm:ss past an hour). */
 export function formatDuration(ms: number): string {
@@ -25,6 +25,7 @@ interface TimerProps {
  * board never re-renders just because time passed.
  */
 export function Timer({ elapsedMs, resumedAt }: TimerProps) {
+  const styles = useStyles();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -41,11 +42,11 @@ export function Timer({ elapsedMs, resumedAt }: TimerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   timer: {
     fontSize: 16,
     fontWeight: '700',
-    color: Palette.text,
+    color: theme.text,
     fontVariant: ['tabular-nums'],
   },
-});
+}));

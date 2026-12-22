@@ -2,12 +2,12 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Board, CellIndex, Puzzle } from '@/core/types';
-import { Palette, regionColor } from '@/constants/theme';
+import { makeStyles, regionColor, useTheme } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
 
-const REGION_NAMES = ['rose', 'apricot', 'butter', 'mint', 'teal', 'sky', 'lavender', 'pink'];
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const THICK = 3;
 const THIN = StyleSheet.hairlineWidth;
 
@@ -80,6 +80,8 @@ export function Grid({
   onTap,
   onDragMark,
 }: GridProps) {
+  const theme = useTheme();
+  const styles = useStyles();
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
   const side = cellSize * size;
@@ -92,10 +94,23 @@ export function Grid({
     () =>
       puzzle.regionOf.map(
         (region, i) =>
-          `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${REGION_NAMES[region] ?? `pen ${region + 1}`} pen`,
+          `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} pen`,
       ),
     [puzzle],
   );
+  // Twins: in each pen, the later porcupine (reading order) is the porcupette.
+  const babies = useMemo(() => {
+    const result = new Set<CellIndex>();
+    if (puzzle.quota < 2) return result;
+    const seen = new Set<number>();
+    board.forEach((state, i) => {
+      if (state !== 'porcupine') return;
+      const region = puzzle.regionOf[i];
+      if (seen.has(region)) result.add(i);
+      else seen.add(region);
+    });
+    return result;
+  }, [puzzle, board]);
   const handlers = usePointerDrag({ size, cellSize, onTap, onDrag: onDragMark });
 
   return (
@@ -111,8 +126,9 @@ export function Grid({
           conflict={conflicts.has(i)}
           autoMarked={autoMarks.has(i)}
           hinted={hintCell === i}
+          baby={babies.has(i)}
           size={cellSize}
-          color={regionColor(puzzle.regionOf[i])}
+          color={regionColor(theme, puzzle.regionOf[i])}
           accessibilityLabel={labels[i]}
           onAccessibilityTap={onTap}
         />
@@ -141,7 +157,7 @@ export function Grid({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -157,16 +173,16 @@ const styles = StyleSheet.create({
   },
   thin: {
     position: 'absolute',
-    backgroundColor: Palette.cellLine,
+    backgroundColor: theme.cellLine,
   },
   thick: {
     position: 'absolute',
-    backgroundColor: Palette.penBorder,
+    backgroundColor: theme.penBorder,
   },
   frame: {
     ...StyleSheet.absoluteFill,
     borderWidth: THICK,
-    borderColor: Palette.penBorder,
+    borderColor: theme.penBorder,
     borderRadius: 6,
   },
-});
+}));

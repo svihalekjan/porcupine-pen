@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Grid } from '@/components/Board/Grid';
@@ -7,10 +7,10 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
-import { levelKind, type EndlessSize } from '@/core/levelRegistry';
-import { LEVELS } from '@/core/levels';
+import { endlessKey, levelInfo } from '@/core/levelRegistry';
+import { DIFFICULTY_LABEL, LEVELS_PER_PACK, MODES, packLevelId } from '@/core/packs';
 import type { LevelDefinition } from '@/core/types';
-import { Palette, Spacing } from '@/constants/theme';
+import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import type { ActiveHint } from '@/store/gameStore';
 import { useProgress } from '@/store/ProgressContext';
@@ -27,6 +27,7 @@ const HINT_MESSAGES: Record<ActiveHint['kind'], string> = {
 };
 
 export function GameScreen({ level }: { readonly level: LevelDefinition }) {
+  const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const contentWidth = Math.min(width - Spacing.md * 2, MAX_BOARD);
@@ -39,35 +40,40 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const navigation = useLevelNavigation();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
-  const kind = levelKind(level.id);
+  const info = levelInfo(level.id);
+  const mode = info?.mode ?? 'classic';
   const { primary, note } = winOptions();
 
   function winOptions(): { primary: WinAction; note?: string } {
-    if (kind === 'endless') {
-      const size = level.size as EndlessSize;
-      const solved = progress.endless[String(size)]?.solved ?? 0;
+    if (info?.kind === 'endless') {
+      const { size } = info;
+      const difficulty = info.endlessDifficulty ?? 'medium';
+      const solved = progress.endless[endlessKey(mode, size, difficulty)]?.solved ?? 0;
       return {
         primary: {
           label: `New ${size}×${size} puzzle`,
-          onPress: () => navigation.newEndless(size, { replace: true }),
+          onPress: () => navigation.newEndless(mode, size, difficulty, { replace: true }),
         },
-        note: `${solved} endless ${size}×${size} ${solved === 1 ? 'puzzle' : 'puzzles'} solved`,
+        note: `${solved} ${DIFFICULTY_LABEL[difficulty].toLowerCase()} ${size}×${size} ${solved === 1 ? 'puzzle' : 'puzzles'} solved`,
       };
     }
-    if (kind === 'starter') {
-      const next = LEVELS[LEVELS.findIndex((l) => l.id === level.id) + 1];
-      if (next) {
+    if (info?.kind === 'pack' && info.number !== undefined) {
+      if (info.number < LEVELS_PER_PACK) {
+        const next = info.number + 1;
         return {
-          primary: { label: `Next: ${next.name}`, onPress: () => navigation.openLevel(next.id, { replace: true }) },
+          primary: {
+            label: `Next: level ${next}`,
+            onPress: () => navigation.openLevel(packLevelId(mode, info.size, next), { replace: true }),
+          },
         };
       }
       return {
-        primary: { label: 'Back to home', onPress: navigation.home },
-        note: 'That’s every starter level. Try Endless or the Daily Challenge next!',
+        primary: { label: 'Back to levels', onPress: navigation.back },
+        note: 'You’ve finished this whole pack!',
       };
     }
     return {
-      primary: { label: 'Back to home', onPress: navigation.home },
+      primary: { label: 'Back to home', onPress: navigation.back },
       note: 'Come back tomorrow for a new daily puzzle.',
     };
   }
@@ -76,18 +82,19 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     ? HINT_MESSAGES[state.hint.kind]
     : state.solved
       ? 'Solved! Clear the board to play it again.'
-      : 'One porcupine in every row, column and pen. They can’t touch, not even diagonally.';
+      : MODES[mode].rule;
 
   return (
     <SafeAreaView style={styles.screen}>
       <View style={[styles.content, { width: contentWidth }]}>
         <Header
           levelName={level.name}
+          difficulty={level.difficulty ? DIFFICULTY_LABEL[level.difficulty] : null}
           placed={porcupineCount}
-          total={puzzle.size}
+          total={puzzle.size * puzzle.quota}
           elapsedMs={state.elapsedMs}
           resumedAt={state.resumedAt}
-          onBack={navigation.home}
+          onBack={navigation.back}
           onOpenSettings={() => setSettingsOpen(true)}
         />
 
@@ -142,16 +149,17 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         settings={settings}
         onChange={actions.updateSettings}
         onClose={() => setSettingsOpen(false)}
+        rule={MODES[mode].rule}
       />
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   screen: {
     flex: 1,
     alignItems: 'center',
-    backgroundColor: Palette.background,
+    backgroundColor: theme.background,
   },
   content: {
     flex: 1,
@@ -162,15 +170,15 @@ const styles = StyleSheet.create({
   status: {
     fontSize: 15,
     lineHeight: 21,
-    color: Palette.textMuted,
+    color: theme.textMuted,
     textAlign: 'center',
   },
   statusHint: {
-    color: '#8A6400',
+    color: theme.hintText,
     fontWeight: '600',
   },
   statusSolved: {
-    color: Palette.success,
+    color: theme.success,
     fontWeight: '700',
   },
-});
+}));

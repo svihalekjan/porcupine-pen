@@ -1,55 +1,105 @@
-import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 
-import { Palette, Spacing } from '@/constants/theme';
-import type { Settings } from '@/services/storage';
+import { makeStyles, Spacing, THEMES, useTheme } from '@/constants/theme';
+import { THEME_IDS, type Settings } from '@/services/storage';
 
 interface SettingsModalProps {
   readonly visible: boolean;
   readonly settings: Settings;
   readonly onChange: (patch: Partial<Settings>) => void;
   readonly onClose: () => void;
+  /** Rule text for the current mode (shown under "How to play"). */
+  readonly rule?: string;
 }
 
-export function SettingsModal({ visible, settings, onChange, onClose }: SettingsModalProps) {
+export function SettingsModal({ visible, settings, onChange, onClose, rule }: SettingsModalProps) {
+  const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close settings">
         {/* Inner Pressable swallows taps so they don't close the sheet. */}
         <Pressable style={styles.card} onPress={() => {}} accessibilityViewIsModal>
-          <Text style={styles.title} accessibilityRole="header">
-            Settings
-          </Text>
+          <ScrollView contentContainerStyle={styles.cardContent}>
+            <Text style={styles.title} accessibilityRole="header">
+              Settings
+            </Text>
 
-          <SettingRow
-            label="Auto-X"
-            description="Softly mark cells a placed porcupine rules out."
-            value={settings.autoX}
-            onValueChange={(autoX) => onChange({ autoX })}
-          />
-          <SettingRow
-            label="Haptics"
-            description="Gentle vibration when placing and solving."
-            value={settings.haptics}
-            onValueChange={(haptics) => onChange({ haptics })}
-          />
+            <Text style={styles.sectionTitle}>Theme</Text>
+            <View style={styles.themes} accessibilityRole="radiogroup">
+              {THEME_IDS.map((id) => (
+                <ThemeOption
+                  key={id}
+                  id={id}
+                  selected={settings.theme === id}
+                  onSelect={() => onChange({ theme: id })}
+                />
+              ))}
+            </View>
 
-          <Text style={styles.sectionTitle}>How to play</Text>
-          <Text style={styles.body}>
-            Place one porcupine in every row, every column and every coloured pen. Porcupines can’t
-            touch each other, not even diagonally.
-            {'\n\n'}Tap a cell to cycle × → porcupine → empty. Drag across cells to mark many × at
-            once.
-          </Text>
+            <SettingRow
+              label="Auto-X"
+              description="Softly mark cells a placed porcupine rules out."
+              value={settings.autoX}
+              onValueChange={(autoX) => onChange({ autoX })}
+            />
+            <SettingRow
+              label="Haptics"
+              description="Gentle vibration when placing and solving."
+              value={settings.haptics}
+              onValueChange={(haptics) => onChange({ haptics })}
+            />
 
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.done, pressed && styles.pressed]}>
-            <Text style={styles.doneLabel}>Done</Text>
-          </Pressable>
+            <Text style={styles.sectionTitle}>How to play</Text>
+            <Text style={styles.body}>
+              {rule ??
+                'Classic: one porcupine in every row, column and pen. Twins: a porcupine and its porcupette, two in each. Porcupines can’t touch, not even diagonally.'}
+              {'\n\n'}Tap a cell to cycle × → porcupine → empty. Drag across cells to mark many × at
+              once.
+            </Text>
+
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.done, pressed && styles.pressed]}>
+              <Text style={styles.doneLabel}>Done</Text>
+            </Pressable>
+          </ScrollView>
         </Pressable>
       </Pressable>
     </Modal>
+  );
+}
+
+/** A theme swatch: its name under a strip of its pen colours. */
+function ThemeOption({
+  id,
+  selected,
+  onSelect,
+}: {
+  readonly id: keyof typeof THEMES;
+  readonly selected: boolean;
+  readonly onSelect: () => void;
+}) {
+  const styles = useStyles();
+  const preview = THEMES[id];
+  return (
+    <Pressable
+      onPress={onSelect}
+      accessibilityRole="radio"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${preview.name} theme`}
+      style={[
+        styles.themeOption,
+        { backgroundColor: preview.background, borderColor: selected ? preview.accent : preview.well },
+        selected && styles.themeOptionSelected,
+      ]}>
+      <View style={styles.swatches}>
+        {preview.regions.slice(0, 5).map((color) => (
+          <View key={color} style={[styles.swatch, { backgroundColor: color, borderColor: preview.penBorder }]} />
+        ))}
+      </View>
+      <Text style={[styles.themeName, { color: preview.text }]}>{preview.name}</Text>
+    </Pressable>
   );
 }
 
@@ -61,6 +111,8 @@ interface SettingRowProps {
 }
 
 function SettingRow({ label, description, value, onValueChange }: SettingRowProps) {
+  const styles = useStyles();
+  const theme = useTheme();
   return (
     <View style={styles.row}>
       <View style={styles.rowText}>
@@ -71,33 +123,64 @@ function SettingRow({ label, description, value, onValueChange }: SettingRowProp
         value={value}
         onValueChange={onValueChange}
         accessibilityLabel={label}
-        trackColor={{ true: Palette.accent, false: '#D8CCBE' }}
+        trackColor={{ true: theme.accent, false: theme.well }}
         thumbColor="#FFFFFF"
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   backdrop: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(59, 47, 42, 0.45)',
+    backgroundColor: theme.backdrop,
     padding: Spacing.lg,
   },
   card: {
     width: '100%',
     maxWidth: 420,
-    gap: Spacing.md,
-    backgroundColor: Palette.background,
+    maxHeight: '90%',
+    backgroundColor: theme.background,
     borderRadius: 24,
+  },
+  cardContent: {
+    gap: Spacing.md,
     padding: Spacing.lg,
   },
   title: {
     fontSize: 24,
     fontWeight: '800',
-    color: Palette.text,
+    color: theme.text,
+  },
+  themes: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  themeOption: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.xs,
+    paddingVertical: Spacing.sm,
+    borderRadius: 14,
+    borderWidth: 2,
+  },
+  themeOptionSelected: {
+    borderWidth: 3,
+  },
+  swatches: {
+    flexDirection: 'row',
+  },
+  swatch: {
+    width: 14,
+    height: 14,
+    borderWidth: 1,
+    marginLeft: -1,
+  },
+  themeName: {
+    fontSize: 14,
+    fontWeight: '700',
   },
   row: {
     flexDirection: 'row',
@@ -111,36 +194,36 @@ const styles = StyleSheet.create({
   rowLabel: {
     fontSize: 17,
     fontWeight: '600',
-    color: Palette.text,
+    color: theme.text,
   },
   rowDescription: {
     fontSize: 14,
-    color: Palette.textMuted,
+    color: theme.textMuted,
   },
   sectionTitle: {
     fontSize: 17,
     fontWeight: '700',
-    color: Palette.text,
-    marginTop: Spacing.sm,
+    color: theme.text,
+    marginTop: Spacing.xs,
   },
   body: {
     fontSize: 15,
     lineHeight: 22,
-    color: Palette.textMuted,
+    color: theme.textMuted,
   },
   done: {
     minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: Palette.accent,
+    backgroundColor: theme.accent,
   },
   doneLabel: {
     fontSize: 17,
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: theme.onAccent,
   },
   pressed: {
     opacity: 0.7,
   },
-});
+}));

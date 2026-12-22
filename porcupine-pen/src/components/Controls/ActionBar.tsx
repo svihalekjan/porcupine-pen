@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { Palette, Spacing } from '@/constants/theme';
+import { Spacing, makeStyles } from '@/constants/theme';
 
 interface ActionBarProps {
   readonly canUndo: boolean;
@@ -16,6 +16,7 @@ interface ActionBarProps {
 }
 
 export function ActionBar(props: ActionBarProps) {
+  const styles = useStyles();
   return (
     <View style={styles.bar}>
       <ActionButton glyph="↶" label="Undo" disabled={!props.canUndo} onPress={props.onUndo} />
@@ -50,6 +51,7 @@ function ActionButton({
   active,
   accessibilityRole = 'button',
 }: ActionButtonProps) {
+  const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
@@ -72,7 +74,7 @@ function ActionButton({
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((theme) => ({
   bar: {
     flexDirection: 'row',
     alignSelf: 'stretch',
@@ -84,11 +86,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 12,
-    backgroundColor: Palette.well,
+    backgroundColor: theme.well,
     paddingHorizontal: 2,
   },
   buttonActive: {
-    backgroundColor: Palette.accent,
+    backgroundColor: theme.accent,
   },
   buttonPressed: {
     opacity: 0.7,
@@ -99,14 +101,14 @@ const styles = StyleSheet.create({
   glyph: {
     fontSize: 20,
     lineHeight: 24,
-    color: Palette.text,
+    color: theme.text,
   },
   label: {
     fontSize: 12,
     fontWeight: '600',
-    color: Palette.textMuted,
+    color: theme.textMuted,
   },
   textActive: {
-    color: '#FFFFFF',
+    color: theme.onAccent,
   },
-});
+}));

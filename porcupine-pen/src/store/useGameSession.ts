@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { excludedCells } from '@/core/assist';
-import { levelKind } from '@/core/levelRegistry';
+import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import type { CellIndex, LevelDefinition, Puzzle } from '@/core/types';
 import { conflictCells, validate } from '@/core/validator';
 import { haptics } from '@/services/haptics';
@@ -48,7 +48,8 @@ export function useGameSession(level: LevelDefinition): GameSession {
     initialGameState(level, progress.games[level.id]),
   );
   const [dismissedWin, setDismissedWin] = useState<string | null>(null);
-  const isEndless = levelKind(level.id) === 'endless';
+  const info = levelInfo(level.id);
+  const isEndless = info?.kind === 'endless';
 
   const latest = useRef({ state, progressApi, isEndless });
   useEffect(() => {
@@ -103,9 +104,10 @@ export function useGameSession(level: LevelDefinition): GameSession {
     [settings.autoX, puzzle, state.board],
   );
   const porcupineCount = state.board.filter((cell) => cell === 'porcupine').length;
-  const bestMs = isEndless
-    ? (progress.endless[String(level.size)]?.bestMs ?? null)
-    : (progress.completed[level.id]?.bestMs ?? null);
+  const bestMs =
+    info?.kind === 'endless'
+      ? (progress.endless[endlessKey(info.mode, info.size, info.endlessDifficulty ?? 'medium')]?.bestMs ?? null)
+      : (progress.completed[level.id]?.bestMs ?? null);
 
   // --- Actions. Stable identities so memoized cells don't re-render needlessly. ---
   const actions = useMemo(

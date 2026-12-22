@@ -1,0 +1,138 @@
+import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
+
+import { levelKind } from '@/core/levelRegistry';
+import type { LevelDefinition } from '@/core/types';
+import {
+  EMPTY_PROGRESS,
+  progressRepository,
+  type Progress,
+  type SavedGame,
+  type Settings,
+} from '@/services/storage';
+
+const SAVE_DELAY_MS = 400;
+
+export interface ProgressApi {
+  /** False until saved progress has been read from storage. */
+  readonly ready: boolean;
+  readonly progress: Progress;
+  saveGame(levelId: string, game: SavedGame): void;
+  /** Records a solve: best time for starter/daily, stats for endless. */
+  recordWin(level: LevelDefinition, timeMs: number): void;
+  /** Makes `levelId` the current endless puzzle for its size, dropping the old board. */
+  startEndless(size: number, levelId: string): void;
+  updateSettings(patch: Partial<Settings>): void;
+  /** Writes immediately (used when the app goes to the background). */
+  flush(): void;
+}
+
+const ProgressContext = createContext<ProgressApi | null>(null);
+
+/**
+ * Owns all saved progress: it loads once, holds it in memory, and writes it
+ * back (debounced). Screens read and update it through `useProgress()`.
+ */
+export function ProgressProvider({ children }: { readonly children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [progress, setProgress] = useState<Progress>(EMPTY_PROGRESS);
+  // Mirrors `progress` synchronously, so `flush` never writes stale data.
+  const latest = useRef<Progress>(EMPTY_PROGRESS);
+
+  const update = useCallback((change: (prev: Progress) => Progress) => {
+    latest.current = change(latest.current);
+    setProgress(latest.current);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    progressRepository.load().then((loaded) => {
+      if (cancelled) return;
+      latest.current = loaded;
+      setProgress(loaded);
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const flush = useCallback(() => {
+    void progressRepository.save(latest.current);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(flush, SAVE_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [ready, progress, flush]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') flush();
+    });
+    return () => subscription.remove();
+  }, [ready, flush]);
+
+  const api = useMemo<ProgressApi>(
+    () => ({
+      ready,
+      progress,
+      flush,
+      saveGame: (levelId, game) =>
+        update((prev) => ({ ...prev, games: { ...prev.games, [levelId]: game } })),
+      recordWin: (level, timeMs) =>
+        update((prev) => {
+          if (levelKind(level.id) === 'endless') {
+            const key = String(level.size);
+            const record = prev.endless[key] ?? { currentId: null, solved: 0, bestMs: null };
+            // A finished endless board is not kept; the next tap starts a fresh puzzle.
+            const { [level.id]: _finished, ...games } = prev.games;
+            return {
+              ...prev,
+              games,
+              endless: {
+                ...prev.endless,
+                [key]: {
+                  currentId: record.currentId === level.id ? null : record.currentId,
+                  solved: record.solved + 1,
+                  bestMs: record.bestMs === null ? timeMs : Math.min(record.bestMs, timeMs),
+                },
+              },
+            };
+          }
+          const best = prev.completed[level.id]?.bestMs;
+          return {
+            ...prev,
+            completed: {
+              ...prev.completed,
+              [level.id]: {
+                bestMs: best === undefined ? timeMs : Math.min(best, timeMs),
+                completedAt: Date.now(),
+              },
+            },
+          };
+        }),
+      startEndless: (size, levelId) =>
+        update((prev) => {
+          const key = String(size);
+          const record = prev.endless[key] ?? { currentId: null, solved: 0, bestMs: null };
+          const games = { ...prev.games };
+          if (record.currentId && record.currentId !== levelId) delete games[record.currentId];
+          return { ...prev, games, endless: { ...prev.endless, [key]: { ...record, currentId: levelId } } };
+        }),
+      updateSettings: (patch) =>
+        update((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
+    }),
+    [ready, progress, flush, update],
+  );
+
+  return <ProgressContext value={api}>{children}</ProgressContext>;
+}
+
+export function useProgress(): ProgressApi {
+  const api = use(ProgressContext);
+  if (!api) throw new Error('useProgress must be used inside <ProgressProvider>');
+  return api;
+}

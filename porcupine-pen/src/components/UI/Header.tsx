@@ -10,34 +10,55 @@ interface HeaderProps {
   readonly total: number;
   readonly elapsedMs: number;
   readonly resumedAt: number | null;
+  readonly onBack: () => void;
   readonly onOpenSettings: () => void;
 }
 
-export function Header({ levelName, placed, total, elapsedMs, resumedAt, onOpenSettings }: HeaderProps) {
+export function Header({
+  levelName,
+  placed,
+  total,
+  elapsedMs,
+  resumedAt,
+  onBack,
+  onOpenSettings,
+}: HeaderProps) {
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <View style={styles.side} />
-        <Text style={styles.title} accessibilityRole="header">
-          Porcupine Pen
+        <IconButton glyph="‹" label="Back to home" onPress={onBack} large />
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+          {levelName}
         </Text>
-        <Pressable
-          onPress={onOpenSettings}
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          hitSlop={8}
-          style={({ pressed }) => [styles.side, styles.settings, pressed && styles.pressed]}>
-          <Text style={styles.settingsGlyph}>⚙︎</Text>
-        </Pressable>
+        <IconButton glyph="⚙︎" label="Settings" onPress={onOpenSettings} />
       </View>
       <View style={styles.infoRow}>
-        <Text style={styles.level}>{levelName}</Text>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
         <Text style={styles.count} accessibilityLabel={`${placed} of ${total} porcupines placed`}>
           🦔 {placed}/{total}
         </Text>
       </View>
     </View>
+  );
+}
+
+interface IconButtonProps {
+  readonly glyph: string;
+  readonly label: string;
+  readonly onPress: () => void;
+  readonly large?: boolean;
+}
+
+function IconButton({ glyph, label, onPress, large }: IconButtonProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
+      <Text style={[styles.iconGlyph, large && styles.iconGlyphLarge]}>{glyph}</Text>
+    </Pressable>
   );
 }
 
@@ -50,25 +71,28 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  side: {
-    width: 44,
-    height: 44,
-  },
   title: {
     flex: 1,
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: '800',
     color: Palette.text,
     textAlign: 'center',
   },
-  settings: {
+  iconButton: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 22,
   },
-  settingsGlyph: {
+  iconGlyph: {
     fontSize: 24,
     color: Palette.textMuted,
+  },
+  iconGlyphLarge: {
+    fontSize: 38,
+    lineHeight: 42,
+    marginTop: -4,
   },
   pressed: {
     backgroundColor: Palette.well,
@@ -77,11 +101,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-  },
-  level: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: Palette.textMuted,
+    paddingHorizontal: Spacing.xs,
   },
   count: {
     fontSize: 16,

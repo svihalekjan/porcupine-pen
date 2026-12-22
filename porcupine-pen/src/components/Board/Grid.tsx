@@ -2,12 +2,14 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { Board, CellIndex, Puzzle } from '@/core/types';
-import { regionColor } from '@/constants/theme';
+import { Palette, regionColor } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
-import { Cell, type CellBorders } from './Cell';
+import { Cell } from './Cell';
 
 const REGION_NAMES = ['rose', 'apricot', 'butter', 'mint', 'teal', 'sky', 'lavender', 'pink'];
+const THICK = 3;
+const THIN = StyleSheet.hairlineWidth;
 
 interface GridProps {
   readonly puzzle: Puzzle;
@@ -21,19 +23,51 @@ interface GridProps {
   readonly onDragMark: (cells: CellIndex[], strokeId: number) => void;
 }
 
+interface Segment {
+  readonly key: string;
+  readonly left: number;
+  readonly top: number;
+  readonly width: number;
+  readonly height: number;
+}
+
 /**
- * Region borders: a side is thick when it is on the board edge or the cell on
- * the other side belongs to a different pen. Each cell draws only its top and
- * left sides (plus right/bottom on the last column/row) so no line is drawn twice.
+ * Thick pen borders as standalone bars, drawn over the cells.
+ *
+ * A bar is placed wherever two neighbouring cells belong to different pens.
+ * Each bar is centred on the grid line and extends THICK/2 past both ends, so
+ * bars that meet at a corner overlap instead of leaving a notch. (Per-cell
+ * borders can't do this: React Native joins them diagonally, which leaves
+ * small gaps where lines of different widths meet.)
  */
-function computeBorders(puzzle: Puzzle): CellBorders[] {
-  const { size, regionOf, rowOf, colOf } = puzzle;
-  return regionOf.map((region, i) => ({
-    top: rowOf[i] === 0 || regionOf[i - size] !== region,
-    left: colOf[i] === 0 || regionOf[i - 1] !== region,
-    right: colOf[i] === size - 1,
-    bottom: rowOf[i] === size - 1,
-  }));
+function penSegments(puzzle: Puzzle, cellSize: number): Segment[] {
+  const { size, regionOf } = puzzle;
+  const half = THICK / 2;
+  const segments: Segment[] = [];
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      const i = row * size + col;
+      if (col < size - 1 && regionOf[i] !== regionOf[i + 1]) {
+        segments.push({
+          key: `v${i}`,
+          left: (col + 1) * cellSize - half,
+          top: row * cellSize - half,
+          width: THICK,
+          height: cellSize + THICK,
+        });
+      }
+      if (row < size - 1 && regionOf[i] !== regionOf[i + size]) {
+        segments.push({
+          key: `h${i}`,
+          left: col * cellSize - half,
+          top: (row + 1) * cellSize - half,
+          width: cellSize + THICK,
+          height: THICK,
+        });
+      }
+    }
+  }
+  return segments;
 }
 
 export function Grid({
@@ -48,7 +82,12 @@ export function Grid({
 }: GridProps) {
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
-  const borders = useMemo(() => computeBorders(puzzle), [puzzle]);
+  const side = cellSize * size;
+  const segments = useMemo(() => penSegments(puzzle, cellSize), [puzzle, cellSize]);
+  const gridLines = useMemo(
+    () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize),
+    [size, cellSize],
+  );
   const labels = useMemo(
     () =>
       puzzle.regionOf.map(
@@ -61,7 +100,7 @@ export function Grid({
 
   return (
     <View
-      style={[styles.grid, { width: cellSize * size, height: cellSize * size }]}
+      style={[styles.grid, { width: side, height: side }]}
       accessibilityLabel="Puzzle board"
       {...handlers}>
       {board.map((state, i) => (
@@ -74,11 +113,30 @@ export function Grid({
           hinted={hintCell === i}
           size={cellSize}
           color={regionColor(puzzle.regionOf[i])}
-          borders={borders[i]}
           accessibilityLabel={labels[i]}
           onAccessibilityTap={onTap}
         />
       ))}
+
+      {/* Lines layer: thin cell lines, then thick pen borders, then the frame. */}
+      <View style={styles.overlay}>
+        {gridLines.map((offset) => (
+          <View
+            key={`x${offset}`}
+            style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
+          />
+        ))}
+        {gridLines.map((offset) => (
+          <View
+            key={`y${offset}`}
+            style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
+          />
+        ))}
+        {segments.map(({ key, ...rect }) => (
+          <View key={key} style={[styles.thick, rect]} />
+        ))}
+        <View style={styles.frame} />
+      </View>
     </View>
   );
 }
@@ -90,7 +148,25 @@ const styles = StyleSheet.create({
     // The grid claims every touch (see usePointerDrag) and the screen does not
     // scroll, so drags never move the page. This stops long-press text selection.
     userSelect: 'none',
-    borderRadius: 4,
+    borderRadius: 6,
     overflow: 'hidden',
+  },
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    pointerEvents: 'none',
+  },
+  thin: {
+    position: 'absolute',
+    backgroundColor: Palette.cellLine,
+  },
+  thick: {
+    position: 'absolute',
+    backgroundColor: Palette.penBorder,
+  },
+  frame: {
+    ...StyleSheet.absoluteFill,
+    borderWidth: THICK,
+    borderColor: Palette.penBorder,
+    borderRadius: 6,
   },
 });

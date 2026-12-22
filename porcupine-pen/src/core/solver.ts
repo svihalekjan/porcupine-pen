@@ -5,6 +5,8 @@ export interface SolveResult {
   readonly count: number;
   /** The first solution found, as flat cell indices ordered by row. */
   readonly firstSolution: readonly CellIndex[] | null;
+  /** Every solution found (at most `limit`), each as flat cell indices ordered by row. */
+  readonly solutions: readonly (readonly CellIndex[])[];
 }
 
 /**
@@ -23,14 +25,12 @@ export function solve(puzzle: Puzzle, limit = 2): SolveResult {
   const usedCols = new Array<boolean>(size).fill(false);
   const usedRegions = new Array<boolean>(size).fill(false);
   const placement: number[] = []; // placement[row] = column
-  let count = 0;
-  let firstSolution: CellIndex[] | null = null;
+  const solutions: CellIndex[][] = [];
 
   const place = (row: number): void => {
-    if (count >= limit) return;
+    if (solutions.length >= limit) return;
     if (row === size) {
-      count++;
-      if (!firstSolution) firstSolution = placement.map((col, r) => r * size + col);
+      solutions.push(placement.map((col, r) => r * size + col));
       return;
     }
     const prevCol = row > 0 ? placement[row - 1] : -10;
@@ -46,12 +46,12 @@ export function solve(puzzle: Puzzle, limit = 2): SolveResult {
       placement.pop();
       usedCols[col] = false;
       usedRegions[region] = false;
-      if (count >= limit) return;
+      if (solutions.length >= limit) return;
     }
   };
 
   place(0);
-  return { count, firstSolution };
+  return { count: solutions.length, firstSolution: solutions[0] ?? null, solutions };
 }
 
 export function hasUniqueSolution(puzzle: Puzzle): boolean {

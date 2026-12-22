@@ -28,19 +28,30 @@ export interface Settings {
   readonly haptics: boolean;
 }
 
+/** Endless mode stats for one board size. */
+export interface EndlessRecord {
+  /** The unfinished endless puzzle for this size, if any. */
+  readonly currentId: string | null;
+  readonly solved: number;
+  readonly bestMs: number | null;
+}
+
 export interface Progress {
-  readonly currentLevelId: string | null;
+  /** Boards for starter, daily and the current endless puzzles, by level id. */
   readonly games: Readonly<Record<string, SavedGame>>;
+  /** Solved starter and daily levels. Endless results go into `endless`. */
   readonly completed: Readonly<Record<string, LevelRecord>>;
+  /** Keyed by board size ("5", "6", "7"). */
+  readonly endless: Readonly<Record<string, EndlessRecord>>;
   readonly settings: Settings;
 }
 
 export const DEFAULT_SETTINGS: Settings = { autoX: false, haptics: true };
 
 export const EMPTY_PROGRESS: Progress = {
-  currentLevelId: null,
   games: {},
   completed: {},
+  endless: {},
   settings: DEFAULT_SETTINGS,
 };
 
@@ -102,6 +113,15 @@ function parseLevelRecord(value: unknown): LevelRecord | null {
   return { bestMs: value.bestMs, completedAt: value.completedAt };
 }
 
+function parseEndlessRecord(value: unknown): EndlessRecord | null {
+  if (!isRecord(value) || !isFiniteNumber(value.solved)) return null;
+  return {
+    currentId: typeof value.currentId === 'string' ? value.currentId : null,
+    solved: Math.max(0, Math.floor(value.solved)),
+    bestMs: isFiniteNumber(value.bestMs) ? value.bestMs : null,
+  };
+}
+
 function parseMap<T>(value: unknown, parse: (item: unknown) => T | null): Record<string, T> {
   const result: Record<string, T> = {};
   if (!isRecord(value)) return result;
@@ -116,9 +136,9 @@ function parseProgress(value: unknown): Progress {
   if (!isRecord(value)) return EMPTY_PROGRESS;
   const settings = isRecord(value.settings) ? value.settings : {};
   return {
-    currentLevelId: typeof value.currentLevelId === 'string' ? value.currentLevelId : null,
     games: parseMap(value.games, parseSavedGame),
     completed: parseMap(value.completed, parseLevelRecord),
+    endless: parseMap(value.endless, parseEndlessRecord),
     settings: {
       autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
       haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,

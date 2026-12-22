@@ -1,10 +1,13 @@
-import { useMemo, useReducer } from 'react';
-
+import { getHint, type Hint } from '@/core/assist';
 import { createEmptyBoard, createPuzzle } from '@/core/puzzle';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
-import { conflictCells, isSolved, validate } from '@/core/validator';
+import { isSolved } from '@/core/validator';
+import type { SavedGame } from '@/services/storage';
 
 const HISTORY_LIMIT = 200;
+
+/** A hint currently shown to the player (never `none`). */
+export type ActiveHint = Exclude<Hint, { kind: 'none' }>;
 
 export interface GameState {
   readonly level: LevelDefinition;
@@ -15,15 +18,30 @@ export interface GameState {
   readonly future: readonly Board[];
   /** Drag gesture that produced the newest history entry, so one drag = one undo step. */
   readonly lastStrokeId: number | null;
+  readonly solved: boolean;
+  /**
+   * Increments each time a move solves the level. The UI reacts to changes
+   * (win modal, haptics, best time). Loading an already-solved save does not
+   * bump it, so the celebration doesn't replay.
+   */
+  readonly solveCount: number;
+  /** Time played so far, excluding the currently running stretch. */
+  readonly elapsedMs: number;
+  /** When the current stretch started, or null while paused or solved. */
+  readonly resumedAt: number | null;
+  readonly hint: ActiveHint | null;
 }
 
+/** Actions that touch the clock carry `now`, so the reducer stays pure. */
 export type GameAction =
-  | { type: 'tap'; cell: CellIndex }
-  | { type: 'markCells'; cells: readonly CellIndex[]; strokeId: number }
-  | { type: 'reset' }
-  | { type: 'undo' }
-  | { type: 'redo' }
-  | { type: 'loadLevel'; level: LevelDefinition };
+  | { type: 'tap'; cell: CellIndex; now: number }
+  | { type: 'markCells'; cells: readonly CellIndex[]; strokeId: number; now: number }
+  | { type: 'reset'; now: number }
+  | { type: 'undo'; now: number }
+  | { type: 'redo'; now: number }
+  | { type: 'hint'; now: number }
+  | { type: 'dismissHint' }
+  | { type: 'loadLevel'; level: LevelDefinition; saved?: SavedGame };
 
 /** Tap cycle: empty → marked → porcupine → empty. */
 const NEXT_STATE: Record<CellState, CellState> = {
@@ -32,87 +50,148 @@ const NEXT_STATE: Record<CellState, CellState> = {
   porcupine: 'empty',
 };
 
-export function initialGameState(level: LevelDefinition): GameState {
-  return { level, board: createEmptyBoard(level.size), past: [], future: [], lastStrokeId: null };
+const puzzleCache = new WeakMap<LevelDefinition, Puzzle>();
+
+/** Lookup tables for a level, built once per level object. */
+export function puzzleFor(level: LevelDefinition): Puzzle {
+  let puzzle = puzzleCache.get(level);
+  if (!puzzle) {
+    puzzle = createPuzzle(level);
+    puzzleCache.set(level, puzzle);
+  }
+  return puzzle;
 }
 
-/** Records `board` as the new current board, pushing the old one onto history. */
-function commit(state: GameState, board: Board, strokeId: number | null = null): GameState {
-  if (board === state.board) return state;
-  const continuesStroke = strokeId !== null && strokeId === state.lastStrokeId;
+export function initialGameState(level: LevelDefinition, saved?: SavedGame): GameState {
+  // A save from an older layout of this level is ignored rather than misapplied.
+  const usable = saved && saved.board.length === level.size * level.size ? saved : undefined;
+  const board = usable?.board ?? createEmptyBoard(level.size);
+  return {
+    level,
+    board,
+    past: [],
+    future: [],
+    lastStrokeId: null,
+    solved: isSolved(puzzleFor(level), board),
+    solveCount: 0,
+    elapsedMs: usable?.elapsedMs ?? 0,
+    // The clock stays paused until the player's first move after loading.
+    resumedAt: null,
+    hint: null,
+  };
+}
+
+/** Elapsed time including the running stretch. */
+export function elapsedAt(state: GameState, now: number): number {
+  return state.resumedAt === null ? state.elapsedMs : state.elapsedMs + (now - state.resumedAt);
+}
+
+/** Snapshot for persistence. The running stretch is folded into `elapsedMs`. */
+export function toSavedGame(state: GameState, now: number): SavedGame {
+  return { board: state.board, elapsedMs: elapsedAt(state, now) };
+}
+
+interface History {
+  readonly past: readonly Board[];
+  readonly future: readonly Board[];
+  readonly lastStrokeId: number | null;
+}
+
+/**
+ * Applies a new board: checks for a win, keeps the clock running unless solved,
+ * and clears any shown hint (unless a new one is passed).
+ */
+function applyBoard(
+  state: GameState,
+  board: Board,
+  history: History,
+  now: number,
+  hint: ActiveHint | null = null,
+): GameState {
+  const solved = isSolved(puzzleFor(state.level), board);
+  const elapsedMs = elapsedAt(state, now);
   return {
     ...state,
+    ...history,
     board,
-    past: continuesStroke ? state.past : [...state.past, state.board].slice(-HISTORY_LIMIT),
-    future: [],
-    lastStrokeId: strokeId,
+    solved,
+    solveCount: solved && !state.solved ? state.solveCount + 1 : state.solveCount,
+    elapsedMs,
+    resumedAt: solved ? null : now,
+    // A hint that completes the puzzle has nothing left to point at.
+    hint: solved ? null : hint,
   };
+}
+
+/** A regular move: pushes the old board onto history and clears redo. */
+function commit(
+  state: GameState,
+  board: Board,
+  now: number,
+  strokeId: number | null = null,
+  hint: ActiveHint | null = null,
+): GameState {
+  const continuesStroke = strokeId !== null && strokeId === state.lastStrokeId;
+  const past = continuesStroke ? state.past : [...state.past, state.board].slice(-HISTORY_LIMIT);
+  return applyBoard(state, board, { past, future: [], lastStrokeId: strokeId }, now, hint);
 }
 
 export function gameReducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'tap': {
+      if (state.solved) return state;
       const board = [...state.board];
       board[action.cell] = NEXT_STATE[board[action.cell]];
-      return commit(state, board);
+      return commit(state, board, action.now);
     }
     case 'markCells': {
+      if (state.solved) return state;
       // Dragging only marks empty cells; it never overwrites porcupines or marks.
       const targets = action.cells.filter((cell) => state.board[cell] === 'empty');
       if (targets.length === 0) return state;
       const board = [...state.board];
       for (const cell of targets) board[cell] = 'marked';
-      return commit(state, board, action.strokeId);
+      return commit(state, board, action.now, action.strokeId);
     }
     case 'reset': {
       if (state.board.every((cell) => cell === 'empty')) return state;
-      return commit(state, createEmptyBoard(state.level.size));
+      return commit(state, createEmptyBoard(state.level.size), action.now);
     }
     case 'undo': {
       const previous = state.past.at(-1);
       if (!previous) return state;
-      return {
-        ...state,
-        board: previous,
-        past: state.past.slice(0, -1),
-        future: [...state.future, state.board],
-        lastStrokeId: null,
-      };
+      return applyBoard(
+        state,
+        previous,
+        { past: state.past.slice(0, -1), future: [...state.future, state.board], lastStrokeId: null },
+        action.now,
+      );
     }
     case 'redo': {
       const next = state.future.at(-1);
       if (!next) return state;
-      return {
-        ...state,
-        board: next,
-        past: [...state.past, state.board],
-        future: state.future.slice(0, -1),
-        lastStrokeId: null,
-      };
+      return applyBoard(
+        state,
+        next,
+        { past: [...state.past, state.board], future: state.future.slice(0, -1), lastStrokeId: null },
+        action.now,
+      );
     }
+    case 'hint': {
+      if (state.solved) return state;
+      const hint = getHint(puzzleFor(state.level), state.board);
+      if (hint.kind === 'none') return state;
+      if (hint.kind === 'reveal') {
+        const board = [...state.board];
+        board[hint.cell] = 'porcupine';
+        return commit(state, board, action.now, null, hint);
+      }
+      // Mistakes are only pointed out; the player fixes them.
+      return { ...state, hint };
+    }
+    case 'dismissHint':
+      return state.hint ? { ...state, hint: null } : state;
     case 'loadLevel':
-      return initialGameState(action.level);
+      return initialGameState(action.level, action.saved);
   }
-}
-
-export interface GameView {
-  readonly state: GameState;
-  readonly puzzle: Puzzle;
-  readonly conflicts: ReadonlySet<CellIndex>;
-  readonly solved: boolean;
-  readonly porcupineCount: number;
-  readonly dispatch: (action: GameAction) => void;
-}
-
-/** Game state plus derived values (conflicts, win state) for the UI. */
-export function useGame(initialLevel: LevelDefinition): GameView {
-  const [state, dispatch] = useReducer(gameReducer, initialLevel, initialGameState);
-  const puzzle = useMemo(() => createPuzzle(state.level), [state.level]);
-  const conflicts = useMemo(
-    () => conflictCells(validate(puzzle, state.board)),
-    [puzzle, state.board],
-  );
-  const solved = useMemo(() => isSolved(puzzle, state.board), [puzzle, state.board]);
-  const porcupineCount = state.board.filter((cell) => cell === 'porcupine').length;
-  return { state, puzzle, conflicts, solved, porcupineCount, dispatch };
 }

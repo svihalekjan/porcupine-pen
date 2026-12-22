@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
 import { Palette } from '@/constants/theme';
 
@@ -20,6 +21,10 @@ interface CellProps {
   readonly index: number;
   readonly state: CellState;
   readonly conflict: boolean;
+  /** Ruled out by a placed porcupine (Auto-X); drawn as a soft ×. */
+  readonly autoMarked: boolean;
+  /** Highlighted by the current hint. */
+  readonly hinted: boolean;
   readonly size: number;
   readonly color: string;
   readonly borders: CellBorders;
@@ -42,12 +47,24 @@ function CellView({
   index,
   state,
   conflict,
+  autoMarked,
+  hinted,
   size,
   color,
   borders,
   accessibilityLabel,
   onAccessibilityTap,
 }: CellProps) {
+  const label = [
+    accessibilityLabel,
+    STATE_LABEL[state],
+    state === 'empty' && autoMarked ? 'ruled out' : null,
+    conflict ? 'conflict' : null,
+    hinted ? 'hint' : null,
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   return (
     <View
       style={[
@@ -66,21 +83,25 @@ function CellView({
       ]}
       accessible
       accessibilityRole="button"
-      accessibilityLabel={`${accessibilityLabel}, ${STATE_LABEL[state]}${conflict ? ', conflict' : ''}`}
+      accessibilityLabel={label}
       onAccessibilityTap={() => onAccessibilityTap(index)}>
       {state === 'porcupine' && (
         <View
           style={[
             styles.token,
-            { width: size * 0.78, height: size * 0.78, borderRadius: size },
+            { width: size * 0.82, height: size * 0.82, borderRadius: size },
             conflict && styles.tokenConflict,
           ]}>
-          <Text style={{ fontSize: size * 0.5 }}>🦔</Text>
+          <PorcupineIcon size={size * 0.72} />
         </View>
       )}
       {state === 'marked' && (
         <Text style={[styles.mark, { fontSize: size * 0.42, lineHeight: size * 0.5 }]}>×</Text>
       )}
+      {state === 'empty' && autoMarked && (
+        <Text style={[styles.autoMark, { fontSize: size * 0.34, lineHeight: size * 0.42 }]}>×</Text>
+      )}
+      {hinted && <View style={styles.hintRing} />}
     </View>
   );
 }
@@ -91,6 +112,8 @@ export const Cell = memo(CellView, (prev, next) => {
   return (
     prev.state === next.state &&
     prev.conflict === next.conflict &&
+    prev.autoMarked === next.autoMarked &&
+    prev.hinted === next.hinted &&
     prev.size === next.size &&
     prev.color === next.color &&
     prev.accessibilityLabel === next.accessibilityLabel &&
@@ -120,5 +143,20 @@ const styles = StyleSheet.create({
   mark: {
     color: Palette.mark,
     fontWeight: '600',
+  },
+  autoMark: {
+    color: Palette.mark,
+    opacity: 0.35,
+    fontWeight: '500',
+  },
+  hintRing: {
+    position: 'absolute',
+    top: 2,
+    left: 2,
+    right: 2,
+    bottom: 2,
+    borderWidth: 3,
+    borderColor: Palette.hint,
+    borderRadius: 6,
   },
 });

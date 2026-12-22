@@ -13,6 +13,8 @@ interface GridProps {
   readonly puzzle: Puzzle;
   readonly board: Board;
   readonly conflicts: ReadonlySet<CellIndex>;
+  readonly autoMarks: ReadonlySet<CellIndex>;
+  readonly hintCell: CellIndex | null;
   /** Side length of the whole board in points. */
   readonly boardSize: number;
   readonly onTap: (cell: CellIndex) => void;
@@ -34,7 +36,16 @@ function computeBorders(puzzle: Puzzle): CellBorders[] {
   }));
 }
 
-export function Grid({ puzzle, board, conflicts, boardSize, onTap, onDragMark }: GridProps) {
+export function Grid({
+  puzzle,
+  board,
+  conflicts,
+  autoMarks,
+  hintCell,
+  boardSize,
+  onTap,
+  onDragMark,
+}: GridProps) {
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
   const borders = useMemo(() => computeBorders(puzzle), [puzzle]);
@@ -59,6 +70,8 @@ export function Grid({ puzzle, board, conflicts, boardSize, onTap, onDragMark }:
           index={i}
           state={state}
           conflict={conflicts.has(i)}
+          autoMarked={autoMarks.has(i)}
+          hinted={hintCell === i}
           size={cellSize}
           color={regionColor(puzzle.regionOf[i])}
           borders={borders[i]}

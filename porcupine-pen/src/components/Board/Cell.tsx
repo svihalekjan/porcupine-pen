@@ -5,29 +5,16 @@ import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
 import { Palette } from '@/constants/theme';
 
-const THICK = 3;
-const THIN = StyleSheet.hairlineWidth;
-
-export interface CellBorders {
-  /** Thick line on this side because it borders another pen or the board edge. */
-  readonly top: boolean;
-  readonly left: boolean;
-  /** Only the last column / row draw their right / bottom edge (always thick). */
-  readonly right: boolean;
-  readonly bottom: boolean;
-}
-
 interface CellProps {
   readonly index: number;
   readonly state: CellState;
   readonly conflict: boolean;
-  /** Ruled out by a placed porcupine (Auto-X); drawn as a soft ×. */
+  /** Ruled out by a placed porcupine (Auto-X); drawn as a softer ×. */
   readonly autoMarked: boolean;
   /** Highlighted by the current hint. */
   readonly hinted: boolean;
   readonly size: number;
   readonly color: string;
-  readonly borders: CellBorders;
   readonly accessibilityLabel: string;
   readonly onAccessibilityTap: (index: number) => void;
 }
@@ -39,9 +26,10 @@ const STATE_LABEL: Record<CellState, string> = {
 };
 
 /**
- * One grid square. Touches are handled by the parent grid (see `usePointerDrag`),
- * so the cell ignores pointer events; screen readers activate it through
- * `onAccessibilityTap`. Memoized so a drag only re-renders cells that changed.
+ * One grid square. Borders are drawn by the grid's line layer; touches are
+ * handled by the grid too (see `usePointerDrag`), so the cell ignores pointer
+ * events and screen readers activate it through `onAccessibilityTap`.
+ * Memoized so a drag only re-renders cells that changed.
  */
 function CellView({
   index,
@@ -51,7 +39,6 @@ function CellView({
   hinted,
   size,
   color,
-  borders,
   accessibilityLabel,
   onAccessibilityTap,
 }: CellProps) {
@@ -67,20 +54,7 @@ function CellView({
 
   return (
     <View
-      style={[
-        styles.cell,
-        {
-          width: size,
-          height: size,
-          backgroundColor: color,
-          borderTopWidth: borders.top ? THICK : THIN,
-          borderLeftWidth: borders.left ? THICK : THIN,
-          borderRightWidth: borders.right ? THICK : 0,
-          borderBottomWidth: borders.bottom ? THICK : 0,
-          borderTopColor: borders.top ? Palette.penBorder : Palette.cellLine,
-          borderLeftColor: borders.left ? Palette.penBorder : Palette.cellLine,
-        },
-      ]}
+      style={[styles.cell, { width: size, height: size, backgroundColor: color }]}
       accessible
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -92,38 +66,21 @@ function CellView({
             { width: size * 0.82, height: size * 0.82, borderRadius: size },
             conflict && styles.tokenConflict,
           ]}>
-          <PorcupineIcon size={size * 0.72} />
+          <PorcupineIcon size={size * 0.7} />
         </View>
       )}
       {state === 'marked' && (
-        <Text style={[styles.mark, { fontSize: size * 0.42, lineHeight: size * 0.5 }]}>×</Text>
+        <Text style={[styles.mark, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
       )}
       {state === 'empty' && autoMarked && (
-        <Text style={[styles.autoMark, { fontSize: size * 0.34, lineHeight: size * 0.42 }]}>×</Text>
+        <Text style={[styles.autoMark, { fontSize: size * 0.46, lineHeight: size * 0.54 }]}>×</Text>
       )}
       {hinted && <View style={styles.hintRing} />}
     </View>
   );
 }
 
-export const Cell = memo(CellView, (prev, next) => {
-  const a = prev.borders;
-  const b = next.borders;
-  return (
-    prev.state === next.state &&
-    prev.conflict === next.conflict &&
-    prev.autoMarked === next.autoMarked &&
-    prev.hinted === next.hinted &&
-    prev.size === next.size &&
-    prev.color === next.color &&
-    prev.accessibilityLabel === next.accessibilityLabel &&
-    prev.onAccessibilityTap === next.onAccessibilityTap &&
-    a.top === b.top &&
-    a.left === b.left &&
-    a.right === b.right &&
-    a.bottom === b.bottom
-  );
-});
+export const Cell = memo(CellView);
 
 const styles = StyleSheet.create({
   cell: {
@@ -142,19 +99,19 @@ const styles = StyleSheet.create({
   },
   mark: {
     color: Palette.mark,
-    fontWeight: '600',
+    fontWeight: '700',
   },
   autoMark: {
     color: Palette.mark,
-    opacity: 0.35,
+    opacity: 0.6,
     fontWeight: '500',
   },
   hintRing: {
     position: 'absolute',
-    top: 2,
-    left: 2,
-    right: 2,
-    bottom: 2,
+    top: 4,
+    left: 4,
+    right: 4,
+    bottom: 4,
     borderWidth: 3,
     borderColor: Palette.hint,
     borderRadius: 6,

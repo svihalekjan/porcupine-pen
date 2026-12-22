@@ -5,25 +5,24 @@ import { Palette, Spacing } from '@/constants/theme';
 import { PorcupineIcon } from './PorcupineIcon';
 import { formatDuration } from './Timer';
 
+export interface WinAction {
+  readonly label: string;
+  readonly onPress: () => void;
+}
+
 interface WinModalProps {
   readonly visible: boolean;
   readonly levelName: string;
   readonly timeMs: number;
   readonly bestMs: number | null;
-  readonly nextLevelName: string | null;
-  readonly onNext: () => void;
+  /** Main button (next level, new puzzle, …). */
+  readonly primary: WinAction;
+  /** Optional extra line, e.g. endless stats. */
+  readonly note?: string;
   readonly onClose: () => void;
 }
 
-export function WinModal({
-  visible,
-  levelName,
-  timeMs,
-  bestMs,
-  nextLevelName,
-  onNext,
-  onClose,
-}: WinModalProps) {
+export function WinModal({ visible, levelName, timeMs, bestMs, primary, note, onClose }: WinModalProps) {
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -38,12 +37,14 @@ export function WinModal({
             ⏱ {formatDuration(timeMs)}
             {isBest ? '  ·  New best!' : bestMs !== null ? `  ·  Best ${formatDuration(bestMs)}` : ''}
           </Text>
+          {note ? <Text style={styles.body}>{note}</Text> : null}
 
-          {nextLevelName ? (
-            <PrimaryButton label={`Next: ${nextLevelName}`} onPress={onNext} />
-          ) : (
-            <Text style={styles.body}>You’ve finished every starter level. More are on the way!</Text>
-          )}
+          <Pressable
+            onPress={primary.onPress}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+            <Text style={styles.primaryLabel}>{primary.label}</Text>
+          </Pressable>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
@@ -53,17 +54,6 @@ export function WinModal({
         </View>
       </View>
     </Modal>
-  );
-}
-
-function PrimaryButton({ label, onPress }: { readonly label: string; readonly onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
-      <Text style={styles.primaryLabel}>{label}</Text>
-    </Pressable>
   );
 }
 

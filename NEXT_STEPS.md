@@ -8,6 +8,7 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - 25,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 8×8–10×10
   (except Twins 10×10 easy and medium: 300 each so far)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
+- Hints name their technique: Last spot, No room, Fence, Follow-through
 - Shaded × tiles
 - Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)
 - Endless with Easy / Medium / Hard (Classic 5–9, Twins 8–9)
@@ -54,13 +55,13 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 1.1 named techniques, 2.3 daily calendar.
+**Suggested next:** 2.3 daily calendar, 1.2 Porcupine Academy.
 
 ### 1. Teaching (our main edge)
 
 Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`); build on them.
 
-- [ ] **1.1 Named techniques** [Go, S]. Give each hint type a friendly name and show it in the
+- [x] **1.1 Named techniques** [Go, S]. Give each hint type a friendly name and show it in the
       hint ("Fence: these 2 pens…"), e.g. *Last spot* (forced), *No room* (would block),
       *Fence* (pigeonhole), *Follow-through* (chain).
 - [ ] **1.2 Porcupine Academy** [Go, M]. ~10 short interactive lessons on tiny hand-made

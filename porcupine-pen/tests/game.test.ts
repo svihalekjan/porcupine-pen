@@ -13,6 +13,7 @@ import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
+import { techniqueName } from '@/components/Game/hintText';
 import { hopDelay, winWaveMs } from '@/components/Board/winWave';
 import { boardPattern, PATTERN_COUNT } from '@/components/Board/penPatterns';
 import { createProgressRepository } from '@/services/storage';
@@ -74,6 +75,23 @@ describe('reducer', () => {
     assert.notEqual(applied.board, start.board);
     assert.equal(applied.hint, null);
     assert.equal(applied.past.length, 1, 'applying a hint can be undone');
+  });
+
+  test('deductions have a technique name, fixing a mistake does not', () => {
+    const names = new Set<string>();
+    for (const id of ['classic-6-easy-1', 'classic-8-hard-1', 'classic-9-hard-1', 'twins-8-hard-1']) {
+      let s = initialGameState(resolveLevel(id)!);
+      for (let i = 0; i < 400 && !s.solved; i++) {
+        s = gameReducer(s, { type: 'hint', now: i });
+        const name = s.hint && techniqueName(s.hint.explanation);
+        if (name) names.add(name.replace('spots', 'spot'));
+      }
+    }
+    assert.deepEqual([...names].sort(), ['Fence', 'Follow-through', 'Last spot', 'No room']);
+
+    const wrong = [...Array(36).keys()].find((cell) => !solution.includes(cell))!;
+    const mistake = gameReducer(place(initialGameState(level), wrong), { type: 'hint', now: 0 });
+    assert.equal(techniqueName(mistake.hint!.explanation), null);
   });
 
   test('hints are counted once each, survive undo and save/load', () => {

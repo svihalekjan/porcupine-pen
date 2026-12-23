@@ -19,7 +19,7 @@ import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 import { useGameSession } from '@/store/useGameSession';
 
-import { applyLabel, hintMessage } from './hintText';
+import { applyLabel, hintMessage, techniqueName } from './hintText';
 
 const MAX_BOARD = 480;
 const NO_CELLS: readonly number[] = [];
@@ -120,6 +120,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     };
   }
 
+  const technique = state.hint && techniqueName(state.hint.explanation);
   const status = state.hint
     ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
     : state.solved
@@ -173,6 +174,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         <Text
           style={[styles.status, state.hint && styles.statusHint, state.solved && styles.statusSolved]}
           accessibilityLiveRegion="polite">
+          {technique ? <Text style={styles.technique}>{technique}: </Text> : null}
           {status}
         </Text>
       </View>
@@ -227,6 +229,9 @@ const useStyles = makeStyles((theme) => ({
   statusHint: {
     color: theme.hintText,
     fontWeight: '600',
+  },
+  technique: {
+    fontWeight: '900',
   },
   statusSolved: {
     color: theme.success,

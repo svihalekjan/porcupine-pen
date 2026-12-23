@@ -62,6 +62,8 @@ export interface Progress {
   readonly completed: Readonly<Record<string, LevelRecord>>;
   /** Keyed by mode, size and difficulty, e.g. "classic-8-hard" (see endlessKey). */
   readonly endless: Readonly<Record<string, EndlessRecord>>;
+  /** Ids of finished Academy lessons. */
+  readonly lessonsDone: readonly string[];
   readonly settings: Settings;
 }
 
@@ -77,6 +79,7 @@ export const EMPTY_PROGRESS: Progress = {
   games: {},
   completed: {},
   endless: {},
+  lessonsDone: [],
   settings: DEFAULT_SETTINGS,
 };
 
@@ -177,6 +180,9 @@ function parseProgress(value: unknown): Progress {
     games: parseMap(value.games, parseSavedGame, migrateLevelId),
     completed: parseMap(value.completed, parseLevelRecord, migrateLevelId),
     endless: parseMap(value.endless, parseEndlessRecord),
+    lessonsDone: Array.isArray(value.lessonsDone)
+      ? value.lessonsDone.filter((id): id is string => typeof id === 'string')
+      : [],
     settings: {
       autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
       haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,

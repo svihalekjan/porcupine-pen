@@ -7,6 +7,7 @@ import { StreakStrip } from '@/components/Home/StreakStrip';
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import { Segmented } from '@/components/UI/Segmented';
 import { SettingsModal } from '@/components/UI/SettingsModal';
+import { LESSONS } from '@/core/academy';
 import { formatDuration } from '@/core/format';
 import { dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@/core/levelRegistry';
 import {
@@ -40,6 +41,7 @@ export default function HomeScreen() {
   const solvedIds = Object.keys(progress.completed);
   const streakIds = onTimeIds(progress.completed);
   const streak = computeStreak(streakIds, today);
+  const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
   const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
 
   return (
@@ -94,6 +96,25 @@ export default function HomeScreen() {
               onShare={shareable ? () => shareText(shareable) : null}
             />
           </Section>
+
+          <Pressable
+            onPress={navigation.openAcademy}
+            accessibilityRole="button"
+            accessibilityLabel={`Porcupine Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
+            style={({ pressed }) => [styles.academy, pressed && styles.pressed]}>
+            <Text style={styles.academyIcon}>🎓</Text>
+            <View style={styles.academyText}>
+              <Text style={styles.academyTitle}>Porcupine Academy</Text>
+              <Text style={styles.sectionSubtitle}>
+                {lessonsDone === 0
+                  ? 'Learn the tricks in short lessons'
+                  : lessonsDone === LESSONS.length
+                    ? 'All lessons done ✓'
+                    : `${lessonsDone} of ${LESSONS.length} lessons done`}
+              </Text>
+            </View>
+            <Text style={styles.academyArrow}>›</Text>
+          </Pressable>
 
           <Segmented
             accessibilityLabel="Game mode"
@@ -288,6 +309,32 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 15,
     fontWeight: '700',
     color: theme.text,
+  },
+  academy: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 12,
+    paddingHorizontal: Spacing.md,
+    borderRadius: 20,
+    backgroundColor: theme.surface,
+    borderWidth: 2,
+    borderColor: theme.accent,
+  },
+  academyIcon: {
+    fontSize: 30,
+  },
+  academyText: {
+    flex: 1,
+  },
+  academyTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.text,
+  },
+  academyArrow: {
+    fontSize: 28,
+    color: theme.accent,
   },
   dailies: {
     flexDirection: 'row',

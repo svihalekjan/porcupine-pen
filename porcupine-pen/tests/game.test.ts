@@ -241,6 +241,7 @@ describe('saved progress', () => {
         'daily-2026-12-22': { bestMs: 1, completedAt: 1, late: true },
       },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
+      lessonsDone: ['fence'],
       settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true },
     });
     const back = await repo.load();
@@ -251,6 +252,7 @@ describe('saved progress', () => {
     assert.equal(back.completed['daily-2026-12-22'].late, true);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
+    assert.deepEqual(back.lessonsDone, ['fence']);
     assert.deepEqual(back.settings, {
       autoX: true,
       haptics: false,
@@ -276,6 +278,7 @@ describe('saved progress', () => {
     assert.ok(p.games['classic-6-easy-1']);
     assert.equal(p.settings.theme, 'meadow');
     assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
+    assert.deepEqual(p.lessonsDone, []);
     assert.equal(p.settings.penPatterns, false);
   });
 

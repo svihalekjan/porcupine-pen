@@ -1,0 +1,128 @@
+import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { LessonPlayer } from '@/components/Academy/LessonPlayer';
+import { Mascot } from '@/components/UI/Mascot';
+import { ScreenHeader } from '@/components/UI/ScreenHeader';
+import { lessonById, LESSONS, type Lesson } from '@/core/academy';
+import { makeStyles, Spacing } from '@/constants/theme';
+import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useProgress } from '@/store/ProgressContext';
+
+/** /academy/<lesson id>: plays one lesson, then offers the next one. */
+export default function LessonRoute() {
+  const { lesson: id } = useLocalSearchParams<{ lesson: string }>();
+  const styles = useStyles();
+  const navigation = useLevelNavigation();
+  const lesson = lessonById(id);
+  return (
+    <SafeAreaView style={styles.screen}>
+      <ScreenHeader title={lesson?.title ?? 'Lesson not found'} onBack={navigation.back} />
+      {/* `key` starts fresh when one lesson replaces another. */}
+      {lesson ? <LessonContent key={lesson.id} lesson={lesson} /> : null}
+    </SafeAreaView>
+  );
+}
+
+function LessonContent({ lesson }: { readonly lesson: Lesson }) {
+  const styles = useStyles();
+  const navigation = useLevelNavigation();
+  const { finishLesson } = useProgress();
+  const [finished, setFinished] = useState(false);
+
+  if (!finished) {
+    return (
+      <LessonPlayer
+        lesson={lesson}
+        onFinish={() => {
+          finishLesson(lesson.id);
+          setFinished(true);
+        }}
+      />
+    );
+  }
+
+  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  return (
+    <View style={styles.finished}>
+      <Mascot size={130} mood="happy" hops={3} delayMs={150} />
+      <Text style={styles.title} accessibilityRole="header">
+        Lesson done!
+      </Text>
+      <Text style={styles.body}>
+        In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “{lesson.title}”.
+      </Text>
+      {next ? (
+        <Pressable
+          onPress={() => navigation.openLesson(next.id, { replace: true })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+          <Text style={styles.primaryLabel}>Next: {next.title}</Text>
+        </Pressable>
+      ) : null}
+      <Pressable
+        onPress={navigation.back}
+        accessibilityRole="button"
+        style={({ pressed }) => [next ? styles.secondary : styles.primary, pressed && styles.pressed]}>
+        <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>All lessons</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const useStyles = makeStyles((theme) => ({
+  screen: {
+    flex: 1,
+    backgroundColor: theme.background,
+  },
+  finished: {
+    flex: 1,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '100%',
+    maxWidth: 420,
+    gap: Spacing.md,
+    padding: Spacing.lg,
+  },
+  title: {
+    fontSize: 30,
+    fontWeight: '800',
+    color: theme.text,
+  },
+  body: {
+    fontSize: 16,
+    lineHeight: 22,
+    color: theme.textMuted,
+    textAlign: 'center',
+  },
+  primary: {
+    alignSelf: 'stretch',
+    minHeight: 52,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: theme.accent,
+  },
+  primaryLabel: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: theme.onAccent,
+  },
+  secondary: {
+    alignSelf: 'stretch',
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  secondaryLabel: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.accent,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+}));

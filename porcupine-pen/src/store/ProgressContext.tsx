@@ -26,6 +26,8 @@ export interface ProgressApi {
    * difficulty; see `endlessKey`), dropping the previous unfinished board.
    */
   startEndless(slot: string, levelId: string): void;
+  /** Ticks off an Academy lesson. */
+  finishLesson(lessonId: string): void;
   updateSettings(patch: Partial<Settings>): void;
   /** Writes immediately (used when the app goes to the background). */
   flush(): void;
@@ -127,6 +129,10 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           if (record.currentId && record.currentId !== levelId) delete games[record.currentId];
           return { ...prev, games, endless: { ...prev.endless, [key]: { ...record, currentId: levelId } } };
         }),
+      finishLesson: (lessonId) =>
+        update((prev) =>
+          prev.lessonsDone.includes(lessonId) ? prev : { ...prev, lessonsDone: [...prev.lessonsDone, lessonId] },
+        ),
       updateSettings: (patch) =>
         update((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
     }),

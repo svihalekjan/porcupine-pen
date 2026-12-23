@@ -56,7 +56,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             />
             <SettingRow
               label="Haptics"
-              description="Gentle vibration when placing and solving."
+              description="Gentle vibration when crossing out, placing and solving."
               value={settings.haptics}
               onValueChange={(haptics) => onChange({ haptics })}
             />

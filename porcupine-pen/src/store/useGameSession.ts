@@ -6,7 +6,7 @@ import { winWaveMs } from '@/components/Board/winWave';
 import { excludedCells } from '@/core/assist';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { completePens } from '@/core/pens';
-import type { Board, CellIndex, LevelDefinition, Puzzle } from '@/core/types';
+import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { conflictCells, validate } from '@/core/validator';
 import { haptics } from '@/services/haptics';
 import type { Settings } from '@/services/storage';
@@ -24,11 +24,15 @@ function fullPens(puzzle: Puzzle, board: Board): Set<number> {
   return completePens(puzzle, board, conflictCells(validate(puzzle, board)));
 }
 
-/** Vibrates if going from `before` to `after` places a porcupine; firmer if that fills a pen. */
-function buzzForPlacement(before: GameState, after: GameState, enabled: boolean): void {
-  const placed = after.board.some((cell, i) => cell === 'porcupine' && before.board[i] !== 'porcupine');
+/** Vibrates for a move: a tick for a new ×, more for a porcupine, firmer if that fills a pen. */
+function buzzForMove(before: GameState, after: GameState, enabled: boolean): void {
   // Solving has its own vibration.
-  if (!placed || after.solved) return;
+  if (after.solved) return;
+  const added = (kind: CellState) => after.board.some((cell, i) => cell === kind && before.board[i] !== kind);
+  if (!added('porcupine')) {
+    if (added('marked')) haptics.mark(enabled);
+    return;
+  }
   const puzzle = puzzleFor(after.level);
   const alreadyFull = fullPens(puzzle, before.board);
   const filled = [...fullPens(puzzle, after.board)].some((pen) => !alreadyFull.has(pen));
@@ -169,7 +173,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     // Reads state from the ref so the callbacks never change identity.
     const play = (action: GameAction) => {
       const { state: current, progressApi: api } = latest.current;
-      buzzForPlacement(current, gameReducer(current, action), api.progress.settings.haptics);
+      buzzForMove(current, gameReducer(current, action), api.progress.settings.haptics);
       dispatch(action);
     };
     const cycle = (cell: CellIndex) => play({ type: 'tap', cell, now: Date.now() });
@@ -192,11 +196,11 @@ export function useGameSession(level: LevelDefinition): GameSession {
         // Negative, so tap ids never match the drag ids counted by the grid.
         const strokeId = --tapCounter.current;
         lastTap.current = { cell, at: now, strokeId };
-        dispatch({ type: 'toggleMark', cell, strokeId, now });
+        play({ type: 'toggleMark', cell, strokeId, now });
       },
       dragMark: (cells: CellIndex[], strokeId: number) => {
         lastTap.current = null;
-        dispatch({ type: 'markCells', cells, strokeId, now: Date.now() });
+        play({ type: 'markCells', cells, strokeId, now: Date.now() });
       },
       undo: () => dispatch({ type: 'undo', now: Date.now() }),
       redo: () => dispatch({ type: 'redo', now: Date.now() }),

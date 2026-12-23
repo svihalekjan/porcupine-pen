@@ -41,6 +41,8 @@ export interface GameState {
   /** When the current stretch started, or null while paused or solved. */
   readonly resumedAt: number | null;
   readonly hint: ActiveHint | null;
+  /** How many hints were explained, including before a reload. Undo doesn't take them back. */
+  readonly hintsUsed: number;
 }
 
 /** Actions that touch the clock carry `now`, so the reducer stays pure. */
@@ -93,6 +95,7 @@ export function initialGameState(level: LevelDefinition, saved?: SavedGame): Gam
     // The clock stays paused until the player's first move after loading.
     resumedAt: null,
     hint: null,
+    hintsUsed: usable?.hintsUsed ?? 0,
   };
 }
 
@@ -103,7 +106,7 @@ export function elapsedAt(state: GameState, now: number): number {
 
 /** Snapshot for persistence. The running stretch is folded into `elapsedMs`. */
 export function toSavedGame(state: GameState, now: number): SavedGame {
-  return { board: state.board, elapsedMs: elapsedAt(state, now) };
+  return { board: state.board, elapsedMs: elapsedAt(state, now), hintsUsed: state.hintsUsed };
 }
 
 interface History {
@@ -219,6 +222,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       if (explanation.kind === 'none') return state;
       return {
         ...state,
+        hintsUsed: state.hintsUsed + 1,
         hint: {
           explanation,
           focus: focusCells(puzzle, explanation),

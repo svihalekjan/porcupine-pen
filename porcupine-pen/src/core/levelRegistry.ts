@@ -48,6 +48,12 @@ export function dateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+/** Calendar days since 1970 for a date key, so days can be compared and subtracted. */
+export function dayNumber(key: string): number {
+  const [y, m, d] = key.split('-').map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
+}
+
 export function dailyLevelId(mode: Mode, date: Date): string {
   return mode === 'classic' ? `daily-${dateKey(date)}` : `daily-${mode}-${dateKey(date)}`;
 }

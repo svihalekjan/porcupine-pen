@@ -1,9 +1,9 @@
 import { Modal, Pressable, Text, View } from 'react-native';
 
+import { formatDuration } from '@/core/format';
 import { Spacing, makeStyles } from '@/constants/theme';
 
 import { Mascot } from './Mascot';
-import { formatDuration } from './Timer';
 
 export interface WinAction {
   readonly label: string;
@@ -21,11 +21,13 @@ interface WinModalProps {
   readonly challenge: WinAction | null;
   /** Optional extra line, e.g. endless stats. */
   readonly note?: string;
+  /** Opens the share sheet with the result; only dailies have one. */
+  readonly onShare: (() => void) | null;
   readonly onMenu: () => void;
   readonly onClose: () => void;
 }
 
-export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, onMenu, onClose }: WinModalProps) {
+export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, onShare, onMenu, onClose }: WinModalProps) {
   const styles = useStyles();
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
@@ -49,6 +51,14 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
               accessibilityRole="button"
               style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
               <Text style={styles.primaryLabel}>{primary.label}</Text>
+            </Pressable>
+          ) : null}
+          {onShare ? (
+            <Pressable
+              onPress={onShare}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.share, pressed && styles.pressed]}>
+              <Text style={styles.shareLabel}>Share result</Text>
             </Pressable>
           ) : null}
           {challenge ? (
@@ -128,6 +138,19 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 17,
     fontWeight: '700',
     color: theme.onAccent,
+  },
+  share: {
+    alignSelf: 'stretch',
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: theme.well,
+  },
+  shareLabel: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: theme.text,
   },
   challenge: {
     alignSelf: 'stretch',

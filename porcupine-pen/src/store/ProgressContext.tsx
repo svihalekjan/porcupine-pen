@@ -19,7 +19,7 @@ export interface ProgressApi {
   readonly progress: Progress;
   saveGame(levelId: string, game: SavedGame): void;
   /** Records a solve: best time for starter/daily, stats for endless. */
-  recordWin(level: LevelDefinition, timeMs: number): void;
+  recordWin(level: LevelDefinition, timeMs: number, hintsUsed: number): void;
   /**
    * Makes `levelId` the current endless puzzle for its slot (mode, size and
    * difficulty; see `endlessKey`), dropping the previous unfinished board.
@@ -85,7 +85,7 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
       flush,
       saveGame: (levelId, game) =>
         update((prev) => ({ ...prev, games: { ...prev.games, [levelId]: game } })),
-      recordWin: (level, timeMs) =>
+      recordWin: (level, timeMs, hintsUsed) =>
         update((prev) => {
           const info = levelInfo(level.id);
           if (info?.kind === 'endless') {
@@ -106,15 +106,13 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
               },
             };
           }
-          const best = prev.completed[level.id]?.bestMs;
+          const previous = prev.completed[level.id];
+          const best = previous && previous.bestMs <= timeMs ? previous : { bestMs: timeMs, hintsUsed };
           return {
             ...prev,
             completed: {
               ...prev.completed,
-              [level.id]: {
-                bestMs: best === undefined ? timeMs : Math.min(best, timeMs),
-                completedAt: Date.now(),
-              },
+              [level.id]: { ...best, completedAt: Date.now() },
             },
           };
         }),

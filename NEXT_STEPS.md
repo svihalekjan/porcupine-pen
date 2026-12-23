@@ -17,6 +17,8 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - Porcupine character: puffs up on a conflict, dozes after 20 s without a move, cheers on a win
 - Win card: "Challenge me" (next difficulty, then size) and "Back to menu"
 - Home: illustrated daily cards, 7-day streak strip, pen-coloured level tiles
+- Share a daily result as spoiler-free text (win card and home); hints are counted per game
+- Streak freeze: one missed day per week is covered (❄️ in the streak strip)
 - Settings: "Double-tap to place" and "Pen patterns" (textures for colourblind players)
 - CI: type check + lint + tests on every PR; EAS Update to `preview` after merge
 
@@ -39,6 +41,7 @@ These couldn't be tested in the browser:
 - [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
 - [ ] **Pen glow and win animation:** smooth on the phone, also on 10×10? With the system's
       "Reduce Motion" on, both should be skipped.
+- [ ] **Share sheet:** opens from the win card and from Home, on iOS and Android?
 - [ ] **Double-tap to place:** is 300 ms the right speed? (`DOUBLE_TAP_MS` in `useGameSession.ts`)
 - [ ] **Pen patterns** (softened after feedback): clear but not distracting on small 10×10 cells?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
@@ -51,8 +54,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested first three:** 2.1 share card + 2.2 streak freeze, 1.1 named techniques,
-~~3.1 + 3.2 pen-complete and win animations~~ (done).
+**Suggested next:** 1.1 named techniques, 2.3 daily calendar.
 
 ### 1. Teaching (our main edge)
 
@@ -71,10 +73,10 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 ### 2. Daily & sharing (growth)
 
-- [ ] **2.1 Spoiler-free share card** [Go, S]. Wordle-style text via the built-in `Share` API:
+- [x] **2.1 Spoiler-free share card** [Go, S]. Wordle-style text via the built-in `Share` API:
       `🦔 Porcupine Pen #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
-- [ ] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
-      `core/streak.ts` + tests; store used freezes in progress (new field with default).
+- [x] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
+      `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
 - [ ] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
       Daily ids are already date-based, so past dailies rebuild for free.
 - [ ] **2.4 Streak rewards** [Go, S]. Unlock a theme or porcupine accessory at 7 / 30 / 100 days.

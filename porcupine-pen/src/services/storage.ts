@@ -20,11 +20,15 @@ export interface KeyValueStore {
 export interface SavedGame {
   readonly board: Board;
   readonly elapsedMs: number;
+  /** Hints explained so far. Missing in saves from before hints were counted. */
+  readonly hintsUsed?: number;
 }
 
 export interface LevelRecord {
   readonly bestMs: number;
   readonly completedAt: number;
+  /** Hints used in the best run. Missing for levels solved before hints were counted. */
+  readonly hintsUsed?: number;
 }
 
 export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast';
@@ -114,20 +118,25 @@ function isFiniteNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value);
 }
 
+/** Optional count: left out when missing or invalid. */
+function parseHints(value: unknown): { hintsUsed?: number } {
+  return isFiniteNumber(value) && value >= 0 ? { hintsUsed: Math.floor(value) } : {};
+}
+
 function parseSavedGame(value: unknown): SavedGame | null {
   if (!isRecord(value) || !Array.isArray(value.board) || !isFiniteNumber(value.elapsedMs)) {
     return null;
   }
   const board = value.board;
   if (!board.every((cell) => CELL_STATES.includes(cell))) return null;
-  return { board: board as CellState[], elapsedMs: Math.max(0, value.elapsedMs) };
+  return { board: board as CellState[], elapsedMs: Math.max(0, value.elapsedMs), ...parseHints(value.hintsUsed) };
 }
 
 function parseLevelRecord(value: unknown): LevelRecord | null {
   if (!isRecord(value) || !isFiniteNumber(value.bestMs) || !isFiniteNumber(value.completedAt)) {
     return null;
   }
-  return { bestMs: value.bestMs, completedAt: value.completedAt };
+  return { bestMs: value.bestMs, completedAt: value.completedAt, ...parseHints(value.hintsUsed) };
 }
 
 function parseEndlessRecord(value: unknown): EndlessRecord | null {

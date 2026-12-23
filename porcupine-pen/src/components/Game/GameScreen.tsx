@@ -10,9 +10,12 @@ import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { nextChallenge } from '@/core/challenge';
 import { DAILY, dailyDateOf, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
+import { dailyShareText } from '@/core/share';
+import { computeStreak } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 import { useGameSession } from '@/store/useGameSession';
 
@@ -40,6 +43,15 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
+  const day = dailyDateOf(level.id);
+
+  function shareDaily() {
+    if (!day) return;
+    const streak = computeStreak(Object.keys(progress.completed), new Date());
+    const text = dailyShareText(day, progress.completed, streak.current);
+    if (text) shareText(text);
+  }
+
   const { primary, note } = winOptions();
 
   // The step up offered on the win card.
@@ -85,7 +97,6 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
       };
     }
     // Daily: offer the same day's other puzzle if it's still open.
-    const day = dailyDateOf(level.id);
     const otherId = mode === 'classic' ? `daily-twins-${day}` : `daily-${day}`;
     if (day && !progress.completed[otherId]) {
       return {
@@ -179,6 +190,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
           })
         }
+        onShare={day ? shareDaily : null}
         onMenu={leaving({ label: '', onPress: navigation.home }).onPress}
         note={note}
         onClose={actions.dismissWin}

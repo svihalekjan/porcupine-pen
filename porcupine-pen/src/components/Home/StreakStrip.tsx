@@ -1,4 +1,4 @@
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { DayStatus, Streak } from '@/core/streak';
 import { makeStyles, Spacing } from '@/constants/theme';
@@ -7,12 +7,15 @@ interface StreakStripProps {
   readonly streak: Streak;
   /** The last week, ending today. */
   readonly days: readonly DayStatus[];
+  /** Shares today's result; null until a daily is solved. */
+  readonly onShare: (() => void) | null;
 }
 
-/** The daily streak: a flame with the count, and a dot for each of the last seven days. */
-export function StreakStrip({ streak, days }: StreakStripProps) {
+/** The daily streak: a flame with the count, the last seven days, the freeze, and sharing. */
+export function StreakStrip({ streak, days, onShare }: StreakStripProps) {
   const styles = useStyles();
-  const { current, best, solvedToday } = streak;
+  const { current, best, solvedToday, freezeInDays } = streak;
+  const savedYesterday = days.at(-2)?.status === 'frozen';
   const message = solvedToday
     ? best > current
       ? `Best: ${best}`
@@ -20,34 +23,61 @@ export function StreakStrip({ streak, days }: StreakStripProps) {
     : current > 0
       ? 'Play today to keep it'
       : 'Solve one today';
+  const freeze =
+    savedYesterday && !solvedToday
+      ? 'A freeze saved your streak yesterday'
+      : freezeInDays === 0
+        ? 'Freeze ready: covers one missed day'
+        : `Next freeze in ${freezeInDays} ${freezeInDays === 1 ? 'day' : 'days'}`;
   return (
-    <View
-      style={styles.strip}
-      accessible
-      accessibilityLabel={`Streak: ${current} ${current === 1 ? 'day' : 'days'}, best ${best}. ${message}`}>
-      <Text style={[styles.flame, current === 0 && styles.flameOut]}>🔥</Text>
-      <View style={styles.text}>
-        <Text style={styles.count}>
-          {current} {current === 1 ? 'day' : 'days'}
-        </Text>
-        <Text style={styles.message}>{message}</Text>
+    <View style={styles.strip}>
+      <View
+        style={styles.row}
+        accessible
+        accessibilityLabel={`Streak: ${current} ${current === 1 ? 'day' : 'days'}, best ${best}. ${message}`}>
+        <Text style={[styles.flame, current === 0 && styles.flameOut]}>🔥</Text>
+        <View style={styles.text}>
+          <Text style={styles.count}>
+            {current} {current === 1 ? 'day' : 'days'}
+          </Text>
+          <Text style={styles.message}>{message}</Text>
+        </View>
+        <View style={styles.days}>
+          {days.map((day) => (
+            <View key={day.key} style={styles.day}>
+              <Text style={[styles.letter, day.isToday && styles.letterToday]}>{day.letter}</Text>
+              {day.status === 'frozen' ? (
+                <Text style={styles.snowflake}>❄️</Text>
+              ) : (
+                <View
+                  style={[styles.dot, day.isToday && styles.dotToday, day.status === 'solved' && styles.dotSolved]}
+                />
+              )}
+            </View>
+          ))}
+        </View>
       </View>
-      <View style={styles.days}>
-        {days.map((day) => (
-          <View key={day.key} style={styles.day}>
-            <Text style={[styles.letter, day.isToday && styles.letterToday]}>{day.letter}</Text>
-            <View style={[styles.dot, day.isToday && styles.dotToday, day.solved && styles.dotSolved]} />
-          </View>
-        ))}
-      </View>
+      {current > 0 ? (
+        <View style={styles.footer}>
+          <Text style={[styles.message, styles.text]}>❄️ {freeze}</Text>
+          {onShare ? (
+            <Pressable
+              onPress={onShare}
+              accessibilityRole="button"
+              accessibilityLabel="Share today’s result"
+              hitSlop={6}
+              style={({ pressed }) => [styles.share, pressed && styles.pressed]}>
+              <Text style={styles.shareLabel}>Share</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
   strip: {
-    flexDirection: 'row',
-    alignItems: 'center',
     gap: Spacing.sm,
     paddingVertical: 12,
     paddingHorizontal: Spacing.md,
@@ -55,6 +85,41 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+    paddingTop: Spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: theme.well,
+  },
+  share: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    borderRadius: 18,
+    backgroundColor: theme.accent,
+  },
+  shareLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: theme.onAccent,
+  },
+  pressed: {
+    opacity: 0.7,
+  },
+  snowflake: {
+    width: 14,
+    height: 14,
+    fontSize: 11,
+    lineHeight: 14,
+    textAlign: 'center',
   },
   flame: {
     fontSize: 28,

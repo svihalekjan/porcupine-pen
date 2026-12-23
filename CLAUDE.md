@@ -67,6 +67,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
+  - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
+    `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
@@ -81,7 +83,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`,
-  `calendar.tsx` (daily archive from `FIRST_DAILY`). The game
+  `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player). The game
   screen has iOS swipe-back disabled (`gestureEnabled: false` in `_layout.tsx`) so board
   drags don't navigate away.
 

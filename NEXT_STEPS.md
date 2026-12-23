@@ -9,6 +9,7 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
   (except Twins 10×10 easy and medium: 300 each so far)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
+- Porcupine Academy: four interactive lessons, one per technique
 - Shaded × tiles
 - Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)
 - Endless with Easy / Medium / Hard (Classic 5–9, Twins 8–9)
@@ -56,7 +57,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 1.2 Porcupine Academy, 2.4 streak rewards.
+**Suggested next:** more Academy lessons (1.2) after feedback, 2.4 streak rewards.
 
 ### 1. Teaching (our main edge)
 
@@ -65,8 +66,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.1 Named techniques** [Go, S]. Give each hint type a friendly name and show it in the
       hint ("Fence: these 2 pens…"), e.g. *Last spot* (forced), *No room* (would block),
       *Fence* (pigeonhole), *Follow-through* (chain).
-- [ ] **1.2 Porcupine Academy** [Go, M]. ~10 short interactive lessons on tiny hand-made
-      boards, one per technique. Finishing lessons unlocks harder lists or shows a badge.
+- [ ] **1.2 Porcupine Academy** [Go, M]. Started: one lesson each for Last spot, No room, Fence and
+      Follow-through (`core/academy.ts`), opened from Home. To do after feedback: more lessons
+      (basics, Twins, three-pen fences), a badge or unlock for finishing, a link from hints.
 - [ ] **1.3 Technique tags on levels** [Go, S–M]. "Hard · needs Fence ×2" on the level and
       win screens. The grader already counts these (`analysePuzzle` in `core/grader.ts`); for
       bundled levels compute on demand, don't change the pool.

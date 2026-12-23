@@ -6,7 +6,7 @@ import { Mascot } from '@/components/UI/Mascot';
 import { formatDuration } from '@/core/format';
 import { DAILY } from '@/core/levelRegistry';
 import { MODES, type Mode } from '@/core/packs';
-import { makeStyles, Spacing, useTheme } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/constants/theme';
 
 interface DailyCardProps {
   readonly mode: Mode;
@@ -50,11 +50,11 @@ export function DailyCard({ mode, bestMs, started, onPress }: DailyCardProps) {
       </View>
       <View style={[styles.disc, { backgroundColor: theme.regions[mode === 'classic' ? 2 : 1] }]}>
         {mode === 'classic' ? (
-          <Mascot size={68} mood={mood} hops={hops} delayMs={400} />
+          <Mascot size={48} mood={mood} hops={hops} delayMs={400} />
         ) : (
           <View style={styles.pair}>
-            <Mascot size={54} mood={mood} hops={hops} delayMs={650} />
-            <Mascot size={42} mood={mood} hops={hops} delayMs={800} baby />
+            <Mascot size={38} mood={mood} hops={hops} delayMs={650} />
+            <Mascot size={29} mood={mood} hops={hops} delayMs={800} baby />
           </View>
         )}
       </View>
@@ -75,9 +75,9 @@ const useStyles = makeStyles((theme) => ({
   card: {
     flex: 1,
     alignItems: 'center',
-    gap: Spacing.sm,
-    padding: Spacing.md,
-    borderRadius: 24,
+    gap: 6,
+    padding: 12,
+    borderRadius: 20,
     overflow: 'hidden',
   },
   pressed: {
@@ -91,36 +91,36 @@ const useStyles = makeStyles((theme) => ({
     bottom: 0,
   },
   disc: {
-    width: 100,
-    height: 100,
+    width: 70,
+    height: 70,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 50,
+    borderRadius: 35,
   },
   pair: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    gap: -10,
+    gap: -7,
   },
   text: {
     alignItems: 'center',
   },
   title: {
-    fontSize: 23,
+    fontSize: 19,
     fontWeight: '900',
     color: theme.onDaily,
   },
   detail: {
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '600',
     color: theme.onDaily,
   },
   action: {
     alignSelf: 'stretch',
-    minHeight: 44,
+    minHeight: 36,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 22,
+    borderRadius: 18,
     backgroundColor: theme.onDaily,
   },
   actionDone: {
@@ -129,7 +129,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.onDaily,
   },
   actionLabel: {
-    fontSize: 17,
+    fontSize: 16,
     fontWeight: '800',
     fontVariant: ['tabular-nums'],
   },

@@ -55,6 +55,7 @@ const useStyles = makeStyles((theme) => ({
     opacity: 0.7,
   },
   label: {
+    textAlign: 'center',
     fontSize: 15,
     fontWeight: '600',
     color: theme.textMuted,

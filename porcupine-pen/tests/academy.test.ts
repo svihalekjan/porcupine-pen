@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { isStepDone, LESSONS, NEW_STEP, stepBoard, tapStep, type LessonStep } from '@/core/academy';
+import { isStepDone, LESSONS, NEW_STEP, stepBoard, stepFocus, tapStep, type LessonStep } from '@/core/academy';
 import { excludedCells } from '@/core/assist';
 import { groupCells, type GroupRef } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
@@ -82,7 +82,14 @@ describe('academy lessons', () => {
       }
       const match = fences.filter((f) => String(f.rest) === String(step.targets));
       assert.equal(match.length, 1, step.levelId);
-      if (step.focus.length > 0) assert.deepEqual(match[0].pens, step.focus.map((g) => g.index));
+      if (step.focus[0].kind === 'pen') {
+        assert.deepEqual(match[0].pens, step.focus.map((g) => g.index));
+      } else {
+        // The two lines themselves are highlighted.
+        const cells = step.focus.flatMap((g) => groupCells(puzzle, g));
+        const inPens = match[0].pens.flatMap((index) => groupCells(puzzle, { kind: 'pen', index }));
+        assert.deepEqual(sorted(cells), sorted([...inPens, ...step.targets]));
+      }
     }
   });
 
@@ -124,6 +131,15 @@ describe('academy lessons', () => {
       for (const cell of step.targets) assert.equal(board[cell], step.action === 'place' ? 'porcupine' : 'marked');
       if (step.action === 'takeBack') assert.ok(!board.includes('porcupine'));
       assert.deepEqual(sorted(state.found), sorted(step.targets));
+    }
+  });
+
+  test('something is always highlighted, at the latest after a wrong tap', () => {
+    for (const step of LESSONS.flatMap((l) => l.steps)) {
+      const missed = { ...NEW_STEP, misses: 1 };
+      assert.ok(step.showAnswer || stepFocus(step, missed).length > 0, step.prompt);
+      assert.equal(stepFocus(step, NEW_STEP).length > 0, !step.searchFirst && step.focus.length > 0);
+      assert.deepEqual(stepFocus(step, { ...NEW_STEP, found: step.targets }), []);
     }
   });
 });

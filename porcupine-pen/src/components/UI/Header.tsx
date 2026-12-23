@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Spacing, makeStyles } from '@/constants/theme';
 
+import { SettingsButton } from './SettingsButton';
 import { Timer } from './Timer';
 
 interface HeaderProps {
@@ -30,11 +31,18 @@ export function Header({
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <IconButton glyph="‹" label="Back" onPress={onBack} large />
+        <Pressable
+          onPress={onBack}
+          accessibilityRole="button"
+          accessibilityLabel="Back"
+          hitSlop={8}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
+          <Text style={styles.backGlyph}>‹</Text>
+        </Pressable>
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {levelName}
         </Text>
-        <IconButton glyph="⚙︎" label="Settings" onPress={onOpenSettings} />
+        <SettingsButton onPress={onOpenSettings} />
       </View>
       <View style={styles.infoRow}>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
@@ -44,27 +52,6 @@ export function Header({
         </Text>
       </View>
     </View>
-  );
-}
-
-interface IconButtonProps {
-  readonly glyph: string;
-  readonly label: string;
-  readonly onPress: () => void;
-  readonly large?: boolean;
-}
-
-function IconButton({ glyph, label, onPress, large }: IconButtonProps) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      hitSlop={8}
-      style={({ pressed }) => [styles.iconButton, pressed && styles.pressed]}>
-      <Text style={[styles.iconGlyph, large && styles.iconGlyphLarge]}>{glyph}</Text>
-    </Pressable>
   );
 }
 
@@ -84,18 +71,15 @@ const useStyles = makeStyles((theme) => ({
     color: theme.text,
     textAlign: 'center',
   },
-  iconButton: {
-    width: 44,
-    height: 44,
+  back: {
+    width: 48,
+    height: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 22,
+    borderRadius: 24,
   },
-  iconGlyph: {
-    fontSize: 24,
+  backGlyph: {
     color: theme.textMuted,
-  },
-  iconGlyphLarge: {
     fontSize: 38,
     lineHeight: 42,
     marginTop: -4,

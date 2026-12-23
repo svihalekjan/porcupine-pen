@@ -9,6 +9,8 @@ import {
   MISSES_BEFORE_HELP,
   NEW_STEP,
   stepBoard,
+  stepFocus,
+  stepTask,
   tapStep,
   type Lesson,
   type LessonStep,
@@ -17,7 +19,7 @@ import {
 import { excludedCells } from '@/core/assist';
 import { groupCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
-import { createPuzzle } from '@/core/puzzle';
+import { createPuzzle, porcupinesOf } from '@/core/puzzle';
 import type { CellIndex } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { haptics } from '@/services/haptics';
@@ -25,7 +27,7 @@ import { useProgress } from '@/store/ProgressContext';
 
 const MAX_BOARD = 420;
 /** Height needed by everything except the board. */
-const CHROME_HEIGHT = 330;
+const CHROME_HEIGHT = 345;
 const NO_CELLS: ReadonlySet<number> = new Set();
 
 function messageFor(step: LessonStep, state: StepState): string {
@@ -69,6 +71,9 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
   const board = stepBoard(puzzle, step, state);
   const boardSize = Math.min(width - Spacing.md * 2, MAX_BOARD, height - insets.top - insets.bottom - CHROME_HEIGHT);
   const outline = !done && (step.showAnswer || state.misses >= MISSES_BEFORE_HELP);
+  const focus = stepFocus(step, state).map((group) => groupCells(puzzle, group));
+  // Porcupines on the board matter to the question, so they are never faded.
+  const spotlight = focus.length > 0 ? [...focus.flat(), ...porcupinesOf(board)] : [];
   const isLast = stepIndex === lesson.steps.length - 1;
   const missed = state.lastTap === 'wrong' || state.lastTap === 'ruledOut';
 
@@ -102,7 +107,8 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         board={board}
         conflicts={NO_CELLS}
         autoMarks={excludedCells(puzzle, board)}
-        hintFocus={done ? [] : step.focus.flatMap((group) => groupCells(puzzle, group))}
+        hintFocus={spotlight}
+        outlines={focus}
         hintTargets={outline ? step.targets.filter((cell) => !state.found.includes(cell)) : []}
         completePens={NO_CELLS}
         penPatterns={settings.penPatterns}
@@ -120,9 +126,12 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
           mood={done ? 'happy' : missed ? 'puffed' : 'calm'}
           hops={done ? 2 : 0}
         />
-        <Text style={[styles.message, done && styles.messageDone]} accessibilityLiveRegion="polite">
-          {messageFor(step, state)}
-        </Text>
+        <View style={styles.words}>
+          {done ? null : <Text style={styles.task}>{stepTask(step)}</Text>}
+          <Text style={[styles.message, done && styles.messageDone]} accessibilityLiveRegion="polite">
+            {messageFor(step, state)}
+          </Text>
+        </View>
       </ScrollView>
       <Pressable
         onPress={onNext}
@@ -174,10 +183,18 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: 1,
     borderColor: theme.well,
   },
-  message: {
+  words: {
     flex: 1,
+    gap: 2,
+  },
+  task: {
     fontSize: 16,
-    lineHeight: 22,
+    fontWeight: '900',
+    color: theme.accent,
+  },
+  message: {
+    fontSize: 15,
+    lineHeight: 21,
     color: theme.text,
   },
   messageDone: {

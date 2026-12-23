@@ -5,6 +5,10 @@ import * as Haptics from 'expo-haptics';
  * Haptics are a nicety: unsupported devices and failures are ignored.
  */
 export const haptics = {
+  /** A cell was crossed out: the faintest tick, as drags cross out many in a row. */
+  mark(enabled: boolean): void {
+    if (enabled) Haptics.selectionAsync().catch(() => {});
+  },
   place(enabled: boolean): void {
     if (enabled) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
   },

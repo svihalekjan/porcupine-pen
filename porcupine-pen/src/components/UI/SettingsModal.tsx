@@ -1,4 +1,4 @@
-import { Modal, Pressable, ScrollView, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { makeStyles, Spacing, THEMES, useTheme } from '@/constants/theme';
 import { THEME_IDS, type Settings } from '@/services/storage';
@@ -16,14 +16,14 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
   const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close settings">
-        {/* Inner Pressable swallows taps so they don't close the sheet. */}
-        <Pressable style={styles.card} onPress={() => {}} accessibilityViewIsModal>
-          <ScrollView contentContainerStyle={styles.cardContent}>
-            <Text style={styles.title} accessibilityRole="header">
-              Settings
-            </Text>
-
+      <View style={styles.backdrop}>
+        {/* Beside the card, not around it: a touchable parent would fight the list for scroll gestures. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close settings" />
+        <View style={styles.card} accessibilityViewIsModal>
+          <Text style={styles.title} accessibilityRole="header">
+            Settings
+          </Text>
+          <ScrollView style={styles.list} contentContainerStyle={styles.cardContent}>
             <Text style={styles.sectionTitle}>Theme</Text>
             <View style={styles.themes} accessibilityRole="radiogroup">
               {THEME_IDS.map((id) => (
@@ -56,7 +56,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             />
             <SettingRow
               label="Haptics"
-              description="Gentle vibration when placing and solving."
+              description="Gentle vibration when crossing out, placing and solving."
               value={settings.haptics}
               onValueChange={(haptics) => onChange({ haptics })}
             />
@@ -71,16 +71,17 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
                 : 'Tap a cell to cycle × → porcupine → empty.'}{' '}
               Drag across cells to mark many × at once.
             </Text>
-
+          </ScrollView>
+          <View style={styles.footer}>
             <Pressable
               onPress={onClose}
               accessibilityRole="button"
               style={({ pressed }) => [styles.done, pressed && styles.pressed]}>
               <Text style={styles.doneLabel}>Done</Text>
             </Pressable>
-          </ScrollView>
-        </Pressable>
-      </Pressable>
+          </View>
+        </View>
+      </View>
     </Modal>
   );
 }
@@ -159,12 +160,26 @@ const useStyles = makeStyles((theme) => ({
     maxHeight: '90%',
     backgroundColor: theme.background,
     borderRadius: 24,
+    overflow: 'hidden',
+  },
+  list: {
+    flexGrow: 0,
+    flexShrink: 1,
   },
   cardContent: {
     gap: Spacing.md,
-    padding: Spacing.lg,
+    paddingHorizontal: Spacing.lg,
+    paddingBottom: Spacing.md,
+  },
+  footer: {
+    padding: Spacing.md,
+    borderTopWidth: 1,
+    borderTopColor: theme.well,
   },
   title: {
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.md,
     fontSize: 24,
     fontWeight: '800',
     color: theme.text,

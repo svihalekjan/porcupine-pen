@@ -6,6 +6,7 @@ import { DailyCard } from '@/components/Home/DailyCard';
 import { StreakStrip } from '@/components/Home/StreakStrip';
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import { Segmented } from '@/components/UI/Segmented';
+import { SettingsButton } from '@/components/UI/SettingsButton';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { LESSONS } from '@/core/academy';
 import { formatDuration } from '@/core/format';
@@ -13,7 +14,6 @@ import { dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@
 import {
   DIFFICULTIES,
   DIFFICULTY_LABEL,
-  LEVELS_PER_LIST,
   MODE_LIST,
   MODES,
   type Mode,
@@ -21,6 +21,7 @@ import {
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
+import { closestEndless, endlessUnlock } from '@/core/unlock';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { shareText } from '@/services/share';
@@ -35,13 +36,16 @@ export default function HomeScreen() {
   const navigation = useLevelNavigation();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mode, setMode] = useState<Mode>('classic');
-  const [difficulty, setDifficulty] = useState<Difficulty>('medium');
+  const [chosenDifficulty, setChosenDifficulty] = useState<Difficulty | null>(null);
 
   const today = new Date();
   const solvedIds = Object.keys(progress.completed);
   const streakIds = onTimeIds(progress.completed);
   const streak = computeStreak(streakIds, today);
   const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
+  const endless = closestEndless(progress.completed, mode);
+  // Until the player picks one, show a difficulty that is open.
+  const difficulty = chosenDifficulty ?? endless.difficulty;
   const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
 
   return (
@@ -55,14 +59,7 @@ export default function HomeScreen() {
                 Porcupine Pen
               </Text>
             </View>
-            <Pressable
-              onPress={() => setSettingsOpen(true)}
-              accessibilityRole="button"
-              accessibilityLabel="Settings"
-              hitSlop={8}
-              style={({ pressed }) => [styles.gear, pressed && styles.pressedWell]}>
-              <Text style={styles.gearGlyph}>⚙︎</Text>
-            </Pressable>
+            <SettingsButton onPress={() => setSettingsOpen(true)} />
           </View>
 
           {/* Daily challenges + streak */}
@@ -101,18 +98,19 @@ export default function HomeScreen() {
             onPress={navigation.openAcademy}
             accessibilityRole="button"
             accessibilityLabel={`Porcupine Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
-            style={({ pressed }) => [styles.academy, pressed && styles.pressed]}>
-            <Text style={styles.academyIcon}>🎓</Text>
-            <View style={styles.academyText}>
-              <Text style={styles.academyTitle}>Porcupine Academy</Text>
-              <Text style={styles.sectionSubtitle}>
-                {lessonsDone === 0
-                  ? 'Learn the tricks in short lessons'
-                  : lessonsDone === LESSONS.length
-                    ? 'All lessons done ✓'
-                    : `${lessonsDone} of ${LESSONS.length} lessons done`}
-              </Text>
-            </View>
+            style={({ pressed }) => [
+              styles.academy,
+              lessonsDone < LESSONS.length && styles.academyOpen,
+              pressed && styles.pressed,
+            ]}>
+            <Text style={styles.academyTitle}>🎓 Academy</Text>
+            <Text style={styles.academyStatus}>
+              {lessonsDone === 0
+                ? 'Learn the tricks'
+                : lessonsDone === LESSONS.length
+                  ? 'Done ✓'
+                  : `${lessonsDone} of ${LESSONS.length} done`}
+            </Text>
             <Text style={styles.academyArrow}>›</Text>
           </Pressable>
 
@@ -122,10 +120,9 @@ export default function HomeScreen() {
             value={mode}
             onChange={setMode}
           />
-          <Text style={styles.rule}>{MODES[mode].rule}</Text>
 
           {/* Level packs */}
-          <Section title="Levels" subtitle={`Up to ${LEVELS_PER_LIST} easy, medium and hard levels per size.`}>
+          <Section title="Levels">
             <View style={styles.tiles}>
               {MODES[mode].packSizes.map((size, i) => {
                 const prefix = `${mode}-${size}-`;
@@ -161,39 +158,57 @@ export default function HomeScreen() {
             </View>
           </Section>
 
-          {/* Endless */}
-          <Section title="Endless" subtitle="Fresh puzzles, as many as you like.">
-            <Segmented
-              accessibilityLabel="Endless difficulty"
-              options={DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))}
-              value={difficulty}
-              onChange={setDifficulty}
-            />
-            <View style={styles.tiles}>
-              {MODES[mode].endlessSizes.map((size) => {
-                const record = progress.endless[endlessKey(mode, size, difficulty)];
-                const inProgress = !!record?.currentId;
-                const solved = record?.solved ?? 0;
-                return (
-                  <Pressable
-                    key={size}
-                    onPress={() => navigation.openEndless(mode, size, difficulty)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Endless ${size} by ${size}, ${inProgress ? 'continue' : 'new puzzle'}, ${solved} solved`}
-                    style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
-                    <Text style={styles.tileSize}>
-                      {size}×{size}
-                    </Text>
-                    <Text style={styles.tileAction}>{inProgress ? 'Continue' : 'New'}</Text>
-                    <Text style={styles.tileStats}>
-                      {solved} solved
-                      {record?.bestMs != null ? `\nbest ${formatDuration(record.bestMs)}` : ''}
-                    </Text>
-                  </Pressable>
-                );
-              })}
+          {/* Endless: one line until something is unlocked */}
+          {endless.unlocked ? (
+            <Section title="Endless">
+              <Segmented
+                accessibilityLabel="Endless difficulty"
+                options={DIFFICULTIES.map((d) => ({ value: d, label: DIFFICULTY_LABEL[d] }))}
+                value={difficulty}
+                onChange={setChosenDifficulty}
+              />
+              <View style={styles.tiles}>
+                {MODES[mode].endlessSizes.map((size) => {
+                  const { unlocked, solved: towards, needed } = endlessUnlock(progress.completed, mode, size, difficulty);
+                  const record = progress.endless[endlessKey(mode, size, difficulty)];
+                  const inProgress = !!record?.currentId;
+                  const solved = record?.solved ?? 0;
+                  const status = unlocked
+                    ? `${inProgress ? 'continue' : 'new puzzle'}, ${solved} solved`
+                    : `locked, ${towards} of ${needed} levels solved`;
+                  return (
+                    <Pressable
+                      key={size}
+                      onPress={() => navigation.openEndless(mode, size, difficulty)}
+                      disabled={!unlocked}
+                      accessibilityRole="button"
+                      accessibilityState={{ disabled: !unlocked }}
+                      accessibilityLabel={`Endless ${size} by ${size}, ${status}`}
+                      style={({ pressed }) => [styles.tile, !unlocked && styles.tileLocked, pressed && styles.pressed]}>
+                      <Text style={styles.tileSize}>
+                        {size}×{size}
+                      </Text>
+                      <Text style={styles.tileAction}>{!unlocked ? '🔒' : inProgress ? 'Continue' : 'New'}</Text>
+                      <Text style={styles.tileStats}>
+                        {unlocked ? `${solved} solved` : `${towards}/${needed} levels`}
+                        {unlocked && record?.bestMs != null ? `\nbest ${formatDuration(record.bestMs)}` : ''}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </Section>
+          ) : (
+            <View style={styles.locked} accessible>
+              <Text style={styles.lockedTitle}>🔒 Endless</Text>
+              <Text style={styles.sectionSubtitle}>
+                Solve {endless.needed} levels of one size and difficulty to open it.
+                {endless.solved > 0
+                  ? ` Closest: ${endless.size}×${endless.size} ${DIFFICULTY_LABEL[endless.difficulty]}, ${endless.solved}/${endless.needed}.`
+                  : ''}
+              </Text>
             </View>
-          </Section>
+          )}
         </View>
       </ScrollView>
 
@@ -209,12 +224,10 @@ export default function HomeScreen() {
 
 function Section({
   title,
-  subtitle,
   aside,
   children,
 }: {
   readonly title: string;
-  readonly subtitle?: string;
   readonly aside?: ReactNode;
   readonly children: ReactNode;
 }) {
@@ -222,12 +235,9 @@ function Section({
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
-        <View style={styles.sectionHeaderText}>
-          <Text style={styles.sectionTitle} accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle ? <Text style={styles.sectionSubtitle}>{subtitle}</Text> : null}
-        </View>
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          {title}
+        </Text>
         {aside}
       </View>
       {children}
@@ -266,17 +276,6 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: '900',
     color: theme.text,
   },
-  gear: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 22,
-  },
-  gearGlyph: {
-    fontSize: 24,
-    color: theme.textMuted,
-  },
   section: {
     gap: Spacing.sm,
   },
@@ -285,9 +284,6 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: Spacing.sm,
-  },
-  sectionHeaderText: {
-    flexShrink: 1,
   },
   sectionTitle: {
     fontSize: 20,
@@ -313,38 +309,34 @@ const useStyles = makeStyles((theme) => ({
   academy: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 12,
+    gap: Spacing.sm,
+    minHeight: 46,
     paddingHorizontal: Spacing.md,
-    borderRadius: 20,
+    borderRadius: 16,
     backgroundColor: theme.surface,
-    borderWidth: 2,
+    borderWidth: 1,
+    borderColor: theme.well,
+  },
+  academyOpen: {
     borderColor: theme.accent,
   },
-  academyIcon: {
-    fontSize: 30,
-  },
-  academyText: {
-    flex: 1,
+  academyStatus: {
+    fontSize: 14,
+    color: theme.textMuted,
   },
   academyTitle: {
-    fontSize: 18,
+    flex: 1,
+    fontSize: 16,
     fontWeight: '800',
     color: theme.text,
   },
   academyArrow: {
-    fontSize: 28,
-    color: theme.accent,
+    fontSize: 22,
+    color: theme.textMuted,
   },
   dailies: {
     flexDirection: 'row',
     gap: 12,
-  },
-  rule: {
-    fontSize: 14,
-    lineHeight: 20,
-    color: theme.textMuted,
-    marginTop: -Spacing.sm,
   },
   tiles: {
     flexDirection: 'row',
@@ -363,6 +355,20 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
+  },
+  tileLocked: {
+    opacity: 0.5,
+  },
+  locked: {
+    gap: 2,
+    padding: Spacing.md,
+    borderRadius: 16,
+    backgroundColor: theme.well,
+  },
+  lockedTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.text,
   },
   penTile: {
     borderWidth: 2,
@@ -403,8 +409,5 @@ const useStyles = makeStyles((theme) => ({
   },
   pressed: {
     opacity: 0.75,
-  },
-  pressedWell: {
-    backgroundColor: theme.well,
   },
 }));

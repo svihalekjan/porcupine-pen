@@ -97,7 +97,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     };
     const timer = setTimeout(save, SAVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [state.board]);
+  }, [state.board, state.hintsUsed]);
 
   useEffect(() => {
     const persistNow = () => {
@@ -123,7 +123,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     handledWin.current = winKey;
     const { state: current, progressApi: api } = latest.current;
     haptics.success(api.progress.settings.haptics);
-    api.recordWin(current.level, current.elapsedMs);
+    api.recordWin(current.level, current.elapsedMs, current.hintsUsed);
   }, [winKey]);
 
   // --- Let the porcupines hop before the win card covers the board. ---

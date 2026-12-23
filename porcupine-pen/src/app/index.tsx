@@ -7,7 +7,7 @@ import { StreakStrip } from '@/components/Home/StreakStrip';
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import { Segmented } from '@/components/UI/Segmented';
 import { SettingsModal } from '@/components/UI/SettingsModal';
-import { formatDuration } from '@/components/UI/Timer';
+import { formatDuration } from '@/core/format';
 import { dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@/core/levelRegistry';
 import {
   DIFFICULTIES,
@@ -17,10 +17,12 @@ import {
   MODES,
   type Mode,
 } from '@/core/packs';
+import { dailyShareText } from '@/core/share';
 import { computeStreak, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 
 const MAX_WIDTH = 520;
@@ -37,6 +39,7 @@ export default function HomeScreen() {
   const today = new Date();
   const solvedIds = Object.keys(progress.completed);
   const streak = computeStreak(solvedIds, today);
+  const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -75,7 +78,11 @@ export default function HomeScreen() {
                 );
               })}
             </View>
-            <StreakStrip streak={streak} days={recentDays(solvedIds, today, 7)} />
+            <StreakStrip
+              streak={streak}
+              days={recentDays(solvedIds, streak.frozen, today, 7)}
+              onShare={shareable ? () => shareText(shareable) : null}
+            />
           </Section>
 
           <Segmented

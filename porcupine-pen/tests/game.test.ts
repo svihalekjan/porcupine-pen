@@ -10,6 +10,7 @@ import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { completePens } from '@/core/pens';
 import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
+import { dailyShareText } from '@/core/share';
 import { computeStreak, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
 import { hopDelay, winWaveMs } from '@/components/Board/winWave';
@@ -73,6 +74,16 @@ describe('reducer', () => {
     assert.notEqual(applied.board, start.board);
     assert.equal(applied.hint, null);
     assert.equal(applied.past.length, 1, 'applying a hint can be undone');
+  });
+
+  test('hints are counted once each, survive undo and save/load', () => {
+    let s = gameReducer(initialGameState(level), { type: 'hint', now: 0 });
+    s = gameReducer(s, { type: 'hint', now: 1 }); // applies the same hint
+    assert.equal(s.hintsUsed, 1);
+    s = gameReducer(s, { type: 'undo', now: 2 });
+    s = gameReducer(s, { type: 'hint', now: 3 });
+    assert.equal(s.hintsUsed, 2);
+    assert.equal(initialGameState(level, toSavedGame(s, 4)).hintsUsed, 2);
   });
 
   test('a board change after a hint makes the next tap explain again', () => {
@@ -205,13 +216,15 @@ describe('saved progress', () => {
   test('round trip', async () => {
     const { repo } = memoryRepo();
     await repo.save({
-      games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000 } },
-      completed: { 'classic-5-easy-1': { bestMs: 1234, completedAt: 1 } },
+      games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000, hintsUsed: 3 } },
+      completed: { 'classic-5-easy-1': { bestMs: 1234, completedAt: 1, hintsUsed: 0 } },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
+    assert.equal(back.games['classic-6-easy-3'].hintsUsed, 3);
+    assert.equal(back.completed['classic-5-easy-1'].hintsUsed, 0);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
     assert.deepEqual(back.settings, {
@@ -279,6 +292,31 @@ describe('challenge me', () => {
   });
 });
 
+describe('sharing a daily', () => {
+  test('both dailies, hints and streak', () => {
+    const text = dailyShareText(
+      '2027-05-12',
+      {
+        'daily-2027-05-12': { bestMs: 97_000, hintsUsed: 0 },
+        'daily-twins-2027-05-12': { bestMs: 245_000, hintsUsed: 2 },
+      },
+      12,
+    );
+    assert.equal(
+      text,
+      '🦔 Porcupine Pen #142\nClassic 7×7 · 1:37 · no hints\nTwins 8×8 · 4:05 · 2 hints\n🔥 12 days',
+    );
+  });
+
+  test('says nothing about hints when they were not counted; null when unsolved', () => {
+    assert.equal(
+      dailyShareText('2026-12-22', { 'daily-2026-12-22': { bestMs: 60_000 } }, 1),
+      '🦔 Porcupine Pen #1\nClassic 7×7 · 1:00',
+    );
+    assert.equal(dailyShareText('2026-12-22', { 'daily-2026-12-21': { bestMs: 1 } }, 3), null);
+  });
+});
+
 describe('daily streak', () => {
   const ids = (...days: string[]) => days.map((d) => `daily-${d}`);
   const today = new Date(2026, 11, 22);
@@ -294,18 +332,47 @@ describe('daily streak', () => {
     assert.equal(computeStreak([...ids('2026-12-22'), 'daily-twins-2026-12-22'], today).current, 1);
   });
 
-  test('a missed day resets the current streak but keeps the best', () => {
-    const s = computeStreak(ids('2026-12-19', '2026-12-20'), today);
+  test('two missed days reset the current streak but keep the best', () => {
+    const s = computeStreak(ids('2026-12-18', '2026-12-19'), today);
     assert.equal(s.current, 0);
     assert.equal(s.best, 2);
+    assert.equal(s.freezeInDays, 0, 'a new streak starts with a freeze');
+    assert.equal(s.frozen.size, 0);
+  });
+
+  test('freeze: one missed day keeps the streak but does not count', () => {
+    const pending = computeStreak(ids('2026-12-19', '2026-12-20'), today);
+    assert.equal(pending.current, 2);
+    assert.deepEqual([...pending.frozen], ['2026-12-21']);
+    assert.equal(pending.freezeInDays, 6);
+    const played = computeStreak(ids('2026-12-19', '2026-12-20', '2026-12-22'), today);
+    assert.equal(played.current, 3);
+    assert.equal(played.best, 3);
+  });
+
+  test('freeze: a second missed day within a week breaks the streak, a week later it does not', () => {
+    // 15th frozen; then the 21st (6 days later) or the 22nd (7 days later) is missed.
+    const run = ids('2026-12-14', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20');
+    const broken = computeStreak([...run, ...ids('2026-12-22')], today);
+    assert.equal(broken.current, 1);
+    assert.equal(broken.best, 6);
+    const kept = computeStreak([...run, ...ids('2026-12-21', '2026-12-23')], new Date(2026, 11, 23));
+    assert.equal(kept.current, 8);
+    assert.deepEqual([...kept.frozen], ['2026-12-15', '2026-12-22']);
+  });
+
+  test('no dailies, or only future ones after a clock change', () => {
+    assert.equal(computeStreak([], today).current, 0);
+    assert.equal(computeStreak(ids('2027-01-05'), today).current, 0);
   });
 
   test('recent days end today and cross months', () => {
-    const days = recentDays(ids('2026-11-30', '2026-12-02'), new Date(2026, 11, 2), 3);
-    assert.deepEqual(days.map((d) => [d.key, d.letter, d.solved, d.isToday]), [
-      ['2026-11-30', 'M', true, false],
-      ['2026-12-01', 'T', false, false],
-      ['2026-12-02', 'W', true, true],
+    const days = recentDays(ids('2026-11-30', '2026-12-02'), new Set(['2026-12-01']), new Date(2026, 11, 2), 4);
+    assert.deepEqual(days.map((d) => [d.key, d.letter, d.status, d.isToday]), [
+      ['2026-11-29', 'S', 'open', false],
+      ['2026-11-30', 'M', 'solved', false],
+      ['2026-12-01', 'T', 'frozen', false],
+      ['2026-12-02', 'W', 'solved', true],
     ]);
   });
 

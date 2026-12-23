@@ -2,7 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Mascot } from '@/components/UI/Mascot';
-import { formatDuration } from '@/components/UI/Timer';
+import { formatDuration } from '@/core/format';
 import { DAILY } from '@/core/levelRegistry';
 import { MODES, type Mode } from '@/core/packs';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';

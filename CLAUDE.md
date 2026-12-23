@@ -64,7 +64,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     `components/Game/hintText.ts`. First tap on Hint explains and highlights, second tap applies it.
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
   - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
-  - `streak.ts`: daily streak (a day counts if either daily was solved).
+  - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
+    a freeze; freezes are derived from the solved days, never stored.
+  - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
 - `services/`: `storage.ts` (progress model, validation of saved JSON, id migration; pure),

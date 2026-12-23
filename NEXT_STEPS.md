@@ -29,8 +29,7 @@ These couldn't be tested in the browser:
 - [ ] **Difficulty feel:** do Easy / Medium / Hard match how hard levels actually feel? The
       thresholds are in `difficultyOf` in `src/core/grader.ts`. Changing them invalidates the
       bundled pool's labels and changes daily/endless layouts (see CLAUDE.md).
-- [ ] **Shaded × tiles:** marked cells are darkened with a soft inner shadow; check it looks
-      right in all three themes on a real screen.
+- [x] **Shaded × tiles:** checked by the owner; the inner shadow looks odd. See 0.4.
 - [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
@@ -42,8 +41,26 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested first three:** 2.1 share card + 2.2 streak freeze, 1.1 named techniques,
-3.1 + 3.2 pen-complete and win animations.
+**Suggested order:** section 0 first (owner feedback), then 2.1 share card + 2.2 streak
+freeze, 1.1 named techniques, 3.1 + 3.2 pen-complete and win animations.
+
+### 0. UI feedback from the owner (do first)
+
+- [ ] **0.1 Less "AI-generated" look** [Go, M–L]. Cut down the emojis (🦔 💡 🔥 ⏱ ⚙︎ ↶ ↷ ⌫ ✓ etc.)
+      and replace them with real, consistent artwork: drawn SVG icons (via `react-native-svg`,
+      already installed) for the action bar, header, streak and level tiles, in the same style
+      as the porcupine. Aim for one coherent visual style across Home, levels and game screens.
+- [ ] **0.2 Daily challenges stand out** [Go, S–M]. Make the two daily cards more visible and
+      colourful (e.g. a bold accent background or illustration, today's date, a clear
+      "Play" / "Solved ✓" state) so they're the first thing you see on Home.
+- [ ] **0.3 Streak wording** [Go, S]. Put encouraging text on the streak itself:
+      - no streak yet: "Start your daily streak: solve today's puzzle"
+      - streak running but today not solved yet: "Don't lose your 5-day streak! Solve today's puzzle"
+      - solved today: "5-day streak, see you tomorrow"
+      Logic is in `core/streak.ts` (`computeStreak` already returns `current` and `solvedToday`).
+- [ ] **0.4 Manual × like Auto-X** [Go, S]. Drop the inner shadow on manually marked cells
+      (it looks strange); style them the same way as Auto-X cells, just with a bolder ×.
+      See `markShade` / `markInset` in `constants/theme.ts` and `components/Board/Cell.tsx`.
 
 ### 1. Teaching (our main edge)
 

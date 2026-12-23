@@ -65,7 +65,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
   - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
-    a freeze; freezes are derived from the solved days, never stored.
+    a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
+    (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
+  - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
@@ -78,7 +80,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   cleanly; memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
-  1000-tile grid), `play/[id].tsx`. The game
+  1000-tile grid), `play/[id].tsx`,
+  `calendar.tsx` (daily archive from `FIRST_DAILY`). The game
   screen has iOS swipe-back disabled (`gestureEnabled: false` in `_layout.tsx`) so board
   drags don't navigate away.
 

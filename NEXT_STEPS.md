@@ -20,6 +20,7 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - Home: illustrated daily cards, 7-day streak strip, pen-coloured level tiles
 - Share a daily result as spoiler-free text (win card and home); hints are counted per game
 - Streak freeze: one missed day per week is covered (❄️ in the streak strip)
+- Daily calendar: play past dailies (they don't count for the streak)
 - Settings: "Double-tap to place" and "Pen patterns" (textures for colourblind players)
 - CI: type check + lint + tests on every PR; EAS Update to `preview` after merge
 
@@ -55,7 +56,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 2.3 daily calendar, 1.2 Porcupine Academy.
+**Suggested next:** 1.2 Porcupine Academy, 2.4 streak rewards.
 
 ### 1. Teaching (our main edge)
 
@@ -78,7 +79,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
       `🦔 Porcupine Pen #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
 - [x] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
       `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
-- [ ] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
+- [x] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
       Daily ids are already date-based, so past dailies rebuild for free.
 - [ ] **2.4 Streak rewards** [Go, S]. Unlock a theme or porcupine accessory at 7 / 30 / 100 days.
 - [ ] **2.5 Friend leaderboards** [Build, L]. Compare daily times via share codes; needs a backend.

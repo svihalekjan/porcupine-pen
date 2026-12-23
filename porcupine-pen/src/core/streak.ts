@@ -3,6 +3,23 @@ import { dailyDateOf, dateKey, dayNumber } from './levelRegistry';
 /** A streak freeze covers one missed day, at most once in this many days. */
 export const FREEZE_EVERY_DAYS = 7;
 
+/** Finishing this soon after midnight still counts for the day before. */
+const GRACE_HOURS = 3;
+
+/** True if solving daily `id` at `now` is too late to count for the streak. False for other levels. */
+export function isLateDaily(id: string, now: Date): boolean {
+  const key = dailyDateOf(id);
+  if (!key) return false;
+  const cutoff = new Date(now);
+  cutoff.setHours(cutoff.getHours() - GRACE_HOURS);
+  return key < dateKey(cutoff);
+}
+
+/** Ids of solved levels, without past dailies solved later from the calendar. */
+export function onTimeIds(completed: Readonly<Record<string, { readonly late?: boolean }>>): string[] {
+  return Object.keys(completed).filter((id) => !completed[id].late);
+}
+
 export interface Streak {
   /**
    * Days solved in the running streak, up to today (or up to yesterday, if today
@@ -23,7 +40,7 @@ function keyOfDay(day: number): string {
 }
 
 /**
- * Daily streak from the ids of solved levels. A day counts when at least one
+ * Daily streak from the ids of levels solved on time (see `onTimeIds`). A day counts when at least one
  * daily challenge (Classic or Twins) was solved that day.
  *
  * One missed day is forgiven by a freeze, unless another day in the week before

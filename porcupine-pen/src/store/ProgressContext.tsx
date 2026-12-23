@@ -2,6 +2,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 import { AppState } from 'react-native';
 
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
+import { isLateDaily } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
 import { progressRepository } from '@/services/deviceStorage';
 import {
@@ -108,11 +109,13 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           }
           const previous = prev.completed[level.id];
           const best = previous && previous.bestMs <= timeMs ? previous : { bestMs: timeMs, hintsUsed };
+          // The first solve decides: replaying an on-time daily later doesn't make it late.
+          const late = previous ? previous.late : isLateDaily(level.id, new Date()) || undefined;
           return {
             ...prev,
             completed: {
               ...prev.completed,
-              [level.id]: { ...best, completedAt: Date.now() },
+              [level.id]: { ...best, completedAt: Date.now(), ...(late && { late }) },
             },
           };
         }),

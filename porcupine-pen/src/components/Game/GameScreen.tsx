@@ -8,10 +8,10 @@ import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { nextChallenge } from '@/core/challenge';
-import { DAILY, dailyDateOf, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
+import { DAILY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import { dailyShareText } from '@/core/share';
-import { computeStreak } from '@/core/streak';
+import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
@@ -47,8 +47,9 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   function shareDaily() {
     if (!day) return;
-    const streak = computeStreak(Object.keys(progress.completed), new Date());
-    const text = dailyShareText(day, progress.completed, streak.current);
+    const streak = computeStreak(onTimeIds(progress.completed), new Date());
+    const late = progress.completed[level.id]?.late;
+    const text = dailyShareText(day, progress.completed, late ? 0 : streak.current);
     if (text) shareText(text);
   }
 
@@ -97,8 +98,8 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
       };
     }
     // Daily: offer the same day's other puzzle if it's still open.
-    const otherId = mode === 'classic' ? `daily-twins-${day}` : `daily-${day}`;
-    if (day && !progress.completed[otherId]) {
+    const otherId = day && dailyIdForDay(mode === 'classic' ? 'twins' : 'classic', day);
+    if (otherId && !progress.completed[otherId]) {
       return {
         primary: {
           label: mode === 'classic' ? 'Play Daily Twins' : 'Play Daily Classic',
@@ -106,7 +107,13 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         },
       };
     }
-    return { primary: null, note: 'Both dailies done! Come back tomorrow for new ones.' };
+    return {
+      primary: null,
+      note:
+        day && day < dateKey(new Date())
+          ? `Both puzzles of ${formatDayLabel(day)} are done!`
+          : 'Both dailies done! Come back tomorrow for new ones.',
+    };
   }
 
   /** Closes the win card before moving to another screen. */

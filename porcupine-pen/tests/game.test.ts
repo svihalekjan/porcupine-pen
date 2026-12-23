@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { levelInfo, resolveLevel } from '@/core/levelRegistry';
+import { dailyLevelId, levelInfo, resolveLevel } from '@/core/levelRegistry';
 import { LEVELS } from '@/core/levels';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
@@ -12,6 +12,7 @@ import { completePens } from '@/core/pens';
 import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
+import { REWARDS, rewardEarnedBy, rewardLock } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
@@ -243,7 +244,7 @@ describe('saved progress', () => {
       },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       lessonsDone: ['fence'],
-      settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true },
+      settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -260,6 +261,7 @@ describe('saved progress', () => {
       theme: 'contrast',
       doubleTap: true,
       penPatterns: true,
+      outfit: 'scarf',
     });
   });
 
@@ -280,6 +282,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.theme, 'meadow');
     assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
     assert.deepEqual(p.lessonsDone, []);
+    assert.equal(p.settings.outfit, 'none');
     assert.equal(p.settings.penPatterns, false);
   });
 
@@ -456,5 +459,39 @@ describe('unlocking', () => {
     assert.equal(endlessUnlock(enough, 'classic', 6, 'medium').unlocked, false);
     assert.deepEqual(closestEndless(almost, 'classic'), { size: 6, difficulty: 'easy', unlocked: false, solved: 99, needed: 100 });
     assert.equal(closestEndless(almost, 'twins').solved, 0);
+  });
+});
+
+describe('streak rewards', () => {
+  const day = (n: number) => new Date(2026, 0, n);
+  const run = (from: number, to: number) =>
+    Object.fromEntries(
+      Array.from({ length: to - from + 1 }, (_, i) => [dailyLevelId('classic', day(from + i)), {}]),
+    );
+
+  test('locks open with the best streak and stay open when it breaks', () => {
+    assert.deepEqual(rewardLock('scarf', { current: 3, best: 3 }), { days: 7, left: 4 });
+    assert.deepEqual(rewardLock('scarf', { current: 1, best: 6 }), { days: 7, left: 6 }, 'counts from the running streak');
+    assert.equal(rewardLock('scarf', { current: 0, best: 7 }), null);
+    assert.deepEqual(rewardLock('blossom', { current: 7, best: 7 }), { days: 30, left: 23 });
+    assert.equal(rewardLock('meadow', { current: 0, best: 0 }), null, 'not a reward');
+    assert.equal(rewardLock('none', { current: 0, best: 0 }), null);
+  });
+
+  test('each reward is announced once, by the daily that earns it', () => {
+    const announced: [number, string][] = [];
+    for (let n = 1; n <= 105; n++) {
+      const reward = rewardEarnedBy(dailyLevelId('classic', day(n)), run(1, n), day(n));
+      if (reward) announced.push([n, reward.id]);
+    }
+    assert.deepEqual(announced, REWARDS.map((r) => [r.days, r.id]));
+  });
+
+  test('not announced by the second daily of the day, a late one, or when earned before', () => {
+    const twins = dailyLevelId('twins', day(7));
+    assert.equal(rewardEarnedBy(twins, { ...run(1, 7), [twins]: {} }, day(7)), null);
+    const late = dailyLevelId('classic', day(7));
+    assert.equal(rewardEarnedBy(late, { ...run(1, 6), [late]: { late: true } }, day(8)), null);
+    assert.equal(rewardEarnedBy(dailyLevelId('classic', day(27)), { ...run(1, 7), ...run(21, 27) }, day(27)), null);
   });
 });

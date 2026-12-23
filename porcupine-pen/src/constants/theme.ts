@@ -48,7 +48,15 @@ export interface Theme {
   readonly daily: Readonly<Record<Mode, readonly [string, string]>>;
   /** Text on the daily cards. */
   readonly onDaily: string;
-  readonly porcupine: { readonly body: string; readonly face: string; readonly eye: string; readonly eyeWhite: string };
+  readonly porcupine: {
+    readonly body: string;
+    readonly face: string;
+    readonly eye: string;
+    readonly eyeWhite: string;
+    /** Streak rewards it can wear. */
+    readonly scarf: string;
+    readonly crown: string;
+  };
 }
 
 const MEADOW: Theme = {
@@ -91,7 +99,7 @@ const MEADOW: Theme = {
   patternInk: 'rgba(74, 59, 53, 0.2)',
   daily: { classic: ['#CB6F35', '#94471F'], twins: ['#5C8F55', '#38663F'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420', eyeWhite: '#FFFFFF' },
+  porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 const OCEAN: Theme = {
@@ -134,7 +142,7 @@ const OCEAN: Theme = {
   patternInk: 'rgba(31, 51, 64, 0.19)',
   daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712', eyeWhite: '#FFFFFF' },
+  porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 const NIGHT: Theme = {
@@ -178,7 +186,7 @@ const NIGHT: Theme = {
   patternInk: 'rgba(255, 255, 255, 0.16)',
   daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A', eyeWhite: '#FFFFFF' },
+  porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -222,7 +230,51 @@ const CONTRAST: Theme = {
   patternInk: 'rgba(0, 0, 0, 0.3)',
   daily: { classic: ['#003C9E', '#003C9E'], twins: ['#5A0091', '#5A0091'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF' },
+  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+};
+
+/** Soft pink and lilac; a reward for a 30-day streak. */
+const BLOSSOM: Theme = {
+  id: 'blossom',
+  name: 'Blossom',
+  dark: false,
+  background: '#FDF3F6',
+  surface: '#FFFFFF',
+  well: '#F5DFE7',
+  text: '#43253A',
+  textMuted: '#836273',
+  accent: '#B03A6B',
+  onAccent: '#FFFFFF',
+  penBorder: '#54304A',
+  penBorderWidth: 3,
+  cellLine: 'rgba(84, 48, 74, 0.18)',
+  mark: '#7D5A70',
+  markShade: 'rgba(67, 37, 58, 0.11)',
+  conflict: 'rgba(214, 40, 57, 0.38)',
+  conflictRing: '#C9283C',
+  success: '#3A7A4C',
+  hint: '#7A3FC0',
+  hintDim: 'rgba(253, 243, 246, 0.72)',
+  hintText: '#6A35A8',
+  backdrop: 'rgba(67, 37, 58, 0.5)',
+  regions: [
+    '#F7A8BE', // rose
+    '#FCE3A6', // cream
+    '#CDB5F0', // lilac
+    '#B5E3C4', // mint
+    '#AFD3F2', // sky
+    '#FBC4A0', // peach
+    '#C9B0BF', // mauve
+    '#A0DEDB', // aqua
+    '#EBA6E4', // orchid
+    '#D3DB9A', // sage
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.4,
+  patternInk: 'rgba(67, 37, 58, 0.16)',
+  daily: { classic: ['#C2487A', '#8A2C55'], twins: ['#7A5AB8', '#4C3585'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#5A3A4C', face: '#F2CDB8', eye: '#24121D', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {
@@ -230,6 +282,7 @@ export const THEMES: Readonly<Record<ThemeId, Theme>> = {
   ocean: OCEAN,
   night: NIGHT,
   contrast: CONTRAST,
+  blossom: BLOSSOM,
 };
 
 /**

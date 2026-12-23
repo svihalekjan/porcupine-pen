@@ -1,4 +1,5 @@
 import { migrateLevelId } from '@/core/levelRegistry';
+import { OUTFIT_IDS, type OutfitId } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -33,8 +34,8 @@ export interface LevelRecord {
   readonly late?: true;
 }
 
-export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast';
-export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast'];
+export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast' | 'blossom';
+export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast', 'blossom'];
 
 export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */
@@ -45,6 +46,8 @@ export interface Settings {
   readonly doubleTap: boolean;
   /** Draw a texture on every pen, so they don't rely on colour alone. */
   readonly penPatterns: boolean;
+  /** What the porcupine wears; earned with a streak (see core/rewards.ts). */
+  readonly outfit: OutfitId;
 }
 
 /** Endless mode stats for one board size. */
@@ -73,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'meadow',
   doubleTap: false,
   penPatterns: false,
+  outfit: 'none',
 };
 
 export const EMPTY_PROGRESS: Progress = {
@@ -192,6 +196,9 @@ function parseProgress(value: unknown): Progress {
       doubleTap: typeof settings.doubleTap === 'boolean' ? settings.doubleTap : DEFAULT_SETTINGS.doubleTap,
       penPatterns:
         typeof settings.penPatterns === 'boolean' ? settings.penPatterns : DEFAULT_SETTINGS.penPatterns,
+      outfit: OUTFIT_IDS.includes(settings.outfit as OutfitId)
+        ? (settings.outfit as OutfitId)
+        : DEFAULT_SETTINGS.outfit,
     },
   };
 }

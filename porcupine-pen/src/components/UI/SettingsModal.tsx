@@ -1,7 +1,12 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
+import { OUTFIT_IDS, OUTFIT_LABEL, rewardLock, type OutfitId } from '@/core/rewards';
+import { computeStreak, onTimeIds } from '@/core/streak';
 import { makeStyles, Spacing, THEMES, useTheme } from '@/constants/theme';
 import { THEME_IDS, type Settings } from '@/services/storage';
+import { useProgress } from '@/store/ProgressContext';
+
+import { PorcupineIcon } from './PorcupineIcon';
 
 interface SettingsModalProps {
   readonly visible: boolean;
@@ -24,17 +29,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             Settings
           </Text>
           <ScrollView style={styles.list} contentContainerStyle={styles.cardContent}>
-            <Text style={styles.sectionTitle}>Theme</Text>
-            <View style={styles.themes} accessibilityRole="radiogroup">
-              {THEME_IDS.map((id) => (
-                <ThemeOption
-                  key={id}
-                  id={id}
-                  selected={settings.theme === id}
-                  onSelect={() => onChange({ theme: id })}
-                />
-              ))}
-            </View>
+            <Looks settings={settings} onChange={onChange} />
 
             <SettingRow
               label="Auto-X"
@@ -86,13 +81,90 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
   );
 }
 
+/** Theme and outfit. Some are locked until a daily streak earns them. */
+function Looks({ settings, onChange }: Pick<SettingsModalProps, 'settings' | 'onChange'>) {
+  const styles = useStyles();
+  const { completed } = useProgress().progress;
+  const streak = computeStreak(onTimeIds(completed), new Date());
+  return (
+    <>
+      <Text style={styles.sectionTitle}>Theme</Text>
+      <View style={styles.themes} accessibilityRole="radiogroup">
+        {THEME_IDS.map((id) => (
+          <ThemeOption
+            key={id}
+            id={id}
+            lock={rewardLock(id, streak)}
+            selected={settings.theme === id}
+            onSelect={() => onChange({ theme: id })}
+          />
+        ))}
+      </View>
+
+      <Text style={styles.sectionTitle}>Your porcupine wears</Text>
+      <Text style={styles.rowDescription}>Earn rewards with a daily streak.</Text>
+      <View style={styles.outfits} accessibilityRole="radiogroup">
+        {OUTFIT_IDS.map((id) => (
+          <OutfitOption
+            key={id}
+            id={id}
+            lock={rewardLock(id, streak)}
+            selected={settings.outfit === id}
+            onSelect={() => onChange({ outfit: id })}
+          />
+        ))}
+      </View>
+    </>
+  );
+}
+
+type Lock = ReturnType<typeof rewardLock>;
+
+const daysLeft = ({ left }: NonNullable<Lock>) => `${left} ${left === 1 ? 'day' : 'days'} to go`;
+
+function OutfitOption({
+  id,
+  lock,
+  selected,
+  onSelect,
+}: {
+  readonly id: OutfitId;
+  readonly lock: Lock;
+  readonly selected: boolean;
+  readonly onSelect: () => void;
+}) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onSelect}
+      disabled={lock !== null}
+      accessibilityRole="radio"
+      accessibilityState={{ selected, disabled: lock !== null }}
+      accessibilityLabel={`${OUTFIT_LABEL[id]}${lock ? `, locked: ${lock.days}-day streak, ${daysLeft(lock)}` : ''}`}
+      style={[styles.outfit, selected && styles.outfitSelected]}>
+      <View style={lock && styles.faded}>
+        <PorcupineIcon size={44} outfit={id} />
+      </View>
+      <Text style={styles.outfitName}>{OUTFIT_LABEL[id]}</Text>
+      {lock ? (
+        <Text style={styles.outfitLock}>
+          🔒 {lock.days} days{'\n'}
+          {lock.left} to go
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+}
+
 /** A theme swatch: its name under a strip of its pen colours. */
 function ThemeOption({
   id,
+  lock,
   selected,
   onSelect,
 }: {
   readonly id: keyof typeof THEMES;
+  readonly lock: Lock;
   readonly selected: boolean;
   readonly onSelect: () => void;
 }) {
@@ -101,9 +173,10 @@ function ThemeOption({
   return (
     <Pressable
       onPress={onSelect}
+      disabled={lock !== null}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      accessibilityLabel={`${preview.name} theme`}
+      accessibilityState={{ selected, disabled: lock !== null }}
+      accessibilityLabel={`${preview.name} theme${lock ? `, locked: ${lock.days}-day streak, ${daysLeft(lock)}` : ''}`}
       style={[
         styles.themeOption,
         { backgroundColor: preview.background, borderColor: selected ? preview.accent : preview.well },
@@ -115,6 +188,11 @@ function ThemeOption({
         ))}
       </View>
       <Text style={[styles.themeName, { color: preview.text }]}>{preview.name}</Text>
+      {lock ? (
+        <Text style={[styles.themeLock, { color: preview.textMuted }]}>
+          🔒 {lock.days}-day streak · {daysLeft(lock)}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -213,6 +291,42 @@ const useStyles = makeStyles((theme) => ({
   themeName: {
     fontSize: 14,
     fontWeight: '700',
+  },
+  themeLock: {
+    fontSize: 12,
+  },
+  outfits: {
+    flexDirection: 'row',
+    gap: Spacing.sm,
+  },
+  outfit: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 2,
+    paddingVertical: Spacing.sm,
+    paddingHorizontal: 2,
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: theme.well,
+    backgroundColor: theme.surface,
+  },
+  outfitSelected: {
+    borderColor: theme.accent,
+  },
+  outfitName: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: theme.text,
+    textAlign: 'center',
+  },
+  outfitLock: {
+    fontSize: 11,
+    lineHeight: 15,
+    color: theme.textMuted,
+    textAlign: 'center',
+  },
+  faded: {
+    opacity: 0.5,
   },
   row: {
     flexDirection: 'row',

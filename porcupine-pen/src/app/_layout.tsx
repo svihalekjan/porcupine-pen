@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
+import { OutfitContext } from '@/components/UI/PorcupineIcon';
 import { THEMES, ThemeContext } from '@/constants/theme';
 import { ProgressProvider, useProgress } from '@/store/ProgressContext';
 
@@ -20,26 +21,28 @@ function ThemedApp() {
 
   return (
     <ThemeContext value={theme}>
-      <StatusBar style={theme.dark ? 'light' : 'dark'} />
-      {ready ? (
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: theme.background },
-          }}>
-          {/*
-            No edge-swipe "back" on the game screen: dragging across the board
-            from the left edge must mark cells, not leave the puzzle.
-            The ‹ button still goes back.
-          */}
-          <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
-        </Stack>
-      ) : (
-        <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
-          <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
-        </View>
-      )}
+      <OutfitContext value={progress.settings.outfit}>
+        <StatusBar style={theme.dark ? 'light' : 'dark'} />
+        {ready ? (
+          <Stack
+            screenOptions={{
+              headerShown: false,
+              contentStyle: { backgroundColor: theme.background },
+            }}>
+            {/*
+              No edge-swipe "back" on the game screen: dragging across the board
+              from the left edge must mark cells, not leave the puzzle.
+              The ‹ button still goes back.
+            */}
+            <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
+          </Stack>
+        ) : (
+          <View
+            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
+            <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
+          </View>
+        )}
+      </OutfitContext>
     </ThemeContext>
   );
 }

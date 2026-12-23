@@ -1,7 +1,11 @@
-import { memo } from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import { createContext, memo, use } from 'react';
+import Svg, { Circle, G, Path } from 'react-native-svg';
 
+import type { OutfitId } from '@/core/rewards';
 import { useTheme } from '@/constants/theme';
+
+/** What every porcupine in the app wears (the player's choice in Settings). */
+export const OutfitContext = createContext<OutfitId>('none');
 
 /** calm: normal. puffed: quills up, wide-eyed (a conflict). asleep: idle. happy: solved. */
 export type PorcupineMood = 'calm' | 'puffed' | 'asleep' | 'happy';
@@ -45,9 +49,13 @@ interface PorcupineIconProps {
   /** The porcupette is drawn smaller, with baby proportions (Twins mode). */
   readonly baby?: boolean;
   readonly mood?: PorcupineMood;
+  /** Shows this outfit instead of the player's choice (previews). */
+  readonly outfit?: OutfitId;
 }
 
-function PorcupineIconView({ size, baby = false, mood = 'calm' }: PorcupineIconProps) {
+function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: PorcupineIconProps) {
+  const chosen = use(OutfitContext);
+  const wears = outfit ?? chosen;
   const { porcupine } = useTheme();
   const { body, puffed, face, eye, nose } = baby ? BABY : ADULT;
   const side = baby ? size * 0.8 : size;
@@ -55,6 +63,17 @@ function PorcupineIconView({ size, baby = false, mood = 'calm' }: PorcupineIconP
   return (
     <Svg width={side} height={side} viewBox="0 0 100 100">
       <Path d={mood === 'puffed' ? puffed : body} fill={porcupine.body} />
+      {wears === 'scarf' && (
+        // Around the neck: an arc just outside the face, with one end hanging down.
+        <Path
+          d={`M${face.x - 3} ${face.y - face.r - 3}A${face.r + 4} ${face.r + 4} 0 0 0 ${face.x - 5} ${face.y + face.r + 3}m-7 -3l-5 18`}
+          stroke={porcupine.scarf}
+          strokeWidth={9}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          fill="none"
+        />
+      )}
       <Circle cx={face.x} cy={face.y} r={face.r} fill={porcupine.face} />
       {mood === 'calm' && <Circle cx={eye.x} cy={eye.y} r={eye.r} fill={porcupine.eye} />}
       {mood === 'puffed' && (
@@ -67,7 +86,7 @@ function PorcupineIconView({ size, baby = false, mood = 'calm' }: PorcupineIconP
         <>
           {/* Closed eye, and a "Z" drawn as a path so it needs no font. */}
           <Path d={`M${eye.x - 5} ${eye.y}q5 5 10 0`} {...line} />
-          <Path d="M80 14h12l-12 14h12" {...line} stroke={porcupine.body} strokeWidth={4} strokeLinejoin="round" />
+          <Path d={wears === 'crown' ? 'M50 3h10l-10 11h10' : 'M80 14h12l-12 14h12'} {...line} stroke={porcupine.body} strokeWidth={4} strokeLinejoin="round" />
         </>
       )}
       {mood === 'happy' && (
@@ -75,6 +94,17 @@ function PorcupineIconView({ size, baby = false, mood = 'calm' }: PorcupineIconP
           <Path d={`M${eye.x - 5} ${eye.y + 1}q5 -7 10 0`} {...line} />
           <Path d={`M${eye.x - 3} ${eye.y + 9}q4 4 8 0`} {...line} strokeWidth={2.6} />
         </>
+      )}
+      {wears === 'crown' && (
+        <G x={face.x - 80} y={14 - face.r}>
+          <Path
+            d="M64 45L61 22L70 32L77 16L84 32L93 22L90 45Z"
+            fill={porcupine.crown}
+            stroke={porcupine.eye}
+            strokeWidth={2.5}
+            strokeLinejoin="round"
+          />
+        </G>
       )}
       <Circle cx={nose.x} cy={nose.y} r={nose.r} fill={porcupine.eye} />
     </Svg>

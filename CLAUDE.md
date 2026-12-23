@@ -69,6 +69,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
+  - `rewards.ts`: streak rewards (scarf 7, Blossom theme 30, crown 100 days). Unlocked by the best streak, derived,
+    never stored; only the choice is saved (`settings.theme`, `settings.outfit`).
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
@@ -77,12 +79,13 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
 - `services/`: `storage.ts` (progress model, validation of saved JSON, id migration; pure),
   `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`.
-- `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast). Components get colours via
+- `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and **Blossom** (streak reward). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of bars so corners join
   cleanly; memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
-  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop.
+  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop;
+  it wears the chosen outfit everywhere through `OutfitContext`.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`,
   `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player). The game

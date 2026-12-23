@@ -43,6 +43,18 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onValueChange={(autoX) => onChange({ autoX })}
             />
             <SettingRow
+              label="Double-tap to place"
+              description="Tap for ×, double-tap for a porcupine."
+              value={settings.doubleTap}
+              onValueChange={(doubleTap) => onChange({ doubleTap })}
+            />
+            <SettingRow
+              label="Pen patterns"
+              description="Add dots and stripes, so pens don’t rely on colour."
+              value={settings.penPatterns}
+              onValueChange={(penPatterns) => onChange({ penPatterns })}
+            />
+            <SettingRow
               label="Haptics"
               description="Gentle vibration when placing and solving."
               value={settings.haptics}
@@ -53,8 +65,11 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             <Text style={styles.body}>
               {rule ??
                 'Classic: one porcupine in every row, column and pen. Twins: a porcupine and its porcupette, two in each. Porcupines can’t touch, not even diagonally.'}
-              {'\n\n'}Tap a cell to cycle × → porcupine → empty. Drag across cells to mark many × at
-              once.
+              {'\n\n'}
+              {settings.doubleTap
+                ? 'Tap a cell to add or remove ×. Double-tap to place a porcupine, tap it to pick it up.'
+                : 'Tap a cell to cycle × → porcupine → empty.'}{' '}
+              Drag across cells to mark many × at once.
             </Text>
 
             <Pressable
@@ -156,10 +171,12 @@ const useStyles = makeStyles((theme) => ({
   },
   themes: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: Spacing.sm,
   },
   themeOption: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '40%',
     alignItems: 'center',
     gap: Spacing.xs,
     paddingVertical: Spacing.sm,

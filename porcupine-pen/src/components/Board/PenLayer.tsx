@@ -1,0 +1,134 @@
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+
+import type { CellIndex, Puzzle } from '@/core/types';
+import { makeStyles, regionColor, useTheme } from '@/constants/theme';
+
+import { boardPattern } from './penPatterns';
+
+interface PenLayerProps {
+  readonly puzzle: Puzzle;
+  readonly cellSize: number;
+  /** Pens that hold all their porcupines; they glow. */
+  readonly complete: ReadonlySet<number>;
+  /** Draw a texture on every pen, so they don't rely on colour. */
+  readonly patterns: boolean;
+}
+
+const rectOf = (cell: CellIndex, size: number, cellSize: number) => ({
+  left: (cell % size) * cellSize,
+  top: Math.floor(cell / size) * cellSize,
+  width: cellSize,
+  height: cellSize,
+});
+
+/** The bottom layer of the board: pen colours, optional textures, and the glow of full pens. */
+export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps) {
+  const styles = useStyles();
+  const { regionOf } = puzzle;
+  const pens = useMemo(() => {
+    const cellsOf = new Map<number, CellIndex[]>();
+    regionOf.forEach((pen, cell) => cellsOf.set(pen, [...(cellsOf.get(pen) ?? []), cell]));
+    return [...cellsOf];
+  }, [regionOf]);
+
+  return (
+    <View style={styles.layer}>
+      <PenFills puzzle={puzzle} cellSize={cellSize} patterns={patterns} />
+      {pens.map(([pen, cells]) => (
+        <PenGlow key={pen} active={complete.has(pen)} cells={cells} size={puzzle.size} cellSize={cellSize} />
+      ))}
+    </View>
+  );
+}
+
+interface PenFillsProps {
+  readonly puzzle: Puzzle;
+  readonly cellSize: number;
+  readonly patterns: boolean;
+}
+
+/** Colours and textures. Memoized: they don't change while playing. */
+const PenFills = memo(function PenFills({ puzzle, cellSize, patterns }: PenFillsProps) {
+  const theme = useTheme();
+  const styles = useStyles();
+  const { size, regionOf } = puzzle;
+  const side = size * cellSize;
+  const pattern = patterns ? boardPattern(regionOf, size, cellSize) : null;
+  return (
+    <>
+      {regionOf.map((pen, cell) => (
+        <View
+          key={cell}
+          style={[styles.square, rectOf(cell, size, cellSize), { backgroundColor: regionColor(theme, pen) }]}
+        />
+      ))}
+      {pattern && (
+        <Svg width={side} height={side} style={styles.layer}>
+          <Path d={pattern.stroke} stroke={theme.patternInk} strokeWidth={cellSize * 0.045} fill="none" />
+          <Path d={pattern.fill} fill={theme.patternInk} />
+        </Svg>
+      )}
+    </>
+  );
+});
+
+interface PenGlowProps {
+  readonly active: boolean;
+  readonly cells: readonly CellIndex[];
+  readonly size: number;
+  readonly cellSize: number;
+}
+
+/**
+ * Light over one pen: flashes when `active` turns on, then settles to a soft
+ * glow while it stays on. Memoized, so a move only touches pens it fills or empties.
+ */
+const PenGlow = memo(function PenGlow({ active, cells, size, cellSize }: PenGlowProps) {
+  const styles = useStyles();
+  const { glowRest } = useTheme();
+  const reduceMotion = useReducedMotion();
+  // Starts at its resting value, so pens already full in a saved game don't flash.
+  const opacity = useSharedValue(active ? glowRest : 0);
+  const wasActive = useRef(active);
+
+  useEffect(() => {
+    const rest = active ? glowRest : 0;
+    const changed = wasActive.current !== active;
+    wasActive.current = active;
+    // Not a move (e.g. another theme was picked), or no animations wanted.
+    if (!changed || reduceMotion) opacity.set(rest);
+    else if (active) opacity.set(withSequence(withTiming(0.9, { duration: 160 }), withTiming(rest, { duration: 520 })));
+    else opacity.set(withTiming(0, { duration: 160 }));
+  }, [active, glowRest, reduceMotion, opacity]);
+
+  const animated = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+  return (
+    <Animated.View style={[styles.layer, animated]}>
+      {cells.map((cell) => (
+        <View key={cell} style={[styles.square, styles.glow, rectOf(cell, size, cellSize)]} />
+      ))}
+    </Animated.View>
+  );
+});
+
+const useStyles = makeStyles((theme) => ({
+  layer: {
+    ...StyleSheet.absoluteFill,
+    pointerEvents: 'none',
+  },
+  square: {
+    position: 'absolute',
+  },
+  glow: {
+    backgroundColor: theme.penGlow,
+  },
+}));

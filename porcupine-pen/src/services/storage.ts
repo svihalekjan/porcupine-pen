@@ -27,14 +27,18 @@ export interface LevelRecord {
   readonly completedAt: number;
 }
 
-export type ThemeId = 'meadow' | 'ocean' | 'night';
-export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night'];
+export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast';
+export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast'];
 
 export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */
   readonly autoX: boolean;
   readonly haptics: boolean;
   readonly theme: ThemeId;
+  /** Tap toggles ×, a quick second tap places a porcupine (instead of the tap cycle). */
+  readonly doubleTap: boolean;
+  /** Draw a texture on every pen, so they don't rely on colour alone. */
+  readonly penPatterns: boolean;
 }
 
 /** Endless mode stats for one board size. */
@@ -55,7 +59,13 @@ export interface Progress {
   readonly settings: Settings;
 }
 
-export const DEFAULT_SETTINGS: Settings = { autoX: false, haptics: true, theme: 'meadow' };
+export const DEFAULT_SETTINGS: Settings = {
+  autoX: false,
+  haptics: true,
+  theme: 'meadow',
+  doubleTap: false,
+  penPatterns: false,
+};
 
 export const EMPTY_PROGRESS: Progress = {
   games: {},
@@ -157,6 +167,9 @@ function parseProgress(value: unknown): Progress {
       theme: THEME_IDS.includes(settings.theme as ThemeId)
         ? (settings.theme as ThemeId)
         : DEFAULT_SETTINGS.theme,
+      doubleTap: typeof settings.doubleTap === 'boolean' ? settings.doubleTap : DEFAULT_SETTINGS.doubleTap,
+      penPatterns:
+        typeof settings.penPatterns === 'boolean' ? settings.penPatterns : DEFAULT_SETTINGS.penPatterns,
     },
   };
 }

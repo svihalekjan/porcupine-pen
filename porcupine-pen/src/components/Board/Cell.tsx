@@ -1,9 +1,20 @@
-import { memo } from 'react';
+import { memo, useEffect, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
+
+import { HOP_MS } from './winWave';
 
 interface CellProps {
   readonly index: number;
@@ -19,7 +30,8 @@ interface CellProps {
   /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
   readonly baby: boolean;
   readonly size: number;
-  readonly color: string;
+  /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
+  readonly hopAfter: number | null;
   readonly accessibilityLabel: string;
   readonly onAccessibilityTap: (index: number) => void;
 }
@@ -31,7 +43,7 @@ const STATE_LABEL: Record<CellState, string> = {
 };
 
 /**
- * One grid square. Borders are drawn by the grid's line layer; touches are
+ * One grid square. Pen colours are drawn underneath by `PenLayer`. Borders are drawn by the grid's line layer; touches are
  * handled by the grid too (see `usePointerDrag`), so the cell ignores pointer
  * events and screen readers activate it through `onAccessibilityTap`.
  * Memoized so a drag only re-renders cells that changed.
@@ -44,7 +56,7 @@ function CellView({
   hint,
   baby,
   size,
-  color,
+  hopAfter,
   accessibilityLabel,
   onAccessibilityTap,
 }: CellProps) {
@@ -61,20 +73,22 @@ function CellView({
 
   return (
     <View
-      style={[styles.cell, { width: size, height: size, backgroundColor: color }]}
+      style={[styles.cell, { width: size, height: size }]}
       accessible
       accessibilityRole="button"
       accessibilityLabel={label}
       onAccessibilityTap={() => onAccessibilityTap(index)}>
       {state === 'porcupine' && (
-        <View
-          style={[
-            styles.token,
-            { width: size * 0.82, height: size * 0.82, borderRadius: size },
-            conflict && styles.tokenConflict,
-          ]}>
-          <PorcupineIcon size={size * 0.72} baby={baby} />
-        </View>
+        <Hop after={hopAfter} height={size * 0.16}>
+          <View
+            style={[
+              styles.token,
+              { width: size * 0.82, height: size * 0.82, borderRadius: size },
+              conflict && styles.tokenConflict,
+            ]}>
+            <PorcupineIcon size={size * 0.72} baby={baby} />
+          </View>
+        </Hop>
       )}
       {state === 'marked' && <View style={styles.markShade} />}
       {state === 'empty' && autoMarked && <View style={styles.autoShade} />}
@@ -91,6 +105,42 @@ function CellView({
 }
 
 export const Cell = memo(CellView);
+
+/** Makes its content jump up and land once, `after` ms from when that is set. */
+function Hop({
+  after,
+  height,
+  children,
+}: {
+  readonly after: number | null;
+  readonly height: number;
+  readonly children: ReactNode;
+}) {
+  const lift = useSharedValue(0);
+
+  useEffect(() => {
+    if (after === null) return;
+    const half = HOP_MS / 2;
+    lift.set(
+      withDelay(
+        after,
+        withSequence(
+          withTiming(1, { duration: half, easing: Easing.out(Easing.quad) }),
+          withTiming(0, { duration: half, easing: Easing.in(Easing.quad) }),
+        ),
+      ),
+    );
+    return () => {
+      cancelAnimation(lift);
+      lift.set(0);
+    };
+  }, [after, lift]);
+
+  const animated = useAnimatedStyle(() => ({
+    transform: [{ translateY: -height * lift.get() }, { scale: 1 + 0.22 * lift.get() }],
+  }));
+  return <Animated.View style={animated}>{children}</Animated.View>;
+}
 
 const useStyles = makeStyles((theme) => ({
   cell: {

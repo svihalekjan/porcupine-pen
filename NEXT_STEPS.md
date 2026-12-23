@@ -12,7 +12,9 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)
 - Endless with Easy / Medium / Hard (Classic 5–9, Twins 8–9)
 - Undo/redo, clear, hints, Auto-X, timer, best times, progress saving
-- Themes: Meadow, Ocean, Night
+- Themes: Meadow, Ocean, Night, Contrast (high contrast, thicker pen borders)
+- Full pens glow (firmer haptic); porcupines hop one by one on a win before the win card opens
+- Settings: "Double-tap to place" and "Pen patterns" (textures for colourblind players)
 - CI: type check + lint + tests on every PR; EAS Update to `preview` after merge
 
 ## Needs checking on a real phone
@@ -32,6 +34,10 @@ These couldn't be tested in the browser:
 - [ ] **Shaded × tiles:** marked cells are darkened with a soft inner shadow; check it looks
       right in all three themes on a real screen.
 - [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
+- [ ] **Pen glow and win animation:** smooth on the phone, also on 10×10? With the system's
+      "Reduce Motion" on, both should be skipped.
+- [ ] **Double-tap to place:** is 300 ms the right speed? (`DOUBLE_TAP_MS` in `useGameSession.ts`)
+- [ ] **Pen patterns:** clear but not distracting on small 10×10 cells?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
 ## Roadmap (not started)
@@ -43,7 +49,7 @@ Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/st
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
 **Suggested first three:** 2.1 share card + 2.2 streak freeze, 1.1 named techniques,
-3.1 + 3.2 pen-complete and win animations.
+~~3.1 + 3.2 pen-complete and win animations~~ (done).
 
 ### 1. Teaching (our main edge)
 
@@ -73,22 +79,22 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 ### 3. Feel & polish
 
-- [ ] **3.1 Pen complete** [Go, S]. When a pen gets its porcupine(s), it gently fills/glows,
+- [x] **3.1 Pen complete** [Go, S]. When a pen gets its porcupine(s), it gently fills/glows,
       with a light haptic.
-- [ ] **3.2 Win animation** [Go, M]. Porcupines pop up across the board one by one, then the
+- [x] **3.2 Win animation** [Go, M]. Porcupines pop up across the board one by one, then the
       win modal. Use `react-native-reanimated` only if it's in Expo Go's bundled modules,
       otherwise the built-in `Animated` API.
 - [ ] **3.3 Porcupine character** [Go, M]. Quills puff up on a conflict, it dozes when idle,
       cheers on a win. Doubles as the app's mascot/brand.
 - [ ] **3.4 Sound** [Go, S–M]. Soft place/mark/win sounds with a settings toggle (`expo-audio`,
       check it's in Expo Go first).
-- [ ] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
+- [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
 
 ### 4. Accessibility
 
-- [ ] **4.1 Pen patterns** [Go, M]. Optional texture/pattern per pen (dots, stripes…) so pens
+- [x] **4.1 Pen patterns** [Go, M]. Optional texture/pattern per pen (dots, stripes…) so pens
       don't rely on colour alone. Big win for colourblind players; competitors lack it.
-- [ ] **4.2 High-contrast theme** [Go, S]. Thicker pen borders, strong colours.
+- [x] **4.2 High-contrast theme** [Go, S]. Thicker pen borders, strong colours.
 - [ ] **4.3 Pinch-to-zoom on 10×10** [Go, M]. Bigger touch targets on small phones.
 - [ ] **4.4 Screen-reader pass** [Go, S]. Cells already have labels; check VoiceOver/TalkBack flow.
 

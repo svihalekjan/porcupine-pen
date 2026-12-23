@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
@@ -11,8 +11,11 @@ interface CellProps {
   readonly conflict: boolean;
   /** Ruled out by a placed porcupine (Auto-X); drawn as a softer ×. */
   readonly autoMarked: boolean;
-  /** Highlighted by the current hint. */
-  readonly hinted: boolean;
+  /**
+   * Role in the current hint: where to look (focus), what it's about (target),
+   * or not involved (dim: faded so the rest stands out).
+   */
+  readonly hint: 'focus' | 'target' | 'dim' | null;
   /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
   readonly baby: boolean;
   readonly size: number;
@@ -38,7 +41,7 @@ function CellView({
   state,
   conflict,
   autoMarked,
-  hinted,
+  hint,
   baby,
   size,
   color,
@@ -51,7 +54,7 @@ function CellView({
     state === 'porcupine' && baby ? 'porcupette' : STATE_LABEL[state],
     state === 'empty' && autoMarked ? 'ruled out' : null,
     conflict ? 'conflict' : null,
-    hinted ? 'hint' : null,
+    hint === 'target' ? 'hint' : hint === 'focus' ? 'look here' : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -73,13 +76,16 @@ function CellView({
           <PorcupineIcon size={size * 0.72} baby={baby} />
         </View>
       )}
+      {state === 'marked' && <View style={styles.markShade} />}
+      {state === 'empty' && autoMarked && <View style={styles.autoShade} />}
       {state === 'marked' && (
         <Text style={[styles.mark, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
       )}
       {state === 'empty' && autoMarked && (
         <Text style={[styles.autoMark, { fontSize: size * 0.46, lineHeight: size * 0.54 }]}>×</Text>
       )}
-      {hinted && <View style={styles.hintRing} />}
+      {hint === 'dim' && <View style={styles.hintDim} />}
+      {hint === 'target' && <View style={styles.hintRing} />}
     </View>
   );
 }
@@ -101,6 +107,15 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: 2,
     borderColor: theme.conflictRing,
   },
+  markShade: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.markShade,
+    boxShadow: theme.markInset,
+  },
+  autoShade: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.autoShade,
+  },
   mark: {
     color: theme.mark,
     fontWeight: '700',
@@ -109,6 +124,10 @@ const useStyles = makeStyles((theme) => ({
     color: theme.mark,
     opacity: 0.6,
     fontWeight: '500',
+  },
+  hintDim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.hintDim,
   },
   hintRing: {
     position: 'absolute',

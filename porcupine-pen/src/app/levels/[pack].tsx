@@ -1,35 +1,58 @@
 import { useLocalSearchParams } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PACK_DATA } from '@/core/packData';
+import { Segmented } from '@/components/UI/Segmented';
 import {
-  bandOf,
   DIFFICULTIES,
   DIFFICULTY_LABEL,
-  LEVELS_PER_PACK,
+  LEVELS_PER_LIST,
   MODES,
   packLevelId,
   packTitle,
   type Mode,
 } from '@/core/packs';
+import { levelCount } from '@/core/levelRegistry';
+import { POOL } from '@/core/pool';
+import type { Difficulty } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
 
 const PACK_PATTERN = /^(classic|twins)-(\d{1,2})$/;
+const COLUMNS = 5;
 
-/** /levels/<mode>-<size>: the 30 levels of one pack, grouped by difficulty. */
+/**
+ * /levels/<mode>-<size>: the bundled levels for one board size, with a tab per
+ * difficulty. The grid (up to 1000 tiles) is virtualized (FlatList), so only the
+ * visible rows are rendered.
+ */
 export default function PackScreen() {
   const { pack } = useLocalSearchParams<{ pack: string }>();
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { progress } = useProgress();
+  const { width } = useWindowDimensions();
+  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
 
   const match = PACK_PATTERN.exec(pack);
   const mode = match?.[1] as Mode | undefined;
   const size = Number(match?.[2]);
-  if (!mode || !PACK_DATA[pack]) {
+
+  const solvedByDifficulty = useMemo(() => {
+    const counts: Record<Difficulty, number> = { easy: 0, medium: 0, hard: 0 };
+    if (!mode) return counts;
+    const prefix = `${mode}-${size}-`;
+    for (const id of Object.keys(progress.completed)) {
+      if (!id.startsWith(prefix)) continue;
+      const d = id.slice(prefix.length).split('-')[0] as Difficulty;
+      if (d in counts) counts[d]++;
+    }
+    return counts;
+  }, [progress.completed, mode, size]);
+
+  if (!mode || !POOL[pack]) {
     return (
       <SafeAreaView style={styles.screen}>
         <Text style={styles.title}>This level pack doesn’t exist.</Text>
@@ -37,8 +60,12 @@ export default function PackScreen() {
     );
   }
 
-  const ids = Array.from({ length: LEVELS_PER_PACK }, (_, i) => packLevelId(mode, size, i + 1));
-  const solvedCount = ids.filter((id) => progress.completed[id]).length;
+  const counts = Object.fromEntries(DIFFICULTIES.map((d) => [d, levelCount(mode, size, d)])) as Record<Difficulty, number>;
+  const numbers = Array.from({ length: counts[difficulty] }, (_, i) => i + 1);
+  const idOf = (n: number) => packLevelId(mode, size, difficulty, n);
+  const firstUnsolved = numbers.find((n) => !progress.completed[idOf(n)]) ?? null;
+  const tileSize = (Math.min(width, 520) - Spacing.md * 2 - Spacing.sm * (COLUMNS - 1)) / COLUMNS;
+  const rowHeight = tileSize + Spacing.sm;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -56,43 +83,77 @@ export default function PackScreen() {
             {packTitle(mode, size)}
           </Text>
           <Text style={styles.subtitle}>
-            {solvedCount} / {LEVELS_PER_PACK} solved · {MODES[mode].quota === 2 ? 'two' : 'one'} per row, column and pen
+            {MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and pen
           </Text>
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.scroll}>
-        {DIFFICULTIES.map((difficulty) => (
-          <View key={difficulty} style={styles.section}>
-            <Text style={styles.sectionTitle}>{DIFFICULTY_LABEL[difficulty]}</Text>
-            <View style={styles.grid}>
-              {ids.map((id, i) => {
-                const n = i + 1;
-                if (bandOf(n) !== difficulty) return null;
-                const solved = !!progress.completed[id];
-                const started = !solved && (progress.games[id]?.board.some((c) => c !== 'empty') ?? false);
-                return (
-                  <Pressable
-                    key={id}
-                    onPress={() => navigation.openLevel(id)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`Level ${n}${solved ? ', solved' : started ? ', in progress' : ''}`}
-                    style={({ pressed }) => [
-                      styles.tile,
-                      solved && styles.tileSolved,
-                      pressed && styles.pressed,
-                    ]}>
-                    <Text style={[styles.tileNumber, solved && styles.tileNumberSolved]}>{n}</Text>
-                    <Text style={[styles.tileMark, solved && styles.tileNumberSolved]}>
-                      {solved ? '✓' : started ? '•' : ' '}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ))}
-      </ScrollView>
+      <View style={styles.controls}>
+        <Segmented
+          accessibilityLabel="Difficulty"
+          options={DIFFICULTIES.map((d) => ({
+            value: d,
+            label: `${DIFFICULTY_LABEL[d]} ${solvedByDifficulty[d]}/${counts[d]}`,
+          }))}
+          value={difficulty}
+          onChange={setDifficulty}
+        />
+        {firstUnsolved !== null ? (
+          <Pressable
+            onPress={() => navigation.openLevel(idOf(firstUnsolved))}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.continue, pressed && styles.pressed]}>
+            <Text style={styles.continueLabel}>
+              {firstUnsolved === 1 ? 'Start' : 'Continue'} · level {firstUnsolved}
+            </Text>
+          </Pressable>
+        ) : (
+          <Text style={styles.subtitle}>Every {DIFFICULTY_LABEL[difficulty].toLowerCase()} level solved!</Text>
+        )}
+        {counts[difficulty] < LEVELS_PER_LIST ? (
+          <Text style={styles.subtitle}>
+            {counts[difficulty]} levels so far. More are coming in an update.
+          </Text>
+        ) : null}
+      </View>
+
+      <FlatList
+        key={difficulty}
+        data={numbers}
+        keyExtractor={(n) => String(n)}
+        numColumns={COLUMNS}
+        contentContainerStyle={styles.list}
+        columnWrapperStyle={styles.row}
+        initialNumToRender={40}
+        windowSize={7}
+        getItemLayout={(_, index) => ({
+          length: rowHeight,
+          offset: rowHeight * Math.floor(index / COLUMNS),
+          index,
+        })}
+        renderItem={({ item: n }) => {
+          const id = idOf(n);
+          const solved = !!progress.completed[id];
+          const started = !solved && (progress.games[id]?.board.some((c) => c !== 'empty') ?? false);
+          return (
+            <Pressable
+              onPress={() => navigation.openLevel(id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Level ${n}${solved ? ', solved' : started ? ', in progress' : ''}`}
+              style={({ pressed }) => [
+                styles.tile,
+                { width: tileSize, height: tileSize },
+                solved && styles.tileSolved,
+                pressed && styles.pressed,
+              ]}>
+              <Text style={[styles.tileNumber, solved && styles.tileNumberSolved]}>{n}</Text>
+              <Text style={[styles.tileMark, solved && styles.tileNumberSolved]}>
+                {solved ? '✓' : started ? '•' : ' '}
+              </Text>
+            </Pressable>
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -134,33 +195,41 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 14,
     color: theme.textMuted,
   },
-  scroll: {
+  controls: {
     alignSelf: 'center',
     width: '100%',
     maxWidth: 520,
-    padding: Spacing.md,
-    gap: Spacing.lg,
-  },
-  section: {
+    paddingHorizontal: Spacing.md,
     gap: Spacing.sm,
+    paddingBottom: Spacing.sm,
   },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: theme.text,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-  },
-  tile: {
-    width: '18%',
-    flexGrow: 1,
-    aspectRatio: 1,
+  continue: {
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
+    backgroundColor: theme.accent,
+  },
+  continueLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: theme.onAccent,
+  },
+  list: {
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: 520,
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.xl,
+  },
+  row: {
+    gap: Spacing.sm,
+    marginBottom: Spacing.sm,
+  },
+  tile: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 12,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
@@ -170,7 +239,7 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.accent,
   },
   tileNumber: {
-    fontSize: 20,
+    fontSize: 17,
     fontWeight: '800',
     color: theme.text,
   },
@@ -178,8 +247,8 @@ const useStyles = makeStyles((theme) => ({
     color: theme.onAccent,
   },
   tileMark: {
-    fontSize: 13,
-    lineHeight: 15,
+    fontSize: 12,
+    lineHeight: 14,
     fontWeight: '800',
     color: theme.accent,
   },

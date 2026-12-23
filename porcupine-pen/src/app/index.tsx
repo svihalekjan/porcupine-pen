@@ -6,14 +6,13 @@ import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
 import { Segmented } from '@/components/UI/Segmented';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { formatDuration } from '@/components/UI/Timer';
-import { DAILY, dailyLevelId, dateKey, endlessKey, formatDayLabel } from '@/core/levelRegistry';
+import { DAILY, dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@/core/levelRegistry';
 import {
   DIFFICULTIES,
   DIFFICULTY_LABEL,
-  LEVELS_PER_PACK,
+  LEVELS_PER_LIST,
   MODE_LIST,
   MODES,
-  packLevelId,
   type Mode,
 } from '@/core/packs';
 import { computeStreak } from '@/core/streak';
@@ -115,27 +114,29 @@ export default function HomeScreen() {
           <Text style={styles.rule}>{MODES[mode].rule}</Text>
 
           {/* Level packs */}
-          <Section title="Levels" subtitle={`${LEVELS_PER_PACK} per size, from easy to hard.`}>
+          <Section title="Levels" subtitle={`Up to ${LEVELS_PER_LIST} easy, medium and hard levels per size.`}>
             <View style={styles.tiles}>
               {MODES[mode].packSizes.map((size) => {
-                const solved = Array.from({ length: LEVELS_PER_PACK }, (_, i) => packLevelId(mode, size, i + 1)).filter(
-                  (id) => progress.completed[id],
+                const prefix = `${mode}-${size}-`;
+                const solved = Object.keys(progress.completed).filter(
+                  (id) => id.startsWith(prefix) && /^(easy|medium|hard)-\d+$/.test(id.slice(prefix.length)),
                 ).length;
+                const total = DIFFICULTIES.reduce((sum, d) => sum + levelCount(mode, size, d), 0);
                 return (
                   <Pressable
                     key={size}
                     onPress={() => navigation.openPack(mode, size)}
                     accessibilityRole="button"
-                    accessibilityLabel={`${MODES[mode].label} ${size} by ${size} levels, ${solved} of ${LEVELS_PER_PACK} solved`}
+                    accessibilityLabel={`${MODES[mode].label} ${size} by ${size} levels, ${solved} of ${total} solved`}
                     style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
                     <Text style={styles.tileSize}>
                       {size}×{size}
                     </Text>
                     <Text style={styles.tileStats}>
-                      {solved}/{LEVELS_PER_PACK}
+                      {solved}/{total}
                     </Text>
                     <View style={styles.progressTrack}>
-                      <View style={[styles.progressFill, { width: `${(solved / LEVELS_PER_PACK) * 100}%` }]} />
+                      <View style={[styles.progressFill, { width: `${Math.max(solved > 0 ? 2 : 0, (solved / total) * 100)}%` }]} />
                     </View>
                   </Pressable>
                 );

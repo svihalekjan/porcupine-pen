@@ -21,10 +21,18 @@ export interface Theme {
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   readonly mark: string;
+  /** Darkening laid over a cell the player marked with ×, so it looks shadowed. */
+  readonly markShade: string;
+  /** Lighter version for cells ruled out by Auto-X. */
+  readonly autoShade: string;
+  /** Inner shadow of a marked cell (CSS box-shadow syntax). */
+  readonly markInset: string;
   readonly conflict: string;
   readonly conflictRing: string;
   readonly success: string;
   readonly hint: string;
+  /** Soft wash over the cells a hint asks you to look at. */
+  readonly hintDim: string;
   readonly hintText: string;
   readonly backdrop: string;
   /**
@@ -49,10 +57,14 @@ const MEADOW: Theme = {
   penBorder: '#4A3B35',
   cellLine: 'rgba(74, 59, 53, 0.18)',
   mark: '#7D6E66',
+  markShade: 'rgba(59, 47, 42, 0.24)',
+  autoShade: 'rgba(59, 47, 42, 0.11)',
+  markInset: 'inset 0px 2px 5px rgba(40, 28, 22, 0.35)',
   conflict: 'rgba(229, 72, 77, 0.38)',
   conflictRing: '#D9434A',
   success: '#4F8A4B',
   hint: '#E0A100',
+  hintDim: 'rgba(251, 246, 238, 0.72)',
   hintText: '#8A6400',
   backdrop: 'rgba(59, 47, 42, 0.45)',
   regions: [
@@ -84,10 +96,14 @@ const OCEAN: Theme = {
   penBorder: '#1F3340',
   cellLine: 'rgba(31, 51, 64, 0.16)',
   mark: '#4E6676',
+  markShade: 'rgba(20, 40, 55, 0.24)',
+  autoShade: 'rgba(20, 40, 55, 0.11)',
+  markInset: 'inset 0px 2px 5px rgba(15, 30, 42, 0.35)',
   conflict: 'rgba(229, 72, 77, 0.35)',
   conflictRing: '#D9434A',
   success: '#2E8A62',
   hint: '#E0A100',
+  hintDim: 'rgba(238, 244, 247, 0.72)',
   hintText: '#7A5800',
   backdrop: 'rgba(31, 51, 64, 0.45)',
   regions: [
@@ -119,10 +135,14 @@ const NIGHT: Theme = {
   penBorder: '#050407',
   cellLine: 'rgba(0, 0, 0, 0.35)',
   mark: '#ECE6DE',
+  markShade: 'rgba(0, 0, 0, 0.42)',
+  autoShade: 'rgba(0, 0, 0, 0.2)',
+  markInset: 'inset 0px 2px 6px rgba(0, 0, 0, 0.6)',
   conflict: 'rgba(255, 107, 107, 0.4)',
   conflictRing: '#FF6B6B',
   success: '#7BC67E',
   hint: '#F5C542',
+  hintDim: 'rgba(22, 21, 27, 0.68)',
   hintText: '#F5C542',
   backdrop: 'rgba(0, 0, 0, 0.6)',
   regions: [

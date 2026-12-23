@@ -1,0 +1,84 @@
+import type { Explanation, GroupRef } from '@/core/explain';
+
+/** "row 3", "column 5", or "the highlighted pen" (pens have no names; the highlight shows which). */
+function groupName(group: GroupRef): string {
+  if (group.kind === 'pen') return 'the highlighted pen';
+  return `${group.kind} ${group.index + 1}`;
+}
+
+/** "rows 2 and 4", "columns 1, 3 and 5". */
+function listOf(groups: readonly GroupRef[]): string {
+  const kind = groups[0].kind;
+  if (kind === 'pen') return groups.length === 1 ? 'one pen' : `${groups.length} pens`;
+  const numbers = groups.map((g) => g.index + 1);
+  const joined = numbers.length === 1 ? `${numbers[0]}` : `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
+  return `${kind}${groups.length === 1 ? '' : 's'} ${joined}`;
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * One- or two-sentence explanation of a hint, written to teach the reasoning
+ * rather than just give the answer. `quota` is 1 (Classic) or 2 (Twins).
+ */
+export function hintMessage(explanation: Explanation, quota: number): string {
+  const porcupines = quota === 1 ? 'its porcupine' : 'its porcupines';
+  switch (explanation.kind) {
+    case 'wrongPorcupine':
+      return 'This porcupine is in the wrong spot, so the puzzle can’t work out around it.';
+    case 'wrongMark':
+      return 'This × is hiding a spot that needs a porcupine.';
+    case 'forced': {
+      const n = explanation.targets.length;
+      const where = capitalize(groupName(explanation.group));
+      return n === 1
+        ? `${where} has only one spot left where a porcupine fits. Cells touching a porcupine, or in a full row, column or pen, don’t count.`
+        : `${where} has exactly ${n} spots left and needs a porcupine in each.`;
+    }
+    case 'wouldBlock':
+      return `A porcupine on the outlined cell would leave ${groupName(explanation.blocked)} without enough room, so that cell must stay empty.`;
+    case 'pigeonhole': {
+      const { inner, outer } = explanation;
+      const subject =
+        inner[0].kind === 'pen'
+          ? inner.length === 1
+            ? 'The highlighted pen'
+            : `These ${inner.length} highlighted pens`
+          : capitalize(listOf(inner));
+      const verb = inner.length === 1 ? 'can only fit' : 'can only fit their porcupines';
+      const object = inner.length === 1 ? porcupines : '';
+      return `${subject} ${verb}${object ? ` ${object}` : ''} in ${listOf(outer)}. That uses up ${outer.length === 1 ? 'it' : 'them'}, so the outlined cells must stay empty.`;
+    }
+    case 'chain':
+      return explanation.outcome === 'empty'
+        ? 'Imagine a porcupine on the outlined cell and follow what it forces: something runs out of room. So that cell must stay empty.'
+        : 'Imagine the outlined cell stays empty and follow what that forces: something runs out of room. So it needs a porcupine.';
+    case 'reveal':
+      return 'Here’s a porcupine to get you going.';
+    case 'none':
+      return '';
+  }
+}
+
+/** What a second tap on Hint will do. */
+export function applyLabel(explanation: Explanation): string {
+  switch (explanation.kind) {
+    case 'wrongPorcupine':
+      return 'Tap 💡 again to pick it up.';
+    case 'wrongMark':
+      return 'Tap 💡 again to remove the ×.';
+    case 'forced':
+    case 'reveal':
+      return 'Tap 💡 again to place it.';
+    case 'chain':
+      return explanation.outcome === 'porcupine' ? 'Tap 💡 again to place it.' : 'Tap 💡 again to cross it out.';
+    case 'wouldBlock':
+      return 'Tap 💡 again to cross it out.';
+    case 'pigeonhole':
+      return explanation.targets.length === 1 ? 'Tap 💡 again to cross it out.' : 'Tap 💡 again to cross them out.';
+    case 'none':
+      return '';
+  }
+}

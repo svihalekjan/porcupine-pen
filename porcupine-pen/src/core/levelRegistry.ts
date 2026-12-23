@@ -1,6 +1,7 @@
+import { decodeRegions, encodedLength } from './codec';
 import { generateLevel } from './generator';
-import { PACK_DATA } from './packData';
-import { MODES, packLevelId, type Mode } from './packs';
+import { DIFFICULTIES, MODES, packLevelId, type Mode } from './packs';
+import { POOL } from './pool';
 import { seedFromString } from './prng';
 import type { Difficulty, LevelDefinition } from './types';
 
@@ -9,14 +10,14 @@ import type { Difficulty, LevelDefinition } from './types';
  * id on demand. Generated levels are therefore never stored: the id alone is
  * enough, and every device builds the same layout from it.
  *
- *   classic-6-12                          level 12 of the Classic 6×6 pack
- *   twins-9-3                             level 3 of the Twins 9×9 pack
+ *   classic-6-easy-12                     level 12 of the Classic 6×6 easy list
+ *   twins-9-hard-3                        level 3 of the Twins 9×9 hard list
  *   daily-2026-12-22                      Classic daily challenge for that local date
  *   daily-twins-2026-12-22                Twins daily challenge
  *   endless-classic-8-hard-123456789      endless puzzle: mode, size, difficulty, seed
  *
- * Older ids are still understood: starter-5/6/7 (now classic-N-1) and
- * endless-6-123 (Classic endless from before difficulties existed).
+ * Older ids are still understood and migrated (see `migrateLevelId`):
+ * starter-5/6/7, the 30-level packs (classic-6-12) and endless-6-123.
  */
 export type LevelKind = 'pack' | 'daily' | 'endless';
 
@@ -30,13 +31,14 @@ export const DAILY: Readonly<Record<Mode, DailyConfig>> = {
   twins: { size: 8, difficulty: 'medium' },
 };
 
-const PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(\d{1,2})$/;
+const PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,4})$/;
+/** The earlier 30-level packs: levels 1–10 easy, 11–20 medium, 21–30 hard. */
+const LEGACY_PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(\d{1,2})$/;
 const DAILY_PATTERN = /^daily-(?:(twins)-)?(\d{4})-(\d{2})-(\d{2})$/;
 const ENDLESS_PATTERN = /^endless-(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,10})$/;
 const LEGACY_ENDLESS_PATTERN = /^endless-([5-7])-(\d{1,10})$/;
 const LEGACY_STARTER_PATTERN = /^starter-([5-7])$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const DIFFICULTY_CODE = { e: 'easy', m: 'medium', h: 'hard' } as const;
 
 /** Local calendar date as YYYY-MM-DD. */
 export function dateKey(date: Date): string {
@@ -65,20 +67,40 @@ export function endlessKey(mode: Mode, size: number, difficulty: Difficulty): st
   return `${mode}-${size}-${difficulty}`;
 }
 
-/** Maps old ids to their current form (used when loading saved progress). */
+/**
+ * Maps old ids to their current form (used when loading saved progress).
+ * Levels 1–10 of every list are exactly the earlier packs' levels, so the
+ * migrated id points at the same puzzle.
+ */
 export function migrateLevelId(id: string): string {
   const starter = LEGACY_STARTER_PATTERN.exec(id);
-  return starter ? packLevelId('classic', Number(starter[1]), 1) : id;
+  if (starter) return packLevelId('classic', Number(starter[1]), 'easy', 1);
+  const legacy = LEGACY_PACK_PATTERN.exec(id);
+  if (legacy) {
+    const n = Number(legacy[3]);
+    if (n >= 1 && n <= 30) {
+      const band = DIFFICULTIES[Math.floor((n - 1) / 10)];
+      return packLevelId(legacy[1] as Mode, Number(legacy[2]), band, ((n - 1) % 10) + 1);
+    }
+  }
+  return id;
 }
 
 export interface LevelInfo {
   readonly kind: LevelKind;
   readonly mode: Mode;
   readonly size: number;
-  /** Pack level number (1-based), for pack levels. */
+  /** Pack levels: list difficulty and level number (1-based). */
+  readonly difficulty?: Difficulty;
   readonly number?: number;
   /** Endless difficulty setting, for endless levels. */
   readonly endlessDifficulty?: Difficulty;
+}
+
+/** How many bundled levels one list has (0 for sizes without levels). At most LEVELS_PER_LIST. */
+export function levelCount(mode: Mode, size: number, difficulty: Difficulty): number {
+  const list = POOL[`${mode}-${size}`]?.[difficulty];
+  return list ? list.length / encodedLength(size) : 0;
 }
 
 /** What an id refers to, without building the level. Null for invalid ids. */
@@ -88,9 +110,10 @@ export function levelInfo(rawId: string): LevelInfo | null {
   if (pack) {
     const mode = pack[1] as Mode;
     const size = Number(pack[2]);
-    const n = Number(pack[3]);
-    const levels = PACK_DATA[`${mode}-${size}`];
-    return levels && n >= 1 && n <= levels.length ? { kind: 'pack', mode, size, number: n } : null;
+    const difficulty = pack[3] as Difficulty;
+    const n = Number(pack[4]);
+    const valid = n >= 1 && n <= levelCount(mode, size, difficulty);
+    return valid ? { kind: 'pack', mode, size, difficulty, number: n } : null;
   }
   const daily = DAILY_PATTERN.exec(id);
   if (daily) {
@@ -145,15 +168,18 @@ function build(id: string): LevelDefinition | null {
   const { mode, size } = info;
   const { quota, label } = MODES[mode];
 
-  if (info.kind === 'pack' && info.number !== undefined) {
-    const [regions, code] = PACK_DATA[`${mode}-${size}`][info.number - 1];
+  if (info.kind === 'pack' && info.number !== undefined && info.difficulty) {
+    const width = encodedLength(size);
+    const list = POOL[`${mode}-${size}`][info.difficulty];
+    const regions = decodeRegions(list.slice((info.number - 1) * width, info.number * width), size);
+    if (!regions) return null;
     return {
       id,
       name: `${label} ${size}×${size} · #${info.number}`,
       size,
       ...(quota === 1 ? {} : { quota }),
-      difficulty: DIFFICULTY_CODE[code],
-      regions: [...regions].map(Number),
+      difficulty: info.difficulty,
+      regions,
     };
   }
 

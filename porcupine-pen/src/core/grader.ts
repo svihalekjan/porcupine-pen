@@ -1,8 +1,9 @@
 import type { CellIndex, Difficulty, Puzzle } from './types';
 
-const UNKNOWN = 0;
-const PORCUPINE = 1;
-const EMPTY = 2;
+/** Cell status used by the grader and by explained hints (core/explain.ts). */
+export const UNKNOWN = 0;
+export const PORCUPINE = 1;
+export const EMPTY = 2;
 
 /** Largest group set the pigeonhole rule considers (e.g. 3 pens inside 3 rows). */
 const MAX_PIGEONHOLE_SET = 3;
@@ -60,7 +61,7 @@ export function difficultyOf(report: GradeReport, quota: number): Difficulty | n
  * progress, and counts how often each kind of reasoning was needed.
  */
 export function analysePuzzle(puzzle: Puzzle): GradeReport {
-  const ctx = createContext(puzzle);
+  const ctx = createGradingContext(puzzle);
   const status = new Uint8Array(puzzle.cellCount);
   let shallowSteps = 0;
   let pigeonholeSteps = 0;
@@ -82,7 +83,7 @@ export function analysePuzzle(puzzle: Puzzle): GradeReport {
   }
 }
 
-interface Context {
+export interface GradingContext {
   readonly quota: number;
   readonly cellCount: number;
   /** All groups: rows, then columns, then regions. */
@@ -95,7 +96,7 @@ interface Context {
   readonly neighbours: readonly (readonly CellIndex[])[];
 }
 
-function createContext(puzzle: Puzzle): Context {
+export function createGradingContext(puzzle: Puzzle): GradingContext {
   const { size, cellCount, rowOf, colOf, regionOf } = puzzle;
   const rows: CellIndex[][] = Array.from({ length: size }, () => []);
   const cols: CellIndex[][] = Array.from({ length: size }, () => []);
@@ -132,7 +133,7 @@ function createContext(puzzle: Puzzle): Context {
  * With `fill`, groups that need all their remaining open cells get them.
  * Returns false on a contradiction.
  */
-function propagate(ctx: Context, status: Uint8Array, fill: boolean): boolean {
+export function propagate(ctx: GradingContext, status: Uint8Array, fill: boolean): boolean {
   const { quota, groups, neighbours, cellCount } = ctx;
   let changed = true;
   while (changed) {
@@ -175,7 +176,7 @@ function propagate(ctx: Context, status: Uint8Array, fill: boolean): boolean {
  * (leaving the cell empty breaks something, so it must hold a porcupine).
  * Returns true if anything was decided.
  */
-function lookahead(ctx: Context, status: Uint8Array, chain: boolean): boolean {
+function lookahead(ctx: GradingContext, status: Uint8Array, chain: boolean): boolean {
   let progress = false;
   const trial = new Uint8Array(status.length);
   for (let cell = 0; cell < ctx.cellCount; cell++) {
@@ -207,7 +208,7 @@ function lookahead(ctx: Context, status: Uint8Array, chain: boolean): boolean {
  * (pens in rows, rows in pens, columns in pens, …) for sets of up to
  * MAX_PIGEONHOLE_SET groups. Returns true if anything was ruled out.
  */
-function pigeonhole(ctx: Context, status: Uint8Array): boolean {
+function pigeonhole(ctx: GradingContext, status: Uint8Array): boolean {
   const { quota, kinds, groupOf } = ctx;
 
   const needOf = (group: readonly CellIndex[]): number => {
@@ -267,7 +268,7 @@ function pigeonhole(ctx: Context, status: Uint8Array): boolean {
   return false;
 }
 
-function isComplete(ctx: Context, status: Uint8Array): boolean {
+function isComplete(ctx: GradingContext, status: Uint8Array): boolean {
   for (const group of ctx.groups) {
     let placed = 0;
     for (const cell of group) if (status[cell] === PORCUPINE) placed++;

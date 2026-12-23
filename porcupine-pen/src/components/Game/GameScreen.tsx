@@ -7,24 +7,21 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
-import { endlessKey, levelInfo } from '@/core/levelRegistry';
-import { DIFFICULTY_LABEL, LEVELS_PER_PACK, MODES, packLevelId } from '@/core/packs';
+import { endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
+import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
-import type { ActiveHint } from '@/store/gameStore';
 import { useProgress } from '@/store/ProgressContext';
 import { useGameSession } from '@/store/useGameSession';
 
+import { applyLabel, hintMessage } from './hintText';
+
 const MAX_BOARD = 480;
+const NO_CELLS: readonly number[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */
 const CHROME_HEIGHT = 300;
 
-const HINT_MESSAGES: Record<ActiveHint['kind'], string> = {
-  wrongPorcupine: 'This porcupine is in the wrong spot. Tap it to pick it up.',
-  wrongMark: 'A porcupine belongs under this ×.',
-  reveal: 'Here’s one porcupine for free.',
-};
 
 export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const styles = useStyles();
@@ -57,19 +54,24 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         note: `${solved} ${DIFFICULTY_LABEL[difficulty].toLowerCase()} ${size}×${size} ${solved === 1 ? 'puzzle' : 'puzzles'} solved`,
       };
     }
-    if (info?.kind === 'pack' && info.number !== undefined) {
-      if (info.number < LEVELS_PER_PACK) {
-        const next = info.number + 1;
+    if (info?.kind === 'pack' && info.number !== undefined && info.difficulty) {
+      const { size, difficulty, number } = info;
+      const count = levelCount(mode, size, difficulty);
+      if (number < count) {
+        const next = number + 1;
         return {
           primary: {
             label: `Next: level ${next}`,
-            onPress: () => navigation.openLevel(packLevelId(mode, info.size, next), { replace: true }),
+            onPress: () => navigation.openLevel(packLevelId(mode, size, difficulty, next), { replace: true }),
           },
         };
       }
       return {
         primary: { label: 'Back to levels', onPress: navigation.back },
-        note: 'You’ve finished this whole pack!',
+        note:
+          count < LEVELS_PER_LIST
+            ? `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level for now. More are coming in an update!`
+            : `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level. Impressive!`,
       };
     }
     return {
@@ -79,7 +81,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   }
 
   const status = state.hint
-    ? HINT_MESSAGES[state.hint.kind]
+    ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
     : state.solved
       ? 'Solved! Clear the board to play it again.'
       : MODES[mode].rule;
@@ -103,7 +105,8 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           board={state.board}
           conflicts={conflicts}
           autoMarks={autoMarks}
-          hintCell={state.hint?.cell ?? null}
+          hintFocus={state.hint?.focus ?? NO_CELLS}
+          hintTargets={state.hint?.targets ?? NO_CELLS}
           boardSize={boardSize}
           onTap={actions.tap}
           onDragMark={actions.dragMark}

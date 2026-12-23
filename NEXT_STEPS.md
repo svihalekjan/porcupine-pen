@@ -14,6 +14,9 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - Undo/redo, clear, hints, Auto-X, timer, best times, progress saving
 - Themes: Meadow, Ocean, Night, Contrast (high contrast, thicker pen borders)
 - Full pens glow (firmer haptic); porcupines hop one by one on a win before the win card opens
+- Porcupine character: puffs up on a conflict, dozes after 20 s without a move, cheers on a win
+- Win card: "Challenge me" (next difficulty, then size) and "Back to menu"
+- Home: illustrated daily cards, 7-day streak strip, pen-coloured level tiles
 - Settings: "Double-tap to place" and "Pen patterns" (textures for colourblind players)
 - CI: type check + lint + tests on every PR; EAS Update to `preview` after merge
 
@@ -37,7 +40,7 @@ These couldn't be tested in the browser:
 - [ ] **Pen glow and win animation:** smooth on the phone, also on 10×10? With the system's
       "Reduce Motion" on, both should be skipped.
 - [ ] **Double-tap to place:** is 300 ms the right speed? (`DOUBLE_TAP_MS` in `useGameSession.ts`)
-- [ ] **Pen patterns:** clear but not distracting on small 10×10 cells?
+- [ ] **Pen patterns** (softened after feedback): clear but not distracting on small 10×10 cells?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
 ## Roadmap (not started)
@@ -84,7 +87,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **3.2 Win animation** [Go, M]. Porcupines pop up across the board one by one, then the
       win modal. Use `react-native-reanimated` only if it's in Expo Go's bundled modules,
       otherwise the built-in `Animated` API.
-- [ ] **3.3 Porcupine character** [Go, M]. Quills puff up on a conflict, it dozes when idle,
+- [x] **3.3 Porcupine character** [Go, M]. Quills puff up on a conflict, it dozes when idle,
       cheers on a win. Doubles as the app's mascot/brand.
 - [ ] **3.4 Sound** [Go, S–M]. Soft place/mark/win sounds with a settings toggle (`expo-audio`,
       check it's in Expo Go first).

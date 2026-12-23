@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 
 import { endlessKey, endlessLevelId } from '@/core/levelRegistry';
-import { packId, type Mode } from '@/core/packs';
+import { firstUnsolvedLevelId, type Challenge } from '@/core/challenge';
+import { MODES, packId, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
 import { useProgress } from '@/store/ProgressContext';
 
@@ -29,21 +30,36 @@ export function useLevelNavigation() {
       startEndless(endlessKey(mode, size, difficulty), id);
       go(`/play/${id}`, replace);
     };
+    const openEndless = (mode: Mode, size: number, difficulty: Difficulty, { replace }: NavOptions = {}) => {
+      const current = progress.endless[endlessKey(mode, size, difficulty)]?.currentId;
+      if (current) go(`/play/${current}`, replace);
+      else newEndless(mode, size, difficulty, { replace });
+    };
     return {
       openLevel: (id: string, { replace }: NavOptions = {}) => go(`/play/${id}`, replace),
       openPack: (mode: Mode, size: number) => go(`/levels/${packId(mode, size)}`),
       /** Continues the unfinished endless puzzle for this slot, or starts a new one. */
-      openEndless: (mode: Mode, size: number, difficulty: Difficulty) => {
-        const current = progress.endless[endlessKey(mode, size, difficulty)]?.currentId;
-        if (current) go(`/play/${current}`);
-        else newEndless(mode, size, difficulty);
+      openEndless,
+      /**
+       * Opens a harder puzzle in place of the current one: endless players stay in
+       * Endless while it offers that size, everyone else gets the next unsolved level.
+       */
+      openChallenge: (challenge: Challenge, preferEndless: boolean) => {
+        const { mode, size, difficulty } = challenge;
+        if (preferEndless && MODES[mode].endlessSizes.includes(size)) {
+          openEndless(mode, size, difficulty, { replace: true });
+        } else {
+          go(`/play/${firstUnsolvedLevelId(challenge, progress.completed)}`, true);
+        }
       },
       /** Always starts a fresh endless puzzle (e.g. "New puzzle" after a win). */
       newEndless,
+      /** Straight to the home screen, also when the level was opened from a level list. */
+      home: () => router.dismissTo('/'),
       back: () => {
         if (router.canGoBack()) router.back();
         else router.replace('/');
       },
     };
-  }, [router, progress.endless, startEndless]);
+  }, [router, progress.endless, progress.completed, startEndless]);
 }

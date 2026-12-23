@@ -2,7 +2,7 @@ import { Modal, Pressable, Text, View } from 'react-native';
 
 import { Spacing, makeStyles } from '@/constants/theme';
 
-import { PorcupineIcon } from './PorcupineIcon';
+import { Mascot } from './Mascot';
 import { formatDuration } from './Timer';
 
 export interface WinAction {
@@ -15,21 +15,24 @@ interface WinModalProps {
   readonly levelName: string;
   readonly timeMs: number;
   readonly bestMs: number | null;
-  /** Main button (next level, new puzzle, …). */
-  readonly primary: WinAction;
+  /** Main button (next level, new puzzle, …), if there is something to continue with. */
+  readonly primary: WinAction | null;
+  /** "Challenge me": what the harder puzzle is, e.g. "Hard 7×7". Null at the top. */
+  readonly challenge: WinAction | null;
   /** Optional extra line, e.g. endless stats. */
   readonly note?: string;
+  readonly onMenu: () => void;
   readonly onClose: () => void;
 }
 
-export function WinModal({ visible, levelName, timeMs, bestMs, primary, note, onClose }: WinModalProps) {
+export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, onMenu, onClose }: WinModalProps) {
   const styles = useStyles();
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal>
-          <PorcupineIcon size={96} />
+          <Mascot size={110} mood="happy" hops={3} delayMs={250} />
           <Text style={styles.title} accessibilityRole="header">
             Solved!
           </Text>
@@ -40,18 +43,38 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, note, on
           </Text>
           {note ? <Text style={styles.body}>{note}</Text> : null}
 
-          <Pressable
-            onPress={primary.onPress}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
-            <Text style={styles.primaryLabel}>{primary.label}</Text>
-          </Pressable>
-          <Pressable
-            onPress={onClose}
-            accessibilityRole="button"
-            style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}>
-            <Text style={styles.secondaryLabel}>View board</Text>
-          </Pressable>
+          {primary ? (
+            <Pressable
+              onPress={primary.onPress}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+              <Text style={styles.primaryLabel}>{primary.label}</Text>
+            </Pressable>
+          ) : null}
+          {challenge ? (
+            <Pressable
+              onPress={challenge.onPress}
+              accessibilityRole="button"
+              accessibilityLabel={`Challenge me: ${challenge.label}`}
+              style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}>
+              <Text style={styles.challengeLabel}>💪 Challenge me</Text>
+              <Text style={styles.challengeDetail}>{challenge.label}</Text>
+            </Pressable>
+          ) : null}
+          <View style={styles.links}>
+            <Pressable
+              onPress={onMenu}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}>
+              <Text style={styles.secondaryLabel}>Back to menu</Text>
+            </Pressable>
+            <Pressable
+              onPress={onClose}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}>
+              <Text style={styles.secondaryLabel}>View board</Text>
+            </Pressable>
+          </View>
         </View>
       </View>
     </Modal>
@@ -106,8 +129,32 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: '700',
     color: theme.onAccent,
   },
-  secondary: {
+  challenge: {
     alignSelf: 'stretch',
+    minHeight: 56,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    borderWidth: 2,
+    borderColor: theme.accent,
+  },
+  challengeLabel: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.accent,
+  },
+  challengeDetail: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: theme.textMuted,
+  },
+  links: {
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    gap: Spacing.sm,
+  },
+  secondary: {
+    flex: 1,
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',

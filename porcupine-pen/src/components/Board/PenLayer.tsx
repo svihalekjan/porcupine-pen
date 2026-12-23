@@ -73,7 +73,7 @@ const PenFills = memo(function PenFills({ puzzle, cellSize, patterns }: PenFills
       ))}
       {pattern && (
         <Svg width={side} height={side} style={styles.layer}>
-          <Path d={pattern.stroke} stroke={theme.patternInk} strokeWidth={cellSize * 0.045} fill="none" />
+          <Path d={pattern.stroke} stroke={theme.patternInk} strokeWidth={cellSize * 0.03} fill="none" />
           <Path d={pattern.fill} fill={theme.patternInk} />
         </Svg>
       )}

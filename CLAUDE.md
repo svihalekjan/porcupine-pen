@@ -63,6 +63,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     "would leave no room", pigeonhole, chains) using the grader's propagation; texts in
     `components/Game/hintText.ts`. First tap on Hint explains and highlights, second tap applies it.
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
+  - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
   - `streak.ts`: daily streak (a day counts if either daily was solved).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
@@ -72,7 +73,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of bars so corners join
-  cleanly; memoized `Cell`), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
+  cleanly; memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
+  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`. The game
   screen has iOS swipe-back disabled (`gestureEnabled: false` in `_layout.tsx`) so board

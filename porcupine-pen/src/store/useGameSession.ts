@@ -15,6 +15,8 @@ import { gameReducer, initialGameState, puzzleFor, toSavedGame, type GameAction,
 import { useProgress } from './ProgressContext';
 
 const SAVE_DELAY_MS = 400;
+/** Without a move for this long, the porcupines fall asleep. */
+const DOZE_AFTER_MS = 20_000;
 /** Two taps on one cell within this time count as a double tap. */
 const DOUBLE_TAP_MS = 300;
 
@@ -43,6 +45,8 @@ export interface GameSession {
   /** Pens that hold all their porcupines without a conflict. */
   readonly completePens: ReadonlySet<number>;
   readonly porcupineCount: number;
+  /** The player hasn't made a move for a while. */
+  readonly dozing: boolean;
   readonly settings: Settings;
   /** Best time for this level (or board size, in endless mode). */
   readonly bestMs: number | null;
@@ -134,6 +138,15 @@ export function useGameSession(level: LevelDefinition): GameSession {
     return () => clearTimeout(timer);
   }, [activeWin, waveMs]);
 
+  // --- Doze off when nothing happens; the next move or hint wakes everyone up. ---
+  const [dozedAt, setDozedAt] = useState<{ board: Board; hint: GameState['hint'] } | null>(null);
+  const { board, hint } = state;
+  useEffect(() => {
+    const timer = setTimeout(() => setDozedAt({ board, hint }), DOZE_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [board, hint]);
+  const dozing = !state.solved && dozedAt?.board === board && dozedAt.hint === hint;
+
   // --- Derived view data. ---
   const settings = progress.settings;
   const puzzle = puzzleFor(state.level);
@@ -204,6 +217,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     autoMarks,
     completePens: filledPens,
     porcupineCount,
+    dozing,
     settings,
     bestMs,
     celebrating: activeWin !== null && !reduceMotion,

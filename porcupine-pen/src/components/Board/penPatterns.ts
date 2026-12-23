@@ -14,7 +14,7 @@ interface CellPattern {
 /** Draws a pattern in the cell with top-left corner (x, y) and side s. */
 type PatternFn = (x: number, y: number, s: number) => CellPattern;
 
-const THIRDS = [1 / 6, 3 / 6, 5 / 6];
+/** Two rows/columns per cell: sparse, and clear of the centre where × marks sit. */
 const HALVES = [1 / 4, 3 / 4];
 
 const line = (x1: number, y1: number, x2: number, y2: number) => `M${x1} ${y1}L${x2} ${y2}`;
@@ -23,16 +23,16 @@ const circle = (cx: number, cy: number, r: number) =>
   `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 const horizontals = (x: number, y: number, s: number) =>
-  THIRDS.map((t) => line(x, y + t * s, x + s, y + t * s)).join('');
+  HALVES.map((t) => line(x, y + t * s, x + s, y + t * s)).join('');
 
 const verticals = (x: number, y: number, s: number) =>
-  THIRDS.map((t) => line(x + t * s, y, x + t * s, y + s)).join('');
+  HALVES.map((t) => line(x + t * s, y, x + t * s, y + s)).join('');
 
 /** 45° lines, clipped to the cell. `flip` mirrors them left to right. */
 const diagonals = (x: number, y: number, s: number, flip: boolean) =>
-  [1, 2, 3, 4, 5]
-    .map((k) => {
-      const d = k / 3; // The line u + v = d in cell units.
+  [0.25, 0.75, 1.25, 1.75]
+    .map((d) => {
+      // The line u + v = d in cell units.
       const u1 = Math.max(0, d - 1);
       const u2 = Math.min(1, d);
       const px = (u: number) => x + (flip ? 1 - u : u) * s;
@@ -43,7 +43,7 @@ const diagonals = (x: number, y: number, s: number, flip: boolean) =>
 const PATTERNS: readonly PatternFn[] = [
   // Dots
   (x, y, s) => ({
-    fill: HALVES.flatMap((v) => HALVES.map((u) => circle(x + u * s, y + v * s, s * 0.07))).join(''),
+    fill: HALVES.flatMap((v) => HALVES.map((u) => circle(x + u * s, y + v * s, s * 0.05))).join(''),
   }),
   // Rising stripes
   (x, y, s) => ({ stroke: diagonals(x, y, s, false) }),
@@ -51,13 +51,13 @@ const PATTERNS: readonly PatternFn[] = [
   (x, y, s) => ({ stroke: horizontals(x, y, s) }),
   // Rings
   (x, y, s) => ({
-    stroke: HALVES.flatMap((v) => HALVES.map((u) => circle(x + u * s, y + v * s, s * 0.13))).join(''),
+    stroke: HALVES.flatMap((v) => HALVES.map((u) => circle(x + u * s, y + v * s, s * 0.09))).join(''),
   }),
   // Vertical stripes
   (x, y, s) => ({ stroke: verticals(x, y, s) }),
   // Zigzag
   (x, y, s) => ({
-    stroke: THIRDS.map((t) => {
+    stroke: HALVES.map((t) => {
       const top = y + (t - 0.07) * s;
       const bottom = y + (t + 0.07) * s;
       return `M${x} ${bottom}L${x + s / 4} ${top}L${x + s / 2} ${bottom}L${x + (3 * s) / 4} ${top}L${x + s} ${bottom}`;
@@ -71,7 +71,7 @@ const PATTERNS: readonly PatternFn[] = [
       HALVES.map((u) => {
         const cx = x + u * s;
         const cy = y + v * s;
-        const r = s * 0.1;
+        const r = s * 0.07;
         return `M${cx} ${cy - r}L${cx + r} ${cy + r}L${cx - r} ${cy + r}Z`;
       }),
     ).join(''),

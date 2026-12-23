@@ -51,3 +51,21 @@ export function computeStreak(solvedLevelIds: Iterable<string>, today: Date): St
 
   return { current, best, solvedToday };
 }
+
+export interface DayStatus {
+  readonly key: string;
+  /** One-letter weekday. */
+  readonly letter: string;
+  readonly solved: boolean;
+  readonly isToday: boolean;
+}
+
+/** The last `count` days, oldest first and ending today, with whether a daily was solved. */
+export function recentDays(solvedLevelIds: Iterable<string>, today: Date, count: number): DayStatus[] {
+  const solved = new Set([...solvedLevelIds].map(dailyDateOf));
+  return Array.from({ length: count }, (_, i) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (count - 1 - i));
+    const key = dateKey(date);
+    return { key, letter: 'SMTWTFS'[date.getDay()], solved: solved.has(key), isToday: i === count - 1 };
+  });
+}

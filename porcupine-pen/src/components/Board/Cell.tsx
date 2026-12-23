@@ -10,7 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
+import { PorcupineIcon, type PorcupineMood } from '@/components/UI/PorcupineIcon';
 import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
 
@@ -29,6 +29,8 @@ interface CellProps {
   readonly hint: 'focus' | 'target' | 'dim' | null;
   /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
   readonly baby: boolean;
+  /** The porcupine's expression (ignored for cells without one). */
+  readonly mood: PorcupineMood;
   readonly size: number;
   /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
   readonly hopAfter: number | null;
@@ -55,6 +57,7 @@ function CellView({
   autoMarked,
   hint,
   baby,
+  mood,
   size,
   hopAfter,
   accessibilityLabel,
@@ -79,14 +82,14 @@ function CellView({
       accessibilityLabel={label}
       onAccessibilityTap={() => onAccessibilityTap(index)}>
       {state === 'porcupine' && (
-        <Hop after={hopAfter} height={size * 0.16}>
+        <Hop after={hopAfter} height={size * 0.16} startled={mood === 'puffed'}>
           <View
             style={[
               styles.token,
               { width: size * 0.82, height: size * 0.82, borderRadius: size },
               conflict && styles.tokenConflict,
             ]}>
-            <PorcupineIcon size={size * 0.72} baby={baby} />
+            <PorcupineIcon size={size * 0.72} baby={baby} mood={mood} />
           </View>
         </Hop>
       )}
@@ -106,17 +109,27 @@ function CellView({
 
 export const Cell = memo(CellView);
 
-/** Makes its content jump up and land once, `after` ms from when that is set. */
+/**
+ * Moves a porcupine: one jump, `after` ms from when that is set (win animation),
+ * and a quick swell when it gets `startled` (its quills puff up on a conflict).
+ */
 function Hop({
   after,
   height,
+  startled,
   children,
 }: {
   readonly after: number | null;
   readonly height: number;
+  readonly startled: boolean;
   readonly children: ReactNode;
 }) {
   const lift = useSharedValue(0);
+  const swell = useSharedValue(0);
+
+  useEffect(() => {
+    if (startled) swell.set(withSequence(withTiming(1, { duration: 90 }), withTiming(0, { duration: 260 })));
+  }, [startled, swell]);
 
   useEffect(() => {
     if (after === null) return;
@@ -137,7 +150,7 @@ function Hop({
   }, [after, lift]);
 
   const animated = useAnimatedStyle(() => ({
-    transform: [{ translateY: -height * lift.get() }, { scale: 1 + 0.22 * lift.get() }],
+    transform: [{ translateY: -height * lift.get() }, { scale: 1 + 0.22 * lift.get() + 0.3 * swell.get() }],
   }));
   return <Animated.View style={animated}>{children}</Animated.View>;
 }

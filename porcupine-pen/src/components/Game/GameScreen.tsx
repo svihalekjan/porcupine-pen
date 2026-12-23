@@ -10,6 +10,7 @@ import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
 import { DAILY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
+import { rewardEarnedBy } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
@@ -53,6 +54,14 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     const text = dailyShareText(day, progress.completed, late ? 0 : streak.current);
     if (text) shareText(text);
   }
+
+  const earned = day && state.solved ? rewardEarnedBy(level.id, progress.completed, new Date()) : null;
+  const reward = earned && {
+    days: earned.days,
+    name: earned.name,
+    inUse: (earned.kind === 'theme' ? settings.theme : settings.outfit) === earned.id,
+    onUse: () => actions.updateSettings(earned.kind === 'theme' ? { theme: earned.id } : { outfit: earned.id }),
+  };
 
   const { primary, note } = winOptions();
 
@@ -204,12 +213,15 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         bestMs={session.bestMs}
         primary={primary && leaving(primary)}
         challenge={
-          challenge &&
-          leaving({
-            label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
-            onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
-          })
+          // A new reward takes its place, so the card still fits small phones.
+          challenge && !reward
+            ? leaving({
+                label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
+                onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
+              })
+            : null
         }
+        reward={reward}
         onShare={day ? shareDaily : null}
         onMenu={leaving({ label: '', onPress: navigation.home }).onPress}
         note={note}

@@ -58,7 +58,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** more Academy lessons (1.2) after feedback, 2.4 streak rewards.
+**Suggested next:** more Academy lessons (1.2).
 
 ### 1. Teaching (our main edge)
 
@@ -84,7 +84,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
       `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
 - [x] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
       Daily ids are already date-based, so past dailies rebuild for free.
-- [ ] **2.4 Streak rewards** [Go, S]. Unlock a theme or porcupine accessory at 7 / 30 / 100 days.
+- [x] **2.4 Streak rewards** [Go, S]. Scarf at 7, Blossom theme at 30, crown at 100 days (best streak).
 - [ ] **2.5 Friend leaderboards** [Build, L]. Compare daily times via share codes; needs a backend.
 
 ### 3. Feel & polish

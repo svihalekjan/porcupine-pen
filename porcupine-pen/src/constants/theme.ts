@@ -23,12 +23,8 @@ export interface Theme {
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   readonly mark: string;
-  /** Darkening laid over a cell the player marked with ×, so it looks shadowed. */
+  /** Light darkening of every crossed-out cell: the player's × and Auto-X alike. */
   readonly markShade: string;
-  /** Lighter version for cells ruled out by Auto-X. */
-  readonly autoShade: string;
-  /** Inner shadow of a marked cell (CSS box-shadow syntax). */
-  readonly markInset: string;
   readonly conflict: string;
   readonly conflictRing: string;
   readonly success: string;
@@ -70,9 +66,7 @@ const MEADOW: Theme = {
   penBorderWidth: 3,
   cellLine: 'rgba(74, 59, 53, 0.18)',
   mark: '#7D6E66',
-  markShade: 'rgba(59, 47, 42, 0.24)',
-  autoShade: 'rgba(59, 47, 42, 0.11)',
-  markInset: 'inset 0px 2px 5px rgba(40, 28, 22, 0.35)',
+  markShade: 'rgba(59, 47, 42, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.38)',
   conflictRing: '#D9434A',
   success: '#4F8A4B',
@@ -115,9 +109,7 @@ const OCEAN: Theme = {
   penBorderWidth: 3,
   cellLine: 'rgba(31, 51, 64, 0.16)',
   mark: '#4E6676',
-  markShade: 'rgba(20, 40, 55, 0.24)',
-  autoShade: 'rgba(20, 40, 55, 0.11)',
-  markInset: 'inset 0px 2px 5px rgba(15, 30, 42, 0.35)',
+  markShade: 'rgba(20, 40, 55, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.35)',
   conflictRing: '#D9434A',
   success: '#2E8A62',
@@ -160,9 +152,7 @@ const NIGHT: Theme = {
   penBorderWidth: 3,
   cellLine: 'rgba(0, 0, 0, 0.35)',
   mark: '#ECE6DE',
-  markShade: 'rgba(0, 0, 0, 0.42)',
-  autoShade: 'rgba(0, 0, 0, 0.2)',
-  markInset: 'inset 0px 2px 6px rgba(0, 0, 0, 0.6)',
+  markShade: 'rgba(0, 0, 0, 0.2)',
   conflict: 'rgba(255, 107, 107, 0.4)',
   conflictRing: '#FF6B6B',
   success: '#7BC67E',
@@ -207,9 +197,7 @@ const CONTRAST: Theme = {
   penBorderWidth: 5,
   cellLine: 'rgba(0, 0, 0, 0.55)',
   mark: '#000000',
-  markShade: 'rgba(0, 0, 0, 0.22)',
-  autoShade: 'rgba(0, 0, 0, 0.08)',
-  markInset: 'inset 0px 0px 0px rgba(0, 0, 0, 0)',
+  markShade: 'rgba(0, 0, 0, 0.08)',
   conflict: '#FFFFFF',
   conflictRing: '#C00000',
   success: '#005C1F',

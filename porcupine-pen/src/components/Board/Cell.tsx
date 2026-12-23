@@ -93,8 +93,7 @@ function CellView({
           </View>
         </Hop>
       )}
-      {state === 'marked' && <View style={styles.markShade} />}
-      {state === 'empty' && autoMarked && <View style={styles.autoShade} />}
+      {(state === 'marked' || (state === 'empty' && autoMarked)) && <View style={styles.markShade} />}
       {state === 'marked' && (
         <Text style={[styles.mark, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
       )}
@@ -173,11 +172,6 @@ const useStyles = makeStyles((theme) => ({
   markShade: {
     ...StyleSheet.absoluteFill,
     backgroundColor: theme.markShade,
-    boxShadow: theme.markInset,
-  },
-  autoShade: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: theme.autoShade,
   },
   mark: {
     color: theme.mark,

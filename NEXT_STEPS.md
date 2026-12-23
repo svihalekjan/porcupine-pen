@@ -39,8 +39,8 @@ These couldn't be tested in the browser:
 - [ ] **Difficulty feel:** do Easy / Medium / Hard match how hard levels actually feel? The
       thresholds are in `difficultyOf` in `src/core/grader.ts`. Changing them invalidates the
       bundled pool's labels and changes daily/endless layouts (see CLAUDE.md).
-- [ ] **Shaded × tiles:** marked cells are darkened with a soft inner shadow; check it looks
-      right in all three themes on a real screen.
+- [ ] **Shaded × tiles:** all crossed-out cells share one light overlay (no shadow, after feedback).
+      Clear enough in every theme on a real screen?
 - [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
 - [ ] **Pen glow and win animation:** smooth on the phone, also on 10×10? With the system's
       "Reduce Motion" on, both should be skipped.

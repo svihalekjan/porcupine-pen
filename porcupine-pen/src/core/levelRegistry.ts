@@ -54,8 +54,16 @@ export function dayNumber(key: string): number {
   return Math.round(Date.UTC(y, m - 1, d) / 86_400_000);
 }
 
+/** The first day with daily puzzles: #1 when sharing, and where the calendar starts. */
+export const FIRST_DAILY = '2026-12-22';
+
+/** Level id of the daily for a date key (YYYY-MM-DD). */
+export function dailyIdForDay(mode: Mode, key: string): string {
+  return mode === 'classic' ? `daily-${key}` : `daily-${mode}-${key}`;
+}
+
 export function dailyLevelId(mode: Mode, date: Date): string {
-  return mode === 'classic' ? `daily-${dateKey(date)}` : `daily-${mode}-${dateKey(date)}`;
+  return dailyIdForDay(mode, dateKey(date));
 }
 
 /** The date key (YYYY-MM-DD) of a daily level id, or null if it isn't one. */

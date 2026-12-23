@@ -10,8 +10,9 @@ import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { completePens } from '@/core/pens';
 import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
+import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { dailyShareText } from '@/core/share';
-import { computeStreak, recentDays } from '@/core/streak';
+import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
 import { techniqueName } from '@/components/Game/hintText';
 import { hopDelay, winWaveMs } from '@/components/Board/winWave';
@@ -235,7 +236,10 @@ describe('saved progress', () => {
     const { repo } = memoryRepo();
     await repo.save({
       games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000, hintsUsed: 3 } },
-      completed: { 'classic-5-easy-1': { bestMs: 1234, completedAt: 1, hintsUsed: 0 } },
+      completed: {
+        'classic-5-easy-1': { bestMs: 1234, completedAt: 1, hintsUsed: 0 },
+        'daily-2026-12-22': { bestMs: 1, completedAt: 1, late: true },
+      },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true },
     });
@@ -243,6 +247,8 @@ describe('saved progress', () => {
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
     assert.equal(back.games['classic-6-easy-3'].hintsUsed, 3);
     assert.equal(back.completed['classic-5-easy-1'].hintsUsed, 0);
+    assert.equal(back.completed['classic-5-easy-1'].late, undefined);
+    assert.equal(back.completed['daily-2026-12-22'].late, true);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
     assert.deepEqual(back.settings, {
@@ -307,6 +313,22 @@ describe('challenge me', () => {
   test('skips solved levels', () => {
     const list = { mode: 'classic', size: 6, difficulty: 'easy' } as const;
     assert.equal(firstUnsolvedLevelId(list, { 'classic-6-easy-1': {}, 'classic-6-easy-2': {} }), 'classic-6-easy-3');
+  });
+});
+
+describe('calendar', () => {
+  test('weeks start on Monday and hold every day once', () => {
+    const weeks = monthWeeks({ year: 2026, month: 12 }); // Dec 1, 2026 is a Tuesday
+    assert.deepEqual(weeks[0].slice(0, 2), [null, '2026-12-01']);
+    assert.ok(weeks.every((week) => week.length === 7));
+    assert.equal(weeks.flat().filter(Boolean).length, 31);
+    assert.equal(monthWeeks({ year: 2028, month: 2 }).flat().filter(Boolean).length, 29);
+  });
+
+  test('moving between months crosses years', () => {
+    assert.deepEqual(addMonths(monthOf('2026-12-22'), 1), { year: 2027, month: 1 });
+    assert.deepEqual(addMonths({ year: 2027, month: 1 }, -1), { year: 2026, month: 12 });
+    assert.equal(monthTitle({ year: 2027, month: 1 }), 'January 2027');
   });
 });
 
@@ -377,6 +399,15 @@ describe('daily streak', () => {
     const kept = computeStreak([...run, ...ids('2026-12-21', '2026-12-23')], new Date(2026, 11, 23));
     assert.equal(kept.current, 8);
     assert.deepEqual([...kept.frozen], ['2026-12-15', '2026-12-22']);
+  });
+
+  test('past dailies solved later do not count; just after midnight still does', () => {
+    assert.equal(isLateDaily('daily-2026-12-21', new Date(2026, 11, 21, 23, 59)), false);
+    assert.equal(isLateDaily('daily-2026-12-21', new Date(2026, 11, 22, 2, 30)), false);
+    assert.equal(isLateDaily('daily-twins-2026-12-21', new Date(2026, 11, 22, 3, 1)), true);
+    assert.equal(isLateDaily('classic-5-easy-1', today), false);
+    const completed = { 'daily-2026-12-19': {}, 'daily-2026-12-20': { late: true }, 'daily-2026-12-21': { late: true }, 'daily-2026-12-22': {} };
+    assert.equal(computeStreak(onTimeIds(completed), today).current, 1);
   });
 
   test('no dailies, or only future ones after a clock change', () => {

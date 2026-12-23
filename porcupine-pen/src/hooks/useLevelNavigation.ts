@@ -21,7 +21,7 @@ export function useLevelNavigation() {
   const { progress, startEndless } = useProgress();
 
   return useMemo(() => {
-    const go = (href: `/play/${string}` | `/levels/${string}`, replace = false) => {
+    const go = (href: `/play/${string}` | `/levels/${string}` | '/calendar', replace = false) => {
       if (replace) router.replace(href);
       else router.push(href);
     };
@@ -38,6 +38,7 @@ export function useLevelNavigation() {
     return {
       openLevel: (id: string, { replace }: NavOptions = {}) => go(`/play/${id}`, replace),
       openPack: (mode: Mode, size: number) => go(`/levels/${packId(mode, size)}`),
+      openCalendar: () => go('/calendar'),
       /** Continues the unfinished endless puzzle for this slot, or starts a new one. */
       openEndless,
       /**

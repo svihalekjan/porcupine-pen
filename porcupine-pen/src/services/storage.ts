@@ -29,6 +29,8 @@ export interface LevelRecord {
   readonly completedAt: number;
   /** Hints used in the best run. Missing for levels solved before hints were counted. */
   readonly hintsUsed?: number;
+  /** A daily first solved after its day, from the calendar: it doesn't count for the streak. */
+  readonly late?: true;
 }
 
 export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast';
@@ -136,7 +138,12 @@ function parseLevelRecord(value: unknown): LevelRecord | null {
   if (!isRecord(value) || !isFiniteNumber(value.bestMs) || !isFiniteNumber(value.completedAt)) {
     return null;
   }
-  return { bestMs: value.bestMs, completedAt: value.completedAt, ...parseHints(value.hintsUsed) };
+  return {
+    bestMs: value.bestMs,
+    completedAt: value.completedAt,
+    ...parseHints(value.hintsUsed),
+    ...(value.late === true ? { late: true } : {}),
+  };
 }
 
 function parseEndlessRecord(value: unknown): EndlessRecord | null {

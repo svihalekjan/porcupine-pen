@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -25,7 +26,8 @@ export function DailyCard({ mode, bestMs, started, onPress }: DailyCardProps) {
   const status = solved ? `solved in ${formatDuration(bestMs)}` : started ? 'in progress' : 'ready to play';
   const mood = solved ? 'happy' : 'calm';
   const hops = solved ? 0 : 2;
-  const gradientId = `daily-${mode}`;
+  // Unique per card: on the web, two screens sharing an id would lose the gradient.
+  const gradientId = `daily${useId().replace(/\W/g, '')}`;
 
   return (
     <Pressable

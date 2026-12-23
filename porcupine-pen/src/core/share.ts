@@ -1,9 +1,6 @@
 import { formatDuration } from './format';
-import { DAILY, dayNumber } from './levelRegistry';
+import { DAILY, dailyIdForDay, dayNumber, FIRST_DAILY } from './levelRegistry';
 import { MODE_LIST, MODES } from './packs';
-
-/** The first day with daily puzzles; it counts as #1. */
-const FIRST_DAILY = '2026-12-22';
 
 interface SolvedDaily {
   readonly bestMs: number;
@@ -25,6 +22,8 @@ function hintsLabel(hintsUsed: number | undefined): string {
  *   Classic 7×7 · 1:37 · no hints
  *   Twins 8×8 · 4:05 · 2 hints
  *   🔥 12 days
+ *
+ * Pass 0 for `streakDays` to leave the streak out (e.g. for a past day).
  */
 export function dailyShareText(
   day: string,
@@ -32,7 +31,7 @@ export function dailyShareText(
   streakDays: number,
 ): string | null {
   const results = MODE_LIST.flatMap((mode) => {
-    const record = completed[mode === 'classic' ? `daily-${day}` : `daily-${mode}-${day}`];
+    const record = completed[dailyIdForDay(mode, day)];
     if (!record) return [];
     const { size } = DAILY[mode];
     return `${MODES[mode].label} ${size}×${size} · ${formatDuration(record.bestMs)}${hintsLabel(record.hintsUsed)}`;

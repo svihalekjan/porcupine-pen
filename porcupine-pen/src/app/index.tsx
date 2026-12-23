@@ -18,7 +18,7 @@ import {
   type Mode,
 } from '@/core/packs';
 import { dailyShareText } from '@/core/share';
-import { computeStreak, recentDays } from '@/core/streak';
+import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
@@ -38,7 +38,8 @@ export default function HomeScreen() {
 
   const today = new Date();
   const solvedIds = Object.keys(progress.completed);
-  const streak = computeStreak(solvedIds, today);
+  const streakIds = onTimeIds(progress.completed);
+  const streak = computeStreak(streakIds, today);
   const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
 
   return (
@@ -63,7 +64,16 @@ export default function HomeScreen() {
           </View>
 
           {/* Daily challenges + streak */}
-          <Section title="Today’s puzzles" aside={<Text style={styles.date}>{formatDayLabel(dateKey(today))}</Text>}>
+          <Section title="Today’s puzzles" aside={
+              <Pressable
+                onPress={navigation.openCalendar}
+                accessibilityRole="button"
+                accessibilityLabel="Daily calendar"
+                hitSlop={8}
+                style={({ pressed }) => [styles.calendar, pressed && styles.pressed]}>
+                <Text style={styles.calendarLabel}>📅 {formatDayLabel(dateKey(today))} ›</Text>
+              </Pressable>
+            }>
             <View style={styles.dailies}>
               {MODE_LIST.map((dailyMode) => {
                 const id = dailyLevelId(dailyMode, today);
@@ -80,7 +90,7 @@ export default function HomeScreen() {
             </View>
             <StreakStrip
               streak={streak}
-              days={recentDays(solvedIds, streak.frozen, today, 7)}
+              days={recentDays(streakIds, streak.frozen, today, 7)}
               onShare={shareable ? () => shareText(shareable) : null}
             />
           </Section>
@@ -267,10 +277,17 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 14,
     color: theme.textMuted,
   },
-  date: {
+  calendar: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    backgroundColor: theme.well,
+  },
+  calendarLabel: {
     fontSize: 15,
     fontWeight: '700',
-    color: theme.textMuted,
+    color: theme.text,
   },
   dailies: {
     flexDirection: 'row',

@@ -27,7 +27,7 @@ export interface GameState {
   readonly past: readonly Board[];
   /** Undone boards, newest last. */
   readonly future: readonly Board[];
-  /** Drag gesture that produced the newest history entry, so one drag = one undo step. */
+  /** Gesture (drag or double tap) behind the newest history entry, so one gesture = one undo step. */
   readonly lastStrokeId: number | null;
   readonly solved: boolean;
   /**
@@ -46,6 +46,10 @@ export interface GameState {
 /** Actions that touch the clock carry `now`, so the reducer stays pure. */
 export type GameAction =
   | { type: 'tap'; cell: CellIndex; now: number }
+  /** Double-tap mode, first tap: × on or off, or picks up a porcupine. */
+  | { type: 'toggleMark'; cell: CellIndex; strokeId: number; now: number }
+  /** Double-tap mode, second tap (same `strokeId`): places a porcupine, or clears one that was there. */
+  | { type: 'doubleTap'; cell: CellIndex; strokeId: number; now: number }
   | { type: 'markCells'; cells: readonly CellIndex[]; strokeId: number; now: number }
   | { type: 'reset'; now: number }
   | { type: 'undo'; now: number }
@@ -154,6 +158,22 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       const board = [...state.board];
       board[action.cell] = NEXT_STATE[board[action.cell]];
       return commit(state, board, action.now);
+    }
+    case 'toggleMark': {
+      if (state.solved) return state;
+      const board = [...state.board];
+      board[action.cell] = board[action.cell] === 'empty' ? 'marked' : 'empty';
+      return commit(state, board, action.now, action.strokeId);
+    }
+    case 'doubleTap': {
+      if (state.solved) return state;
+      // Decide from the board before the first tap, which already changed this cell.
+      const before = (action.strokeId === state.lastStrokeId && state.past.at(-1)) || state.board;
+      const target: CellState = before[action.cell] === 'porcupine' ? 'empty' : 'porcupine';
+      if (state.board[action.cell] === target) return state;
+      const board = [...state.board];
+      board[action.cell] = target;
+      return commit(state, board, action.now, action.strokeId);
     }
     case 'markCells': {
       if (state.solved) return state;

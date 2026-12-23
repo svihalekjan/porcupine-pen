@@ -1,17 +1,38 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 
+import { winWaveMs } from '@/components/Board/winWave';
 import { excludedCells } from '@/core/assist';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
-import type { CellIndex, LevelDefinition, Puzzle } from '@/core/types';
+import { completePens } from '@/core/pens';
+import type { Board, CellIndex, LevelDefinition, Puzzle } from '@/core/types';
 import { conflictCells, validate } from '@/core/validator';
 import { haptics } from '@/services/haptics';
 import type { Settings } from '@/services/storage';
 
-import { gameReducer, initialGameState, puzzleFor, toSavedGame, type GameState } from './gameStore';
+import { gameReducer, initialGameState, puzzleFor, toSavedGame, type GameAction, type GameState } from './gameStore';
 import { useProgress } from './ProgressContext';
 
 const SAVE_DELAY_MS = 400;
+/** Two taps on one cell within this time count as a double tap. */
+const DOUBLE_TAP_MS = 300;
+
+function fullPens(puzzle: Puzzle, board: Board): Set<number> {
+  return completePens(puzzle, board, conflictCells(validate(puzzle, board)));
+}
+
+/** Vibrates if going from `before` to `after` places a porcupine; firmer if that fills a pen. */
+function buzzForPlacement(before: GameState, after: GameState, enabled: boolean): void {
+  const placed = after.board.some((cell, i) => cell === 'porcupine' && before.board[i] !== 'porcupine');
+  // Solving has its own vibration.
+  if (!placed || after.solved) return;
+  const puzzle = puzzleFor(after.level);
+  const alreadyFull = fullPens(puzzle, before.board);
+  const filled = [...fullPens(puzzle, after.board)].some((pen) => !alreadyFull.has(pen));
+  if (filled) haptics.penComplete(enabled);
+  else haptics.place(enabled);
+}
 
 export interface GameSession {
   readonly state: GameState;
@@ -19,14 +40,20 @@ export interface GameSession {
   readonly conflicts: ReadonlySet<CellIndex>;
   /** Soft Auto-X marks (empty when the setting is off). */
   readonly autoMarks: ReadonlySet<CellIndex>;
+  /** Pens that hold all their porcupines without a conflict. */
+  readonly completePens: ReadonlySet<number>;
   readonly porcupineCount: number;
   readonly settings: Settings;
   /** Best time for this level (or board size, in endless mode). */
   readonly bestMs: number | null;
-  /** True right after the player solves the level, until dismissed. */
+  /** True once the level is solved in this session: the porcupines do their victory hop. */
+  readonly celebrating: boolean;
+  /** True when that animation has finished, until dismissed. */
   readonly showWin: boolean;
   readonly actions: {
     tap(cell: CellIndex): void;
+    /** The tap cycle regardless of the double-tap setting (for screen readers). */
+    cycle(cell: CellIndex): void;
     dragMark(cells: CellIndex[], strokeId: number): void;
     undo(): void;
     redo(): void;
@@ -95,10 +122,23 @@ export function useGameSession(level: LevelDefinition): GameSession {
     api.recordWin(current.level, current.elapsedMs);
   }, [winKey]);
 
+  // --- Let the porcupines hop before the win card covers the board. ---
+  const reduceMotion = useReducedMotion();
+  const [revealedWin, setRevealedWin] = useState<string | null>(null);
+  // Null again if the player undoes the winning move meanwhile.
+  const activeWin = state.solved ? winKey : null;
+  const waveMs = reduceMotion ? 0 : winWaveMs(level.size * (level.quota ?? 1));
+  useEffect(() => {
+    if (!activeWin) return;
+    const timer = setTimeout(() => setRevealedWin(activeWin), waveMs);
+    return () => clearTimeout(timer);
+  }, [activeWin, waveMs]);
+
   // --- Derived view data. ---
   const settings = progress.settings;
   const puzzle = puzzleFor(state.level);
   const conflicts = useMemo(() => conflictCells(validate(puzzle, state.board)), [puzzle, state.board]);
+  const filledPens = useMemo(() => completePens(puzzle, state.board, conflicts), [puzzle, state.board, conflicts]);
   const autoMarks = useMemo(
     () => (settings.autoX ? excludedCells(puzzle, state.board) : new Set<CellIndex>()),
     [settings.autoX, puzzle, state.board],
@@ -110,19 +150,41 @@ export function useGameSession(level: LevelDefinition): GameSession {
       : (progress.completed[level.id]?.bestMs ?? null);
 
   // --- Actions. Stable identities so memoized cells don't re-render needlessly. ---
-  const actions = useMemo(
-    () => ({
+  const lastTap = useRef<{ cell: CellIndex; at: number; strokeId: number } | null>(null);
+  const tapCounter = useRef(0);
+  const actions = useMemo(() => {
+    // Reads state from the ref so the callbacks never change identity.
+    const play = (action: GameAction) => {
+      const { state: current, progressApi: api } = latest.current;
+      buzzForPlacement(current, gameReducer(current, action), api.progress.settings.haptics);
+      dispatch(action);
+    };
+    const cycle = (cell: CellIndex) => play({ type: 'tap', cell, now: Date.now() });
+    return {
+      cycle,
       tap: (cell: CellIndex) => {
-        // Read the board from the ref so this callback never changes identity.
-        const { state: current, progressApi: api } = latest.current;
-        // Tapping a marked cell places a porcupine (empty → × → 🦔).
-        if (!current.solved && current.board[cell] === 'marked') {
-          haptics.place(api.progress.settings.haptics);
+        if (!latest.current.progressApi.progress.settings.doubleTap) {
+          cycle(cell);
+          return;
         }
-        dispatch({ type: 'tap', cell, now: Date.now() });
+        // The first tap acts at once (no waiting to see if a second one follows);
+        // a quick second tap then turns the result into a porcupine.
+        const now = Date.now();
+        const previous = lastTap.current;
+        if (previous && previous.cell === cell && now - previous.at <= DOUBLE_TAP_MS) {
+          lastTap.current = null;
+          play({ type: 'doubleTap', cell, strokeId: previous.strokeId, now });
+          return;
+        }
+        // Negative, so tap ids never match the drag ids counted by the grid.
+        const strokeId = --tapCounter.current;
+        lastTap.current = { cell, at: now, strokeId };
+        dispatch({ type: 'toggleMark', cell, strokeId, now });
       },
-      dragMark: (cells: CellIndex[], strokeId: number) =>
-        dispatch({ type: 'markCells', cells, strokeId, now: Date.now() }),
+      dragMark: (cells: CellIndex[], strokeId: number) => {
+        lastTap.current = null;
+        dispatch({ type: 'markCells', cells, strokeId, now: Date.now() });
+      },
       undo: () => dispatch({ type: 'undo', now: Date.now() }),
       redo: () => dispatch({ type: 'redo', now: Date.now() }),
       reset: () => dispatch({ type: 'reset', now: Date.now() }),
@@ -132,19 +194,20 @@ export function useGameSession(level: LevelDefinition): GameSession {
       },
       dismissWin: () => setDismissedWin(`${latest.current.state.level.id}:${latest.current.state.solveCount}`),
       updateSettings: (patch: Partial<Settings>) => latest.current.progressApi.updateSettings(patch),
-    }),
-    [],
-  );
+    };
+  }, []);
 
   return {
     state,
     puzzle,
     conflicts,
     autoMarks,
+    completePens: filledPens,
     porcupineCount,
     settings,
     bestMs,
-    showWin: winKey !== null && dismissedWin !== winKey,
+    celebrating: activeWin !== null && !reduceMotion,
+    showWin: activeWin !== null && revealedWin === activeWin && dismissedWin !== activeWin,
     actions,
   };
 }

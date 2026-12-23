@@ -8,9 +8,15 @@ import { resolveLevel } from '@/core/levelRegistry';
 import { LEVELS } from '@/core/levels';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
+import { completePens } from '@/core/pens';
 import { computeStreak } from '@/core/streak';
+import { conflictCells, validate } from '@/core/validator';
+import { hopDelay, winWaveMs } from '@/components/Board/winWave';
+import { boardPattern, PATTERN_COUNT } from '@/components/Board/penPatterns';
 import { createProgressRepository } from '@/services/storage';
 import { elapsedAt, gameReducer, initialGameState, toSavedGame, type GameState } from '@/store/gameStore';
+
+import { boardWith } from './helpers';
 
 const level = LEVELS[1]; // 6×6
 const solution = solve(createPuzzle(level), 1).firstSolution!;
@@ -104,6 +110,85 @@ describe('reducer', () => {
   });
 });
 
+describe('double-tap mode', () => {
+  const tapOnce = (s: GameState, cell: number, strokeId: number) =>
+    gameReducer(s, { type: 'toggleMark', cell, strokeId, now: 0 });
+  const tapTwice = (s: GameState, cell: number, strokeId: number) =>
+    gameReducer(tapOnce(s, cell, strokeId), { type: 'doubleTap', cell, strokeId, now: 0 });
+
+  test('single taps switch × on and off', () => {
+    const marked = tapOnce(initialGameState(level), 0, -1);
+    assert.equal(marked.board[0], 'marked');
+    assert.equal(tapOnce(marked, 0, -2).board[0], 'empty');
+  });
+
+  test('a double tap places a porcupine on an empty or marked cell, as one undo step', () => {
+    const start = initialGameState(level);
+    const placed = tapTwice(start, 0, -1);
+    assert.equal(placed.board[0], 'porcupine');
+    assert.equal(gameReducer(placed, { type: 'undo', now: 0 }).board, start.board);
+
+    const marked = tapOnce(start, 0, -1);
+    const onMark = tapTwice(marked, 0, -2);
+    assert.equal(onMark.board[0], 'porcupine');
+    assert.equal(gameReducer(onMark, { type: 'undo', now: 0 }).board, marked.board);
+  });
+
+  test('a single or double tap on a porcupine picks it up', () => {
+    const placed = tapTwice(initialGameState(level), 0, -1);
+    assert.equal(tapOnce(placed, 0, -2).board[0], 'empty');
+    assert.equal(tapTwice(placed, 0, -2).board[0], 'empty');
+  });
+
+  test('solves a level', () => {
+    const s = solution.reduce((state, cell, i) => tapTwice(state, cell, -1 - i), initialGameState(level));
+    assert.equal(s.solved, true);
+    assert.equal(s.solveCount, 1);
+  });
+});
+
+describe('full pens', () => {
+  const fullPens = (def: typeof level, cells: readonly number[]) => {
+    const puzzle = createPuzzle(def);
+    const board = boardWith(puzzle.cellCount, cells);
+    return completePens(puzzle, board, conflictCells(validate(puzzle, board)));
+  };
+
+  test('Classic: one porcupine fills a pen; the solution fills all', () => {
+    assert.equal(fullPens(level, []).size, 0);
+    assert.deepEqual([...fullPens(level, [solution[0]])], [level.regions[solution[0]]]);
+    assert.equal(fullPens(level, solution).size, level.size);
+  });
+
+  test('a conflicting porcupine does not fill its pen', () => {
+    assert.equal(fullPens(level, [0, 1]).size, 0);
+  });
+
+  test('Twins: a pen needs both', () => {
+    const twins = resolveLevel('twins-8-easy-1')!;
+    const cells = solve(createPuzzle(twins), 1).firstSolution!;
+    const pen = twins.regions[cells[0]];
+    const pair = cells.filter((cell) => twins.regions[cell] === pen);
+    assert.equal(fullPens(twins, pair.slice(0, 1)).size, 0);
+    assert.deepEqual([...fullPens(twins, pair)], [pen]);
+  });
+});
+
+describe('board drawing', () => {
+  test('win animation: hops in order and stays short on the biggest board', () => {
+    assert.equal(hopDelay(0, 5), 0);
+    assert.ok(hopDelay(2, 5) > hopDelay(1, 5));
+    assert.ok(winWaveMs(20) < 2000);
+  });
+
+  test('each of the 10 possible pens has its own pattern', () => {
+    const drawn = Array.from({ length: 10 }, (_, pen) => boardPattern([pen], 1, 36));
+    assert.equal(PATTERN_COUNT, 10);
+    assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 10);
+    for (const p of drawn) assert.doesNotMatch(p.stroke + p.fill, /NaN|undefined/);
+  });
+});
+
 describe('saved progress', () => {
   const memoryRepo = () => {
     const mem = new Map<string, string>();
@@ -122,13 +207,19 @@ describe('saved progress', () => {
       games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000 } },
       completed: { 'classic-5-easy-1': { bestMs: 1234, completedAt: 1 } },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
-      settings: { autoX: true, haptics: false, theme: 'night' },
+      settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
-    assert.deepEqual(back.settings, { autoX: true, haptics: false, theme: 'night' });
+    assert.deepEqual(back.settings, {
+      autoX: true,
+      haptics: false,
+      theme: 'contrast',
+      doubleTap: true,
+      penPatterns: true,
+    });
   });
 
   test('old starter ids are migrated; missing theme defaults', async () => {
@@ -146,6 +237,8 @@ describe('saved progress', () => {
     assert.equal(p.completed['classic-5-easy-1']?.bestMs, 1234);
     assert.ok(p.games['classic-6-easy-1']);
     assert.equal(p.settings.theme, 'meadow');
+    assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
+    assert.equal(p.settings.penPatterns, false);
   });
 
   test('corrupt or invalid data never crashes', async () => {

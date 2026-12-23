@@ -18,6 +18,7 @@ export interface Theme {
   readonly onAccent: string;
   /** Thick borders between pens and around the board. */
   readonly penBorder: string;
+  readonly penBorderWidth: number;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   readonly mark: string;
@@ -40,6 +41,12 @@ export interface Theme {
    * borders, so the puzzle stays readable without relying on colour alone.
    */
   readonly regions: readonly string[];
+  /** Light laid over a pen that has all its porcupines. */
+  readonly penGlow: string;
+  /** Opacity of that light once the first flash has settled. */
+  readonly glowRest: number;
+  /** Lines and dots of the optional pen patterns. */
+  readonly patternInk: string;
   readonly porcupine: { readonly body: string; readonly face: string; readonly eye: string };
 }
 
@@ -55,6 +62,7 @@ const MEADOW: Theme = {
   accent: '#B5683A',
   onAccent: '#FFFFFF',
   penBorder: '#4A3B35',
+  penBorderWidth: 3,
   cellLine: 'rgba(74, 59, 53, 0.18)',
   mark: '#7D6E66',
   markShade: 'rgba(59, 47, 42, 0.24)',
@@ -79,6 +87,9 @@ const MEADOW: Theme = {
     '#E6C3A8', // clay
     '#DDEB9F', // lime
   ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.45,
+  patternInk: 'rgba(74, 59, 53, 0.3)',
   porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420' },
 };
 
@@ -94,6 +105,7 @@ const OCEAN: Theme = {
   accent: '#2F7A9A',
   onAccent: '#FFFFFF',
   penBorder: '#1F3340',
+  penBorderWidth: 3,
   cellLine: 'rgba(31, 51, 64, 0.16)',
   mark: '#4E6676',
   markShade: 'rgba(20, 40, 55, 0.24)',
@@ -118,6 +130,9 @@ const OCEAN: Theme = {
     '#E9E2C0', // driftwood
     '#C3D9A0', // kelp
   ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.45,
+  patternInk: 'rgba(31, 51, 64, 0.28)',
   porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712' },
 };
 
@@ -133,6 +148,7 @@ const NIGHT: Theme = {
   accent: '#E0915C',
   onAccent: '#1A1410',
   penBorder: '#050407',
+  penBorderWidth: 3,
   cellLine: 'rgba(0, 0, 0, 0.35)',
   mark: '#ECE6DE',
   markShade: 'rgba(0, 0, 0, 0.42)',
@@ -158,10 +174,62 @@ const NIGHT: Theme = {
     '#5E7A2E', // moss
   ],
   // Light porcupine so it stands out on dark cells and the dark background.
+  penGlow: '#FFE3B8',
+  glowRest: 0.22,
+  patternInk: 'rgba(255, 255, 255, 0.24)',
   porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A' },
 };
 
-export const THEMES: Readonly<Record<ThemeId, Theme>> = { meadow: MEADOW, ocean: OCEAN, night: NIGHT };
+/** High contrast: black on white, strong pen colours and thicker pen borders. */
+const CONTRAST: Theme = {
+  id: 'contrast',
+  name: 'Contrast',
+  dark: false,
+  background: '#FFFFFF',
+  surface: '#FFFFFF',
+  well: '#D9D9D9',
+  text: '#000000',
+  textMuted: '#333333',
+  accent: '#003C9E',
+  onAccent: '#FFFFFF',
+  penBorder: '#000000',
+  penBorderWidth: 5,
+  cellLine: 'rgba(0, 0, 0, 0.55)',
+  mark: '#000000',
+  markShade: 'rgba(0, 0, 0, 0.22)',
+  autoShade: 'rgba(0, 0, 0, 0.08)',
+  markInset: 'inset 0px 0px 0px rgba(0, 0, 0, 0)',
+  conflict: '#FFFFFF',
+  conflictRing: '#C00000',
+  success: '#005C1F',
+  hint: '#003C9E',
+  hintDim: 'rgba(255, 255, 255, 0.8)',
+  hintText: '#003C9E',
+  backdrop: 'rgba(0, 0, 0, 0.7)',
+  regions: [
+    '#FF8A80', // red
+    '#FFB300', // orange
+    '#FFF04D', // yellow
+    '#6FDC5A', // green
+    '#3FE0D0', // turquoise
+    '#6DB8FF', // blue
+    '#B794FF', // violet
+    '#FF8AD8', // pink
+    '#D2A06A', // brown
+    '#E3E3E3', // grey
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.45,
+  patternInk: 'rgba(0, 0, 0, 0.42)',
+  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000' },
+};
+
+export const THEMES: Readonly<Record<ThemeId, Theme>> = {
+  meadow: MEADOW,
+  ocean: OCEAN,
+  night: NIGHT,
+  contrast: CONTRAST,
+};
 
 /**
  * The active theme. Its value only changes when the player picks another

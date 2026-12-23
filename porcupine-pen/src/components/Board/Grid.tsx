@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
-import { makeStyles, regionColor, useTheme } from '@/constants/theme';
+import { makeStyles, useTheme } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
+import { PenLayer } from './PenLayer';
+import { hopDelay } from './winWave';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
-const THICK = 3;
 const THIN = StyleSheet.hairlineWidth;
 
 interface GridProps {
@@ -20,9 +22,17 @@ interface GridProps {
   readonly hintFocus: readonly CellIndex[];
   /** Cells the current hint's conclusion is about (outlined). */
   readonly hintTargets: readonly CellIndex[];
+  /** Pens holding all their porcupines (they glow). */
+  readonly completePens: ReadonlySet<number>;
+  /** Draw a texture on every pen, for players who can't rely on colour. */
+  readonly penPatterns: boolean;
+  /** The level was just solved: porcupines hop one by one. */
+  readonly celebrating: boolean;
   /** Side length of the whole board in points. */
   readonly boardSize: number;
   readonly onTap: (cell: CellIndex) => void;
+  /** Activation by a screen reader, which can't double-tap quickly on one cell. */
+  readonly onAccessibilityTap: (cell: CellIndex) => void;
   readonly onDragMark: (cells: CellIndex[], strokeId: number) => void;
 }
 
@@ -38,14 +48,14 @@ interface Segment {
  * Thick pen borders as standalone bars, drawn over the cells.
  *
  * A bar is placed wherever two neighbouring cells belong to different pens.
- * Each bar is centred on the grid line and extends THICK/2 past both ends, so
+ * Each bar is centred on the grid line and extends half its width past both ends, so
  * bars that meet at a corner overlap instead of leaving a notch. (Per-cell
  * borders can't do this: React Native joins them diagonally, which leaves
  * small gaps where lines of different widths meet.)
  */
-function penSegments(puzzle: Puzzle, cellSize: number): Segment[] {
+function penSegments(puzzle: Puzzle, cellSize: number, thick: number): Segment[] {
   const { size, regionOf } = puzzle;
-  const half = THICK / 2;
+  const half = thick / 2;
   const segments: Segment[] = [];
   for (let row = 0; row < size; row++) {
     for (let col = 0; col < size; col++) {
@@ -55,8 +65,8 @@ function penSegments(puzzle: Puzzle, cellSize: number): Segment[] {
           key: `v${i}`,
           left: (col + 1) * cellSize - half,
           top: row * cellSize - half,
-          width: THICK,
-          height: cellSize + THICK,
+          width: thick,
+          height: cellSize + thick,
         });
       }
       if (row < size - 1 && regionOf[i] !== regionOf[i + size]) {
@@ -64,8 +74,8 @@ function penSegments(puzzle: Puzzle, cellSize: number): Segment[] {
           key: `h${i}`,
           left: col * cellSize - half,
           top: (row + 1) * cellSize - half,
-          width: cellSize + THICK,
-          height: THICK,
+          width: cellSize + thick,
+          height: thick,
         });
       }
     }
@@ -80,8 +90,12 @@ export function Grid({
   autoMarks,
   hintFocus,
   hintTargets,
+  completePens,
+  penPatterns,
+  celebrating,
   boardSize,
   onTap,
+  onAccessibilityTap,
   onDragMark,
 }: GridProps) {
   const theme = useTheme();
@@ -89,7 +103,7 @@ export function Grid({
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
   const side = cellSize * size;
-  const segments = useMemo(() => penSegments(puzzle, cellSize), [puzzle, cellSize]);
+  const segments = useMemo(() => penSegments(puzzle, cellSize, theme.penBorderWidth), [puzzle, cellSize, theme]);
   const gridLines = useMemo(
     () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize),
     [size, cellSize],
@@ -115,6 +129,16 @@ export function Grid({
     });
     return result;
   }, [puzzle, board]);
+  // Win animation: each porcupine's place in the wave (reading order).
+  const hopOrder = useMemo(() => {
+    const order = new Map<CellIndex, number>();
+    if (celebrating) porcupinesOf(board).forEach((cell, i) => order.set(cell, i));
+    return order;
+  }, [celebrating, board]);
+  const hopAfter = (cell: CellIndex): number | null => {
+    const order = hopOrder.get(cell);
+    return order === undefined ? null : hopDelay(order, hopOrder.size);
+  };
   const focusSet = useMemo(() => new Set(hintFocus), [hintFocus]);
   const targetSet = useMemo(() => new Set(hintTargets), [hintTargets]);
   // While a hint is shown, everything it isn't about is faded (a spotlight).
@@ -126,6 +150,7 @@ export function Grid({
       style={[styles.grid, { width: side, height: side }]}
       accessibilityLabel="Puzzle board"
       {...handlers}>
+      <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} />
       {board.map((state, i) => (
         <Cell
           key={i}
@@ -136,9 +161,9 @@ export function Grid({
           hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : hintActive ? 'dim' : null}
           baby={babies.has(i)}
           size={cellSize}
-          color={regionColor(theme, puzzle.regionOf[i])}
+          hopAfter={hopAfter(i)}
           accessibilityLabel={labels[i]}
-          onAccessibilityTap={onTap}
+          onAccessibilityTap={onAccessibilityTap}
         />
       ))}
 
@@ -189,7 +214,7 @@ const useStyles = makeStyles((theme) => ({
   },
   frame: {
     ...StyleSheet.absoluteFill,
-    borderWidth: THICK,
+    borderWidth: theme.penBorderWidth,
     borderColor: theme.penBorder,
     borderRadius: 6,
   },

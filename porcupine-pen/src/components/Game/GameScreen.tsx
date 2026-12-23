@@ -107,8 +107,12 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           autoMarks={autoMarks}
           hintFocus={state.hint?.focus ?? NO_CELLS}
           hintTargets={state.hint?.targets ?? NO_CELLS}
+          completePens={session.completePens}
+          penPatterns={settings.penPatterns}
+          celebrating={session.celebrating}
           boardSize={boardSize}
           onTap={actions.tap}
+          onAccessibilityTap={actions.cycle}
           onDragMark={actions.dragMark}
         />
 

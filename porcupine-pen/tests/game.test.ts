@@ -4,12 +4,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { resolveLevel } from '@/core/levelRegistry';
+import { levelInfo, resolveLevel } from '@/core/levelRegistry';
 import { LEVELS } from '@/core/levels';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { completePens } from '@/core/pens';
-import { computeStreak } from '@/core/streak';
+import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
+import { computeStreak, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
 import { hopDelay, winWaveMs } from '@/components/Board/winWave';
 import { boardPattern, PATTERN_COUNT } from '@/components/Board/penPatterns';
@@ -256,6 +257,28 @@ describe('saved progress', () => {
   });
 });
 
+describe('challenge me', () => {
+  test('harder first, then bigger, then nothing', () => {
+    assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'easy' }), { mode: 'classic', size: 6, difficulty: 'medium' });
+    assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'hard' }), { mode: 'classic', size: 7, difficulty: 'hard' });
+    assert.equal(nextChallenge({ mode: 'twins', size: 10, difficulty: 'hard' }), null);
+  });
+
+  test('every step from the easiest level leads to a real level', () => {
+    for (const [mode, size] of [['classic', 5], ['twins', 8]] as const) {
+      let step = nextChallenge({ mode, size, difficulty: 'easy' });
+      let steps = 0;
+      for (; step; step = nextChallenge(step), steps++) assert.ok(levelInfo(firstUnsolvedLevelId(step, {})));
+      assert.equal(steps, mode === 'classic' ? 7 : 4);
+    }
+  });
+
+  test('skips solved levels', () => {
+    const list = { mode: 'classic', size: 6, difficulty: 'easy' } as const;
+    assert.equal(firstUnsolvedLevelId(list, { 'classic-6-easy-1': {}, 'classic-6-easy-2': {} }), 'classic-6-easy-3');
+  });
+});
+
 describe('daily streak', () => {
   const ids = (...days: string[]) => days.map((d) => `daily-${d}`);
   const today = new Date(2026, 11, 22);
@@ -275,6 +298,15 @@ describe('daily streak', () => {
     const s = computeStreak(ids('2026-12-19', '2026-12-20'), today);
     assert.equal(s.current, 0);
     assert.equal(s.best, 2);
+  });
+
+  test('recent days end today and cross months', () => {
+    const days = recentDays(ids('2026-11-30', '2026-12-02'), new Date(2026, 11, 2), 3);
+    assert.deepEqual(days.map((d) => [d.key, d.letter, d.solved, d.isToday]), [
+      ['2026-11-30', 'M', true, false],
+      ['2026-12-01', 'T', false, false],
+      ['2026-12-02', 'W', true, true],
+    ]);
   });
 
   test('month and year boundaries; non-daily ids ignored', () => {

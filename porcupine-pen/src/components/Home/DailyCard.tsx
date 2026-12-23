@@ -1,0 +1,134 @@
+import { Pressable, Text, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { Mascot } from '@/components/UI/Mascot';
+import { formatDuration } from '@/components/UI/Timer';
+import { DAILY } from '@/core/levelRegistry';
+import { MODES, type Mode } from '@/core/packs';
+import { makeStyles, Spacing, useTheme } from '@/constants/theme';
+
+interface DailyCardProps {
+  readonly mode: Mode;
+  readonly bestMs: number | null;
+  readonly started: boolean;
+  readonly onPress: () => void;
+}
+
+/** One of today's puzzles: a colourful poster with the porcupine and a big call to action. */
+export function DailyCard({ mode, bestMs, started, onPress }: DailyCardProps) {
+  const theme = useTheme();
+  const styles = useStyles();
+  const { size } = DAILY[mode];
+  const [from, to] = theme.daily[mode];
+  const solved = bestMs !== null;
+  const action = solved ? `✓ ${formatDuration(bestMs)}` : started ? 'Continue' : 'Play';
+  const status = solved ? `solved in ${formatDuration(bestMs)}` : started ? 'in progress' : 'ready to play';
+  const mood = solved ? 'happy' : 'calm';
+  const hops = solved ? 0 : 2;
+  const gradientId = `daily-${mode}`;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`Daily ${MODES[mode].label}, ${size} by ${size}, ${status}`}
+      style={({ pressed }) => [styles.card, { backgroundColor: to }, pressed && styles.pressed]}>
+      <View style={styles.art}>
+        <Svg width="100%" height="100%">
+          <Defs>
+            <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={from} />
+              <Stop offset="1" stopColor={to} />
+            </LinearGradient>
+          </Defs>
+          <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+          <Circle cx="100%" cy="0" r={64} fill={theme.onDaily} opacity={0.1} />
+          <Circle cx="0" cy="100%" r={84} fill={theme.onDaily} opacity={0.07} />
+        </Svg>
+      </View>
+      <View style={[styles.disc, { backgroundColor: theme.regions[mode === 'classic' ? 2 : 1] }]}>
+        {mode === 'classic' ? (
+          <Mascot size={68} mood={mood} hops={hops} delayMs={400} />
+        ) : (
+          <View style={styles.pair}>
+            <Mascot size={54} mood={mood} hops={hops} delayMs={650} />
+            <Mascot size={42} mood={mood} hops={hops} delayMs={800} baby />
+          </View>
+        )}
+      </View>
+      <View style={styles.text}>
+        <Text style={styles.title}>{MODES[mode].label}</Text>
+        <Text style={styles.detail}>
+          {size}×{size} · {mode === 'classic' ? '1 per pen' : '2 per pen'}
+        </Text>
+      </View>
+      <View style={[styles.action, solved && styles.actionDone]}>
+        <Text style={[styles.actionLabel, { color: solved ? theme.onDaily : to }]}>{action}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const useStyles = makeStyles((theme) => ({
+  card: {
+    flex: 1,
+    alignItems: 'center',
+    gap: Spacing.sm,
+    padding: Spacing.md,
+    borderRadius: 24,
+    overflow: 'hidden',
+  },
+  pressed: {
+    transform: [{ scale: 0.97 }],
+  },
+  art: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+  },
+  disc: {
+    width: 100,
+    height: 100,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 50,
+  },
+  pair: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: -10,
+  },
+  text: {
+    alignItems: 'center',
+  },
+  title: {
+    fontSize: 23,
+    fontWeight: '900',
+    color: theme.onDaily,
+  },
+  detail: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: theme.onDaily,
+  },
+  action: {
+    alignSelf: 'stretch',
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
+    backgroundColor: theme.onDaily,
+  },
+  actionDone: {
+    backgroundColor: 'transparent',
+    borderWidth: 2,
+    borderColor: theme.onDaily,
+  },
+  actionLabel: {
+    fontSize: 17,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+}));

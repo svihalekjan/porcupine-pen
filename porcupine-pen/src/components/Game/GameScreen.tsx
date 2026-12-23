@@ -7,7 +7,8 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
-import { endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
+import { nextChallenge } from '@/core/challenge';
+import { DAILY, dailyDateOf, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
@@ -41,7 +42,16 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const mode = info?.mode ?? 'classic';
   const { primary, note } = winOptions();
 
-  function winOptions(): { primary: WinAction; note?: string } {
+  // The step up offered on the win card.
+  const challenge = info
+    ? nextChallenge({
+        mode,
+        size: info.size,
+        difficulty: info.difficulty ?? info.endlessDifficulty ?? DAILY[mode].difficulty,
+      })
+    : null;
+
+  function winOptions(): { primary: WinAction | null; note?: string } {
     if (info?.kind === 'endless') {
       const { size } = info;
       const difficulty = info.endlessDifficulty ?? 'medium';
@@ -74,9 +84,28 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             : `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level. Impressive!`,
       };
     }
+    // Daily: offer the same day's other puzzle if it's still open.
+    const day = dailyDateOf(level.id);
+    const otherId = mode === 'classic' ? `daily-twins-${day}` : `daily-${day}`;
+    if (day && !progress.completed[otherId]) {
+      return {
+        primary: {
+          label: mode === 'classic' ? 'Play Daily Twins' : 'Play Daily Classic',
+          onPress: () => navigation.openLevel(otherId, { replace: true }),
+        },
+      };
+    }
+    return { primary: null, note: 'Both dailies done! Come back tomorrow for new ones.' };
+  }
+
+  /** Closes the win card before moving to another screen. */
+  function leaving({ label, onPress }: WinAction): WinAction {
     return {
-      primary: { label: 'Back to home', onPress: navigation.back },
-      note: 'Come back tomorrow for a new daily puzzle.',
+      label,
+      onPress: () => {
+        actions.dismissWin();
+        onPress();
+      },
     };
   }
 
@@ -110,6 +139,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           completePens={session.completePens}
           penPatterns={settings.penPatterns}
           celebrating={session.celebrating}
+          mood={state.solved ? 'happy' : session.dozing ? 'asleep' : 'calm'}
           boardSize={boardSize}
           onTap={actions.tap}
           onAccessibilityTap={actions.cycle}
@@ -141,13 +171,15 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         levelName={level.name}
         timeMs={state.elapsedMs}
         bestMs={session.bestMs}
-        primary={{
-          label: primary.label,
-          onPress: () => {
-            actions.dismissWin();
-            primary.onPress();
-          },
-        }}
+        primary={primary && leaving(primary)}
+        challenge={
+          challenge &&
+          leaving({
+            label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
+            onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
+          })
+        }
+        onMenu={leaving({ label: '', onPress: navigation.home }).onPress}
         note={note}
         onClose={actions.dismissWin}
       />

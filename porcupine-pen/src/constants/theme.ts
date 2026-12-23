@@ -1,6 +1,7 @@
 import { createContext, use } from 'react';
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
+import type { Mode } from '@/core/packs';
 import type { ThemeId } from '@/services/storage';
 
 export interface Theme {
@@ -47,7 +48,11 @@ export interface Theme {
   readonly glowRest: number;
   /** Lines and dots of the optional pen patterns. */
   readonly patternInk: string;
-  readonly porcupine: { readonly body: string; readonly face: string; readonly eye: string };
+  /** Top and bottom colour of the daily cards on the home screen. */
+  readonly daily: Readonly<Record<Mode, readonly [string, string]>>;
+  /** Text on the daily cards. */
+  readonly onDaily: string;
+  readonly porcupine: { readonly body: string; readonly face: string; readonly eye: string; readonly eyeWhite: string };
 }
 
 const MEADOW: Theme = {
@@ -89,8 +94,10 @@ const MEADOW: Theme = {
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
-  patternInk: 'rgba(74, 59, 53, 0.3)',
-  porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420' },
+  patternInk: 'rgba(74, 59, 53, 0.2)',
+  daily: { classic: ['#CB6F35', '#94471F'], twins: ['#5C8F55', '#38663F'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420', eyeWhite: '#FFFFFF' },
 };
 
 const OCEAN: Theme = {
@@ -132,8 +139,10 @@ const OCEAN: Theme = {
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
-  patternInk: 'rgba(31, 51, 64, 0.28)',
-  porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712' },
+  patternInk: 'rgba(31, 51, 64, 0.19)',
+  daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712', eyeWhite: '#FFFFFF' },
 };
 
 const NIGHT: Theme = {
@@ -176,8 +185,10 @@ const NIGHT: Theme = {
   // Light porcupine so it stands out on dark cells and the dark background.
   penGlow: '#FFE3B8',
   glowRest: 0.22,
-  patternInk: 'rgba(255, 255, 255, 0.24)',
-  porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A' },
+  patternInk: 'rgba(255, 255, 255, 0.16)',
+  daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A', eyeWhite: '#FFFFFF' },
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -220,8 +231,10 @@ const CONTRAST: Theme = {
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
-  patternInk: 'rgba(0, 0, 0, 0.42)',
-  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000' },
+  patternInk: 'rgba(0, 0, 0, 0.3)',
+  daily: { classic: ['#003C9E', '#003C9E'], twins: ['#5A0091', '#5A0091'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF' },
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {

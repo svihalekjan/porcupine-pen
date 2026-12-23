@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
+import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
 import { makeStyles, useTheme } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
@@ -28,6 +29,8 @@ interface GridProps {
   readonly penPatterns: boolean;
   /** The level was just solved: porcupines hop one by one. */
   readonly celebrating: boolean;
+  /** Expression of the porcupines that aren't in a conflict. */
+  readonly mood: PorcupineMood;
   /** Side length of the whole board in points. */
   readonly boardSize: number;
   readonly onTap: (cell: CellIndex) => void;
@@ -93,6 +96,7 @@ export function Grid({
   completePens,
   penPatterns,
   celebrating,
+  mood,
   boardSize,
   onTap,
   onAccessibilityTap,
@@ -160,6 +164,7 @@ export function Grid({
           autoMarked={autoMarks.has(i)}
           hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : hintActive ? 'dim' : null}
           baby={babies.has(i)}
+          mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
           size={cellSize}
           hopAfter={hopAfter(i)}
           accessibilityLabel={labels[i]}

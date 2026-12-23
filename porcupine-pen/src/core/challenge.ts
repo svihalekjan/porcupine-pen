@@ -19,15 +19,19 @@ export function nextChallenge({ mode, size, difficulty }: Challenge): Challenge 
   return bigger === undefined ? null : { mode, size: bigger, difficulty };
 }
 
-/** The first bundled level of a list that isn't solved yet (level 1 if all are). */
-export function firstUnsolvedLevelId(
+/** Number of the first bundled level of a list that isn't solved yet; null if all are. */
+export function firstUnsolvedNumber(
   { mode, size, difficulty }: Challenge,
   completed: Readonly<Record<string, unknown>>,
-): string {
+): number | null {
   const count = levelCount(mode, size, difficulty);
   for (let n = 1; n <= count; n++) {
-    const id = packLevelId(mode, size, difficulty, n);
-    if (!completed[id]) return id;
+    if (!completed[packLevelId(mode, size, difficulty, n)]) return n;
   }
-  return packLevelId(mode, size, difficulty, 1);
+  return null;
+}
+
+/** The first bundled level of a list that isn't solved yet (level 1 if all are). */
+export function firstUnsolvedLevelId(list: Challenge, completed: Readonly<Record<string, unknown>>): string {
+  return packLevelId(list.mode, list.size, list.difficulty, firstUnsolvedNumber(list, completed) ?? 1);
 }

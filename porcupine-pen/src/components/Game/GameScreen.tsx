@@ -7,12 +7,13 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
-import { nextChallenge } from '@/core/challenge';
+import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
 import { DAILY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
+import { endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { shareText } from '@/services/share';
@@ -80,13 +81,23 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     if (info?.kind === 'pack' && info.number !== undefined && info.difficulty) {
       const { size, difficulty, number } = info;
       const count = levelCount(mode, size, difficulty);
-      if (number < count) {
-        const next = number + 1;
+      const opensEndless =
+        number === LEVELS_TO_UNLOCK_ENDLESS &&
+        MODES[mode].endlessSizes.includes(size) &&
+        endlessUnlock(progress.completed, mode, size, difficulty).unlocked;
+      // Levels open in order; after replaying one past a gap, go to the gap.
+      const next = isLevelUnlocked(progress.completed, mode, size, difficulty, number + 1)
+        ? number + 1
+        : firstUnsolvedNumber({ mode, size, difficulty }, progress.completed);
+      if (next !== null && number < count) {
         return {
           primary: {
             label: `Next: level ${next}`,
             onPress: () => navigation.openLevel(packLevelId(mode, size, difficulty, next), { replace: true }),
           },
+          note: opensEndless
+            ? `🎉 Endless ${DIFFICULTY_LABEL[difficulty]} ${size}×${size} is now open on the home screen!`
+            : undefined,
         };
       }
       return {

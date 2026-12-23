@@ -8,6 +8,7 @@ import { makeStyles, useTheme } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
+import { FocusOutline } from './FocusOutline';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from './winWave';
 
@@ -23,6 +24,8 @@ interface GridProps {
   readonly hintFocus: readonly CellIndex[];
   /** Cells the current hint's conclusion is about (outlined). */
   readonly hintTargets: readonly CellIndex[];
+  /** Groups of cells to draw a thick outline around (Academy lessons). */
+  readonly outlines?: readonly (readonly CellIndex[])[];
   /** Pens holding all their porcupines (they glow). */
   readonly completePens: ReadonlySet<number>;
   /** Draw a texture on every pen, for players who can't rely on colour. */
@@ -93,6 +96,7 @@ export function Grid({
   autoMarks,
   hintFocus,
   hintTargets,
+  outlines,
   completePens,
   penPatterns,
   celebrating,
@@ -191,6 +195,9 @@ export function Grid({
         ))}
         <View style={styles.frame} />
       </View>
+      {outlines && outlines.length > 0 ? (
+        <FocusOutline puzzle={puzzle} cellSize={cellSize} groups={outlines} />
+      ) : null}
     </View>
   );
 }

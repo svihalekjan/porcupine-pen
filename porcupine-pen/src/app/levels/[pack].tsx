@@ -13,6 +13,7 @@ import {
   packTitle,
   type Mode,
 } from '@/core/packs';
+import { firstUnsolvedNumber } from '@/core/challenge';
 import { levelCount } from '@/core/levelRegistry';
 import { POOL } from '@/core/pool';
 import type { Difficulty } from '@/core/types';
@@ -63,7 +64,7 @@ export default function PackScreen() {
   const counts = Object.fromEntries(DIFFICULTIES.map((d) => [d, levelCount(mode, size, d)])) as Record<Difficulty, number>;
   const numbers = Array.from({ length: counts[difficulty] }, (_, i) => i + 1);
   const idOf = (n: number) => packLevelId(mode, size, difficulty, n);
-  const firstUnsolved = numbers.find((n) => !progress.completed[idOf(n)]) ?? null;
+  const firstUnsolved = firstUnsolvedNumber({ mode, size, difficulty }, progress.completed);
   const tileSize = (Math.min(width, 520) - Spacing.md * 2 - Spacing.sm * (COLUMNS - 1)) / COLUMNS;
   const rowHeight = tileSize + Spacing.sm;
 
@@ -93,7 +94,7 @@ export default function PackScreen() {
           accessibilityLabel="Difficulty"
           options={DIFFICULTIES.map((d) => ({
             value: d,
-            label: `${DIFFICULTY_LABEL[d]} ${solvedByDifficulty[d]}/${counts[d]}`,
+            label: `${DIFFICULTY_LABEL[d]}\n${solvedByDifficulty[d]}/${counts[d]}`,
           }))}
           value={difficulty}
           onChange={setDifficulty}
@@ -110,6 +111,7 @@ export default function PackScreen() {
         ) : (
           <Text style={styles.subtitle}>Every {DIFFICULTY_LABEL[difficulty].toLowerCase()} level solved!</Text>
         )}
+        <Text style={styles.subtitle}>Solve a level to open the next one.</Text>
         {counts[difficulty] < LEVELS_PER_LIST ? (
           <Text style={styles.subtitle}>
             {counts[difficulty]} levels so far. More are coming in an update.
@@ -124,31 +126,40 @@ export default function PackScreen() {
         numColumns={COLUMNS}
         contentContainerStyle={styles.list}
         columnWrapperStyle={styles.row}
-        initialNumToRender={40}
+        initialNumToRender={12}
+        // Open at the current level, with a row of solved ones above it.
+        initialScrollIndex={Math.max(0, Math.floor(((firstUnsolved ?? 1) - 1) / COLUMNS) - 1)}
         windowSize={7}
+        // With several columns, `index` counts rows.
         getItemLayout={(_, index) => ({
           length: rowHeight,
-          offset: rowHeight * Math.floor(index / COLUMNS),
+          offset: rowHeight * index,
           index,
         })}
         renderItem={({ item: n }) => {
           const id = idOf(n);
           const solved = !!progress.completed[id];
+          const current = n === firstUnsolved;
+          const locked = !solved && !current;
           const started = !solved && (progress.games[id]?.board.some((c) => c !== 'empty') ?? false);
           return (
             <Pressable
               onPress={() => navigation.openLevel(id)}
+              disabled={locked}
               accessibilityRole="button"
-              accessibilityLabel={`Level ${n}${solved ? ', solved' : started ? ', in progress' : ''}`}
+              accessibilityState={{ disabled: locked }}
+              accessibilityLabel={`Level ${n}${solved ? ', solved' : locked ? ', locked' : started ? ', in progress' : ''}`}
               style={({ pressed }) => [
                 styles.tile,
                 { width: tileSize, height: tileSize },
                 solved && styles.tileSolved,
+                current && styles.tileCurrent,
+                locked && styles.tileLocked,
                 pressed && styles.pressed,
               ]}>
               <Text style={[styles.tileNumber, solved && styles.tileNumberSolved]}>{n}</Text>
               <Text style={[styles.tileMark, solved && styles.tileNumberSolved]}>
-                {solved ? '✓' : started ? '•' : ' '}
+                {solved ? '✓' : locked ? '🔒' : started ? '•' : ' '}
               </Text>
             </Pressable>
           );
@@ -237,6 +248,13 @@ const useStyles = makeStyles((theme) => ({
   tileSolved: {
     backgroundColor: theme.accent,
     borderColor: theme.accent,
+  },
+  tileCurrent: {
+    borderWidth: 3,
+    borderColor: theme.accent,
+  },
+  tileLocked: {
+    opacity: 0.4,
   },
   tileNumber: {
     fontSize: 17,

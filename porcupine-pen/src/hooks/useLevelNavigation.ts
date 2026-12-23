@@ -5,6 +5,7 @@ import { endlessKey, endlessLevelId } from '@/core/levelRegistry';
 import { firstUnsolvedLevelId, type Challenge } from '@/core/challenge';
 import { MODES, packId, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
+import { endlessUnlock } from '@/core/unlock';
 import { useProgress } from '@/store/ProgressContext';
 
 function randomSeed(): number {
@@ -45,11 +46,15 @@ export function useLevelNavigation() {
       openEndless,
       /**
        * Opens a harder puzzle in place of the current one: endless players stay in
-       * Endless while it offers that size, everyone else gets the next unsolved level.
+       * Endless while that slot is unlocked, everyone else gets the next unsolved level.
        */
       openChallenge: (challenge: Challenge, preferEndless: boolean) => {
         const { mode, size, difficulty } = challenge;
-        if (preferEndless && MODES[mode].endlessSizes.includes(size)) {
+        const endless =
+          preferEndless &&
+          MODES[mode].endlessSizes.includes(size) &&
+          endlessUnlock(progress.completed, mode, size, difficulty).unlocked;
+        if (endless) {
           openEndless(mode, size, difficulty, { replace: true });
         } else {
           go(`/play/${firstUnsolvedLevelId(challenge, progress.completed)}`, true);

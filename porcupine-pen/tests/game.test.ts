@@ -10,6 +10,7 @@ import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { completePens } from '@/core/pens';
 import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
+import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
@@ -431,5 +432,29 @@ describe('daily streak', () => {
   test('month and year boundaries; non-daily ids ignored', () => {
     assert.equal(computeStreak([...ids('2026-11-30', '2026-12-01', '2026-12-02'), 'classic-5-easy-1'], today).best, 3);
     assert.equal(computeStreak(ids('2026-12-31', '2027-01-01'), new Date(2027, 0, 1)).current, 2);
+  });
+});
+
+describe('unlocking', () => {
+  const solved = (list: string, ...numbers: number[]) => Object.fromEntries(numbers.map((n) => [`${list}-${n}`, {}]));
+  const upTo = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+  const open = (completed: object, n: number) =>
+    isLevelUnlocked(completed as Record<string, unknown>, 'classic', 6, 'easy', n);
+
+  test('levels open one after the other; solved ones stay open', () => {
+    assert.deepEqual([1, 2].map((n) => open({}, n)), [true, false]);
+    const some = solved('classic-6-easy', 1, 2, 9);
+    assert.deepEqual([1, 2, 3, 4, 9, 10].map((n) => open(some, n)), [true, true, true, false, true, false]);
+    assert.equal(open(solved('classic-6-medium', 1), 2), false, 'lists are separate');
+  });
+
+  test('Endless opens after 100 levels of the same list', () => {
+    const almost = solved('classic-6-easy', ...upTo(LEVELS_TO_UNLOCK_ENDLESS - 1));
+    assert.deepEqual(endlessUnlock(almost, 'classic', 6, 'easy'), { unlocked: false, solved: 99, needed: 100 });
+    const enough = { ...almost, ...solved('classic-6-easy', 100, 101) };
+    assert.deepEqual(endlessUnlock(enough, 'classic', 6, 'easy'), { unlocked: true, solved: 100, needed: 100 });
+    assert.equal(endlessUnlock(enough, 'classic', 6, 'medium').unlocked, false);
+    assert.deepEqual(closestEndless(almost, 'classic'), { size: 6, difficulty: 'easy', unlocked: false, solved: 99, needed: 100 });
+    assert.equal(closestEndless(almost, 'twins').solved, 0);
   });
 });

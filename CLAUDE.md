@@ -64,6 +64,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     `components/Game/hintText.ts`. First tap on Hint explains and highlights, second tap applies it.
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
   - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
+  - `unlock.ts`: what is open. Levels of a list open in order; Endless opens per mode, size and difficulty after
+    100 levels of that list. Derived from the solved levels, never stored.
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
@@ -89,6 +91,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 
 ## Things that are easy to break
 
+- **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
+  the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
+  Open changed screens in a browser (`npx expo start --web`) before a PR.
 - **Determinism.** Daily puzzles and saved endless puzzles are rebuilt from their id. Any change
   to the generator, solver order, PRNG or grader thresholds can change those layouts.
   `tests/levels.test.ts` pins reference layouts; if they fail, the change alters existing

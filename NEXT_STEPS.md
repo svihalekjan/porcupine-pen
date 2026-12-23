@@ -9,6 +9,7 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
   (except Twins 10×10 easy and medium: 300 each so far)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
+- Levels open one after the other; Endless opens after 100 levels of a size and difficulty
 - Porcupine Academy: four interactive lessons, one per technique
 - Shaded × tiles
 - Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)

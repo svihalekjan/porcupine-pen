@@ -20,6 +20,28 @@ function capitalize(text: string): string {
 }
 
 /**
+ * Friendly name of the technique behind a hint, so players learn to recognise it.
+ * Null for hints that aren't a deduction (fixing a mistake, a revealed porcupine).
+ */
+export function techniqueName(explanation: Explanation): string | null {
+  switch (explanation.kind) {
+    case 'forced':
+      return explanation.targets.length === 1 ? 'Last spot' : 'Last spots';
+    case 'wouldBlock':
+      return 'No room';
+    case 'pigeonhole':
+      return 'Fence';
+    case 'chain':
+      return 'Follow-through';
+    case 'wrongPorcupine':
+    case 'wrongMark':
+    case 'reveal':
+    case 'none':
+      return null;
+  }
+}
+
+/**
  * One- or two-sentence explanation of a hint, written to teach the reasoning
  * rather than just give the answer. `quota` is 1 (Classic) or 2 (Twins).
  */

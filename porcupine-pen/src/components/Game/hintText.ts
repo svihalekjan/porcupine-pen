@@ -30,7 +30,7 @@ export function techniqueName(explanation: Explanation): string | null {
     case 'wouldBlock':
       return 'No room';
     case 'pigeonhole':
-      return 'Fence';
+      return explanation.inner.length > 2 ? 'Big fence' : 'Fence';
     case 'chain':
       return 'Follow-through';
     case 'wrongPorcupine':

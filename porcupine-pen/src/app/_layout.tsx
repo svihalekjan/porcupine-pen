@@ -35,6 +35,7 @@ function ThemedApp() {
               The ‹ button still goes back.
             */}
             <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
+            <Stack.Screen name="academy/[lesson]" options={{ gestureEnabled: false }} />
           </Stack>
         ) : (
           <View

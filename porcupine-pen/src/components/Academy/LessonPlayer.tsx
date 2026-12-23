@@ -5,9 +5,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Grid } from '@/components/Board/Grid';
 import { Mascot } from '@/components/UI/Mascot';
 import {
+  dragStep,
   isStepDone,
   MISSES_BEFORE_HELP,
   NEW_STEP,
+  stepAutoMarks,
   stepBoard,
   stepFocus,
   stepTask,
@@ -16,7 +18,6 @@ import {
   type LessonStep,
   type StepState,
 } from '@/core/academy';
-import { excludedCells } from '@/core/assist';
 import { groupCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
 import { createPuzzle, porcupinesOf } from '@/core/puzzle';
@@ -73,17 +74,19 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
   const outline = !done && (step.showAnswer || state.misses >= MISSES_BEFORE_HELP);
   const focus = stepFocus(step, state).map((group) => groupCells(puzzle, group));
   // Porcupines on the board matter to the question, so they are never faded.
-  const spotlight = focus.length > 0 ? [...focus.flat(), ...porcupinesOf(board)] : [];
+  const spotlight = focus.length > 0 || outline ? [...focus.flat(), ...porcupinesOf(board)] : [];
   const isLast = stepIndex === lesson.steps.length - 1;
   const missed = state.lastTap === 'wrong' || state.lastTap === 'ruledOut';
 
-  const onTap = (cell: CellIndex) => {
-    const next = tapStep(puzzle, step, state, cell);
+  // An updater, so quick moves of one drag build on each other.
+  const answer = (update: (previous: StepState) => StepState) => {
+    const next = update(state);
     if (next === state) return;
     if (isStepDone(step, next)) haptics.success(settings.haptics);
     else if (next.lastTap === 'right') haptics.place(settings.haptics);
-    setState(next);
+    setState(update);
   };
+  const onTap = (cell: CellIndex) => answer((previous) => tapStep(puzzle, step, previous, cell));
   const onNext = () => {
     if (isLast) {
       onFinish();
@@ -106,7 +109,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         puzzle={puzzle}
         board={board}
         conflicts={NO_CELLS}
-        autoMarks={excludedCells(puzzle, board)}
+        autoMarks={stepAutoMarks(puzzle, step, state)}
         hintFocus={spotlight}
         outlines={focus}
         hintTargets={outline ? step.targets.filter((cell) => !state.found.includes(cell)) : []}
@@ -117,7 +120,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         boardSize={boardSize}
         onTap={onTap}
         onAccessibilityTap={onTap}
-        onDragMark={() => {}}
+        onDragMark={(cells) => answer((previous) => dragStep(step, previous, cells))}
       />
       <ScrollView style={styles.talk} contentContainerStyle={styles.talkContent}>
         <Mascot

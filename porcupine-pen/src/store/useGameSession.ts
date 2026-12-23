@@ -67,6 +67,8 @@ export interface GameSession {
     redo(): void;
     reset(): void;
     hint(): void;
+    /** Stops the clock until the next move (e.g. while reading a lesson). */
+    pause(): void;
     dismissWin(): void;
     updateSettings(patch: Partial<Settings>): void;
   };
@@ -209,6 +211,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
         haptics.place(latest.current.progressApi.progress.settings.haptics);
         dispatch({ type: 'hint', now: Date.now() });
       },
+      pause: () => dispatch({ type: 'pause', now: Date.now() }),
       dismissWin: () => setDismissedWin(`${latest.current.state.level.id}:${latest.current.state.solveCount}`),
       updateSettings: (patch: Partial<Settings>) => latest.current.progressApi.updateSettings(patch),
     };

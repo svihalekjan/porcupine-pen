@@ -41,6 +41,8 @@ export function useLevelNavigation() {
       openPack: (mode: Mode, size: number) => go(`/levels/${packId(mode, size)}`),
       openCalendar: () => go('/calendar'),
       openAcademy: () => go('/academy'),
+      /** Opens a lesson on top of a puzzle; finishing it leads back there. */
+      openLessonFromHint: (id: string) => go(`/academy/${id}?from=hint`),
       openLesson: (id: string, { replace }: NavOptions = {}) => go(`/academy/${id}`, replace),
       /** Continues the unfinished endless puzzle for this slot, or starts a new one. */
       openEndless,

@@ -11,9 +11,10 @@ import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
 
-/** /academy/<lesson id>: plays one lesson, then offers the next one. */
+/** /academy/<lesson id>: plays one lesson, then offers the next one (or the way back to
+ * the puzzle, with ?from=hint). */
 export default function LessonRoute() {
-  const { lesson: id } = useLocalSearchParams<{ lesson: string }>();
+  const { lesson: id, from } = useLocalSearchParams<{ lesson: string; from?: string }>();
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const lesson = lessonById(id);
@@ -21,12 +22,12 @@ export default function LessonRoute() {
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title={lesson?.title ?? 'Lesson not found'} onBack={navigation.back} />
       {/* `key` starts fresh when one lesson replaces another. */}
-      {lesson ? <LessonContent key={lesson.id} lesson={lesson} /> : null}
+      {lesson ? <LessonContent key={lesson.id} lesson={lesson} fromHint={from === 'hint'} /> : null}
     </SafeAreaView>
   );
 }
 
-function LessonContent({ lesson }: { readonly lesson: Lesson }) {
+function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly fromHint: boolean }) {
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { finishLesson } = useProgress();
@@ -44,7 +45,8 @@ function LessonContent({ lesson }: { readonly lesson: Lesson }) {
     );
   }
 
-  const next = LESSONS[LESSONS.indexOf(lesson) + 1];
+  // Opened from a hint: straight back to the puzzle.
+  const next = fromHint ? undefined : LESSONS[LESSONS.indexOf(lesson) + 1];
   return (
     <View style={styles.finished}>
       <Mascot size={130} mood="happy" hops={3} delayMs={150} />
@@ -52,7 +54,7 @@ function LessonContent({ lesson }: { readonly lesson: Lesson }) {
         Lesson done!
       </Text>
       <Text style={styles.body}>
-        In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “{lesson.title}”.
+        {fromHint ? 'Now try it in your puzzle. The hint is still there.' : lesson.outro}
       </Text>
       {next ? (
         <Pressable
@@ -66,7 +68,7 @@ function LessonContent({ lesson }: { readonly lesson: Lesson }) {
         onPress={navigation.back}
         accessibilityRole="button"
         style={({ pressed }) => [next ? styles.secondary : styles.primary, pressed && styles.pressed]}>
-        <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>All lessons</Text>
+        <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>{fromHint ? 'Back to my puzzle' : 'All lessons'}</Text>
       </Pressable>
     </View>
   );

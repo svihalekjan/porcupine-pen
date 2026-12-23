@@ -10,7 +10,7 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
 - Levels open one after the other; Endless opens after 100 levels of a size and difficulty
-- Porcupine Academy: four interactive lessons, one per technique
+- Porcupine Academy: seven interactive lessons, linked from hints
 - Shaded × tiles
 - Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)
 - Endless with Easy / Medium / Hard (Classic 5–9, Twins 8–9)
@@ -58,7 +58,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** more Academy lessons (1.2).
+**Suggested next:** pick from sections 1–3 below.
 
 ### 1. Teaching (our main edge)
 
@@ -67,9 +67,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.1 Named techniques** [Go, S]. Give each hint type a friendly name and show it in the
       hint ("Fence: these 2 pens…"), e.g. *Last spot* (forced), *No room* (would block),
       *Fence* (pigeonhole), *Follow-through* (chain).
-- [ ] **1.2 Porcupine Academy** [Go, M]. Started: one lesson each for Last spot, No room, Fence and
-      Follow-through (`core/academy.ts`), opened from Home. To do after feedback: more lessons
-      (basics, Twins, three-pen fences), a badge or unlock for finishing, a link from hints.
+- [x] **1.2 Porcupine Academy** [Go, M]. Seven lessons: the basics, Last spot, No room, Fence, Big fence,
+      Follow-through and Twins (`core/academy.ts`). Hints link to the matching lesson. Possible later:
+      practice puzzles per trick, a reward for finishing all lessons.
 - [ ] **1.3 Technique tags on levels** [Go, S–M]. "Hard · needs Fence ×2" on the level and
       win screens. The grader already counts these (`analysePuzzle` in `core/grader.ts`); for
       bundled levels compute on demand, don't change the pool.

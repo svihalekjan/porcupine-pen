@@ -88,18 +88,18 @@ export function hintMessage(explanation: Explanation, quota: number): string {
 export function applyLabel(explanation: Explanation): string {
   switch (explanation.kind) {
     case 'wrongPorcupine':
-      return 'Tap 💡 again to pick it up.';
+      return 'Tap Hint again to pick it up.';
     case 'wrongMark':
-      return 'Tap 💡 again to remove the ×.';
+      return 'Tap Hint again to remove the ×.';
     case 'forced':
     case 'reveal':
-      return 'Tap 💡 again to place it.';
+      return 'Tap Hint again to place it.';
     case 'chain':
-      return explanation.outcome === 'porcupine' ? 'Tap 💡 again to place it.' : 'Tap 💡 again to cross it out.';
+      return explanation.outcome === 'porcupine' ? 'Tap Hint again to place it.' : 'Tap Hint again to cross it out.';
     case 'wouldBlock':
-      return 'Tap 💡 again to cross it out.';
+      return 'Tap Hint again to cross it out.';
     case 'pigeonhole':
-      return explanation.targets.length === 1 ? 'Tap 💡 again to cross it out.' : 'Tap 💡 again to cross them out.';
+      return explanation.targets.length === 1 ? 'Tap Hint again to cross it out.' : 'Tap Hint again to cross them out.';
     case 'none':
       return '';
   }

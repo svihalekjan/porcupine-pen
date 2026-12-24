@@ -63,7 +63,7 @@ export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProp
       <View style={styles.text}>
         <Text style={styles.title}>{MODES[mode].label}</Text>
         <Text style={styles.detail}>
-          {size}×{size} · {mode === 'classic' ? '1 per pen' : '2 per pen'}
+          {size}×{size} · {mode === 'classic' ? '1 each' : '2 each'}
         </Text>
       </View>
       <View style={[styles.action, solved && styles.actionDone]}>

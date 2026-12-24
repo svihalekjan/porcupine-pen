@@ -91,7 +91,7 @@ describe('reducer', () => {
         if (name) names.add(name.replace('spots', 'spot'));
       }
     }
-    assert.deepEqual([...names].sort(), ['Big fence', 'Fence', 'Follow-through', 'Last spot', 'No room']);
+    assert.deepEqual([...names].sort(), ['Big hedge', 'Follow-through', 'Hedge', 'Last spot', 'No room']);
 
     const wrong = [...Array(36).keys()].find((cell) => !solution.includes(cell))!;
     const mistake = gameReducer(place(initialGameState(level), wrong), { type: 'hint', now: 0 });
@@ -379,14 +379,14 @@ describe('sharing a daily', () => {
     );
     assert.equal(
       text,
-      '🦔 Porcupine Pen #142\nClassic 7×7 · 1:37 · no hints\nTwins 9×9 · 4:05 · 2 hints\n🔥 12 days',
+      '🦔 Hedge & Hog #142\nClassic 7×7 · 1:37 · no hints\nTwins 9×9 · 4:05 · 2 hints\n🔥 12 days',
     );
   });
 
   test('says nothing about hints when they were not counted; null when unsolved', () => {
     assert.equal(
       dailyShareText('2026-12-22', { 'daily-2026-12-22': { bestMs: 60_000 } }, 1),
-      '🦔 Porcupine Pen #1\nClassic 7×7 · 1:00',
+      '🦔 Hedge & Hog #1\nClassic 7×7 · 1:00',
     );
     assert.equal(dailyShareText('2026-12-22', { 'daily-2026-12-21': { bestMs: 1 } }, 3), null);
   });

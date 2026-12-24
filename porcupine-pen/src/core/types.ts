@@ -1,5 +1,6 @@
 /**
- * Core domain types for Porcupine Pen.
+ * Core domain types for Hedge & Hog. In code, hedgehogs are still called porcupines and
+ * gardens pens (the game's first name was Porcupine Pen; saved games use those words).
  *
  * Everything in `src/core/` is pure TypeScript: no React, React Native or Expo
  * imports. That keeps the engine unit-testable and lets it move to a worker or

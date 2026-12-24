@@ -84,7 +84,7 @@ export default function PackScreen() {
             {packTitle(mode, size)}
           </Text>
           <Text style={styles.subtitle}>
-            {MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and pen
+            {MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and garden
           </Text>
         </View>
       </View>

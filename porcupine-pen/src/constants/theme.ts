@@ -17,9 +17,13 @@ export interface Theme {
   readonly accent: string;
   /** Text and icons on top of `accent`. */
   readonly onAccent: string;
-  /** Thick borders between pens and around the board. */
+  /** Outlines of pen-like tiles and the tunnels of burrows. */
   readonly penBorder: string;
   readonly penBorderWidth: number;
+  /** The hedges between pens: solid line and light leaves (null: plain lines, for the clearest borders). */
+  readonly hedge: { readonly line: string; readonly leaf: string | null };
+  /** Text on a hedge. */
+  readonly onHedge: string;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   readonly mark: string;
@@ -71,7 +75,9 @@ const MEADOW: Theme = {
   accent: '#B5683A',
   onAccent: '#FFFFFF',
   penBorder: '#4A3B35',
-  penBorderWidth: 3,
+  penBorderWidth: 4,
+  hedge: { line: '#35592F', leaf: '#7FAF5E' },
+  onHedge: '#FFFFFF',
   cellLine: 'rgba(74, 59, 53, 0.18)',
   mark: '#7D6E66',
   markShade: 'rgba(59, 47, 42, 0.11)',
@@ -114,7 +120,9 @@ const OCEAN: Theme = {
   accent: '#2F7A9A',
   onAccent: '#FFFFFF',
   penBorder: '#1F3340',
-  penBorderWidth: 3,
+  penBorderWidth: 4,
+  hedge: { line: '#1C5148', leaf: '#63A892' },
+  onHedge: '#FFFFFF',
   cellLine: 'rgba(31, 51, 64, 0.16)',
   mark: '#4E6676',
   markShade: 'rgba(20, 40, 55, 0.11)',
@@ -157,7 +165,9 @@ const NIGHT: Theme = {
   accent: '#E0915C',
   onAccent: '#1A1410',
   penBorder: '#050407',
-  penBorderWidth: 3,
+  penBorderWidth: 4,
+  hedge: { line: '#0B1D10', leaf: '#4F8A4F' },
+  onHedge: '#F1ECE6',
   cellLine: 'rgba(0, 0, 0, 0.35)',
   mark: '#ECE6DE',
   markShade: 'rgba(0, 0, 0, 0.2)',
@@ -203,6 +213,8 @@ const CONTRAST: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#000000',
   penBorderWidth: 5,
+  hedge: { line: '#000000', leaf: null },
+  onHedge: '#FFFFFF',
   cellLine: 'rgba(0, 0, 0, 0.55)',
   mark: '#000000',
   markShade: 'rgba(0, 0, 0, 0.08)',
@@ -246,7 +258,9 @@ const BLOSSOM: Theme = {
   accent: '#B03A6B',
   onAccent: '#FFFFFF',
   penBorder: '#54304A',
-  penBorderWidth: 3,
+  penBorderWidth: 4,
+  hedge: { line: '#33573F', leaf: '#F59BB9' },
+  onHedge: '#FFFFFF',
   cellLine: 'rgba(84, 48, 74, 0.18)',
   mark: '#7D5A70',
   markShade: 'rgba(67, 37, 58, 0.11)',

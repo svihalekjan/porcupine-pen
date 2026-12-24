@@ -22,8 +22,8 @@ export default function BurrowsScreen() {
       <ScreenHeader title="Burrows (trial)" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.intro}>
-          Some pens are split in two, joined by a tunnel. Both parts are one pen, so they share one porcupine. All other
-          rules stay the same.
+          Some gardens are split in two, joined by a tunnel. Both parts are one garden, so they share one hedgehog. All
+          other rules stay the same.
         </Text>
         <View style={styles.tiles}>
           {BURROW_LEVELS.map(({ size, difficulty }, i) => {

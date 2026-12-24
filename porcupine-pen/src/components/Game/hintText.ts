@@ -2,14 +2,14 @@ import type { Explanation, GroupRef } from '@/core/explain';
 
 /** "row 3", "column 5", or "the highlighted pen" (pens have no names; the highlight shows which). */
 function groupName(group: GroupRef): string {
-  if (group.kind === 'pen') return 'the highlighted pen';
+  if (group.kind === 'pen') return 'the highlighted garden';
   return `${group.kind} ${group.index + 1}`;
 }
 
 /** "rows 2 and 4", "columns 1, 3 and 5". */
 function listOf(groups: readonly GroupRef[]): string {
   const kind = groups[0].kind;
-  if (kind === 'pen') return groups.length === 1 ? 'one pen' : `${groups.length} pens`;
+  if (kind === 'pen') return groups.length === 1 ? 'one garden' : `${groups.length} gardens`;
   const numbers = groups.map((g) => g.index + 1);
   const joined = numbers.length === 1 ? `${numbers[0]}` : `${numbers.slice(0, -1).join(', ')} and ${numbers.at(-1)}`;
   return `${kind}${groups.length === 1 ? '' : 's'} ${joined}`;
@@ -30,7 +30,7 @@ export function techniqueName(explanation: Explanation): string | null {
     case 'wouldBlock':
       return 'No room';
     case 'pigeonhole':
-      return explanation.inner.length > 2 ? 'Big fence' : 'Fence';
+      return explanation.inner.length > 2 ? 'Big hedge' : 'Hedge';
     case 'chain':
       return 'Follow-through';
     case 'wrongPorcupine':
@@ -46,39 +46,39 @@ export function techniqueName(explanation: Explanation): string | null {
  * rather than just give the answer. `quota` is 1 (Classic) or 2 (Twins).
  */
 export function hintMessage(explanation: Explanation, quota: number): string {
-  const porcupines = quota === 1 ? 'its porcupine' : 'its porcupines';
+  const porcupines = quota === 1 ? 'its hedgehog' : 'its hedgehogs';
   switch (explanation.kind) {
     case 'wrongPorcupine':
-      return 'This porcupine is in the wrong spot, so the puzzle can’t work out around it.';
+      return 'This hedgehog is in the wrong spot, so the puzzle can’t work out around it.';
     case 'wrongMark':
-      return 'This × is hiding a spot that needs a porcupine.';
+      return 'This × is hiding a spot that needs a hedgehog.';
     case 'forced': {
       const n = explanation.targets.length;
       const where = capitalize(groupName(explanation.group));
       return n === 1
-        ? `${where} has only one spot left where a porcupine fits. Cells touching a porcupine, or in a full row, column or pen, don’t count.`
-        : `${where} has exactly ${n} spots left and needs a porcupine in each.`;
+        ? `${where} has only one spot left where a hedgehog fits. Cells touching a hedgehog, or in a full row, column or garden, don’t count.`
+        : `${where} has exactly ${n} spots left and needs a hedgehog in each.`;
     }
     case 'wouldBlock':
-      return `A porcupine on the outlined cell would leave ${groupName(explanation.blocked)} without enough room, so that cell must stay empty.`;
+      return `A hedgehog on the outlined cell would leave ${groupName(explanation.blocked)} without enough room, so that cell must stay empty.`;
     case 'pigeonhole': {
       const { inner, outer } = explanation;
       const subject =
         inner[0].kind === 'pen'
           ? inner.length === 1
-            ? 'The highlighted pen'
-            : `These ${inner.length} highlighted pens`
+            ? 'The highlighted garden'
+            : `These ${inner.length} highlighted gardens`
           : capitalize(listOf(inner));
-      const verb = inner.length === 1 ? 'can only fit' : 'can only fit their porcupines';
+      const verb = inner.length === 1 ? 'can only fit' : 'can only fit their hedgehogs';
       const object = inner.length === 1 ? porcupines : '';
       return `${subject} ${verb}${object ? ` ${object}` : ''} in ${listOf(outer)}. That uses up ${outer.length === 1 ? 'it' : 'them'}, so the outlined cells must stay empty.`;
     }
     case 'chain':
       return explanation.outcome === 'empty'
-        ? 'Imagine a porcupine on the outlined cell and follow what it forces: something runs out of room. So that cell must stay empty.'
-        : 'Imagine the outlined cell stays empty and follow what that forces: something runs out of room. So it needs a porcupine.';
+        ? 'Imagine a hedgehog on the outlined cell and follow what it forces: something runs out of room. So that cell must stay empty.'
+        : 'Imagine the outlined cell stays empty and follow what that forces: something runs out of room. So it needs a hedgehog.';
     case 'reveal':
-      return 'Here’s a porcupine to get you going.';
+      return 'Here’s a hedgehog to get you going.';
     case 'none':
       return '';
   }

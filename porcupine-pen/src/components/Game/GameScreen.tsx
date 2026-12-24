@@ -49,7 +49,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const mode = info?.mode ?? 'classic';
   const day = dailyDateOf(level.id);
   const rule =
-    info?.kind === 'burrows' ? `${MODES[mode].rule} Two parts joined by a tunnel are one pen.` : MODES[mode].rule;
+    info?.kind === 'burrows' ? `${MODES[mode].rule} Two parts joined by a tunnel are one garden.` : MODES[mode].rule;
 
   function shareDaily() {
     if (!day) return;

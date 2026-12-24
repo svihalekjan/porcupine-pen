@@ -33,19 +33,19 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
 
             <SettingRow
               label="Auto-X"
-              description="Softly mark cells a placed porcupine rules out."
+              description="Softly mark cells a placed hedgehog rules out."
               value={settings.autoX}
               onValueChange={(autoX) => onChange({ autoX })}
             />
             <SettingRow
               label="Double-tap to place"
-              description="Tap for ×, double-tap for a porcupine."
+              description="Tap for ×, double-tap for a hedgehog."
               value={settings.doubleTap}
               onValueChange={(doubleTap) => onChange({ doubleTap })}
             />
             <SettingRow
-              label="Pen patterns"
-              description="Add dots and stripes, so pens don’t rely on colour."
+              label="Garden patterns"
+              description="Add dots and stripes, so gardens don’t rely on colour."
               value={settings.penPatterns}
               onValueChange={(penPatterns) => onChange({ penPatterns })}
             />
@@ -65,11 +65,11 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             <Text style={styles.sectionTitle}>How to play</Text>
             <Text style={styles.body}>
               {rule ??
-                'Classic: one porcupine in every row, column and pen. Twins: a porcupine and its porcupette, two in each. Porcupines can’t touch, not even diagonally.'}
+                'Classic: one hedgehog in every row, column and garden. Twins: a hedgehog and its hoglet, two in each. Hedgehogs can’t touch, not even diagonally.'}
               {'\n\n'}
               {settings.doubleTap
-                ? 'Tap a cell to add or remove ×. Double-tap to place a porcupine, tap it to pick it up.'
-                : 'Tap a cell to cycle × → porcupine → empty.'}{' '}
+                ? 'Tap a cell to add or remove ×. Double-tap to place a hedgehog, tap it to pick it up.'
+                : 'Tap a cell to cycle × → hedgehog → empty.'}{' '}
               Drag across cells to mark many × at once.
             </Text>
           </ScrollView>
@@ -107,7 +107,7 @@ function Looks({ settings, onChange }: Pick<SettingsModalProps, 'settings' | 'on
         ))}
       </View>
 
-      <Text style={styles.sectionTitle}>Your porcupine wears</Text>
+      <Text style={styles.sectionTitle}>Your hedgehog wears</Text>
       <Text style={styles.rowDescription}>Earn rewards with a daily streak.</Text>
       <View style={styles.outfits} accessibilityRole="radiogroup">
         {OUTFIT_IDS.map((id) => (

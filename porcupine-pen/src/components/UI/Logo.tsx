@@ -1,74 +1,46 @@
-import { Text, View } from 'react-native';
-import Svg, { Circle, Rect } from 'react-native-svg';
+import { View } from 'react-native';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { makeStyles, useTheme } from '@/constants/theme';
 
-import { PorcupineIcon } from './PorcupineIcon';
+import { ICON_PATHS, NAME_BOX, NAME_PATHS } from './logoArt';
 
-/** The game's name, with the hedgehog peeking over a hedge that carries the "&". */
+const ICON_SIZE = 44;
+const NAME_WIDTH = 178;
+
+/** The game's logo: the app icon (a hedgehog in its fenced grid pen) beside the name. */
 export function Logo() {
-  const { hedge } = useTheme();
+  const { logo } = useTheme();
   const styles = useStyles();
   return (
     <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel="Hedge & Hog">
-      <Text style={styles.word}>Hedge</Text>
-      <View style={styles.middle}>
-        <View style={styles.hog}>
-          <PorcupineIcon size={38} />
-        </View>
-        <Svg width={48} height={26} viewBox="0 0 48 26" style={styles.hedge}>
-          <Rect x={2} y={8} width={44} height={18} rx={5} fill={hedge.line} />
-          {[6, 13, 20, 27, 34, 41].map((x, i) => (
-            <Circle key={x} cx={x + 0.5} cy={i % 2 === 0 ? 9 : 7} r={5.5} fill={hedge.line} />
-          ))}
-          {hedge.leaf
-            ? [[7, 8], [21, 7], [35, 8], [42, 14], [5, 17], [41, 21]].map(([x, y]) => (
-                <Circle key={`${x}-${y}`} cx={x} cy={y} r={1.7} fill={hedge.leaf ?? hedge.line} />
-              ))
-            : null}
-        </Svg>
-        <Text style={styles.and}>&</Text>
-      </View>
-      <Text style={styles.word}>Hog</Text>
+      <Svg width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 512 512">
+        <Rect width={512} height={512} rx={116} fill={logo.tile} />
+        <Rect x={80} y={80} width={352} height={352} rx={44} fill="none" stroke={logo.grid} strokeWidth={8} />
+        <Path d="M196 80V432M316 80V432M80 196H432M80 316H432" stroke={logo.grid} strokeWidth={8} />
+        <Path d={ICON_PATHS.quills} fill={logo.quills} />
+        <Path d={ICON_PATHS.face} fill={logo.cream} />
+        <Circle cx={414} cy={320} r={21} fill={logo.quills} />
+        <Circle cx={322} cy={290} r={17} fill={logo.quills} />
+        <Path d={ICON_PATHS.fenceRim} fill={logo.tile} />
+        <Path d={ICON_PATHS.fence} fill={logo.cream} />
+        <Rect x={64} y={395} width={384} height={20} fill={logo.cream} />
+      </Svg>
+      <Svg
+        width={NAME_WIDTH}
+        height={(NAME_WIDTH * NAME_BOX.height) / NAME_BOX.width}
+        viewBox={`${NAME_BOX.x} ${NAME_BOX.y} ${NAME_BOX.width} ${NAME_BOX.height}`}>
+        <Path d={NAME_PATHS.words} fill={logo.name} />
+        <Path d={NAME_PATHS.and} fill={logo.and} />
+      </Svg>
     </View>
   );
 }
 
-const useStyles = makeStyles((theme) => ({
+const useStyles = makeStyles(() => ({
   row: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 6,
-  },
-  word: {
-    fontSize: 30,
-    lineHeight: 34,
-    fontWeight: '900',
-    color: theme.text,
-  },
-  middle: {
-    width: 48,
-    height: 53,
-  },
-  hog: {
-    position: 'absolute',
-    left: 5,
-    top: 0,
-  },
-  hedge: {
-    position: 'absolute',
-    left: 0,
-    bottom: 2,
-  },
-  and: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 1,
-    fontSize: 19,
-    lineHeight: 22,
-    fontWeight: '900',
-    textAlign: 'center',
-    color: theme.onHedge,
+    alignItems: 'center',
+    gap: 8,
   },
 }));

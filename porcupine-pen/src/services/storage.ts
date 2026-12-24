@@ -1,4 +1,4 @@
-import { migrateLevelId } from '@/core/levelRegistry';
+import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
 import { OUTFIT_IDS, type OutfitId } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
@@ -68,6 +68,8 @@ export interface Progress {
   readonly completed: Readonly<Record<string, LevelRecord>>;
   /** Keyed by mode, size and difficulty, e.g. "classic-8-hard" (see endlessKey). */
   readonly endless: Readonly<Record<string, EndlessRecord>>;
+  /** Last played levels, newest first (see core/resume.ts). */
+  readonly recent: readonly string[];
   /** Ids of finished Academy lessons. */
   readonly lessonsDone: readonly string[];
   readonly settings: Settings;
@@ -87,6 +89,7 @@ export const EMPTY_PROGRESS: Progress = {
   games: {},
   completed: {},
   endless: {},
+  recent: [],
   lessonsDone: [],
   settings: DEFAULT_SETTINGS,
 };
@@ -181,14 +184,25 @@ function parseMap<T>(
   return result;
 }
 
+/** Saves from before `recent` existed start with the level solved last. */
+function parseRecent(value: unknown, completed: Progress['completed']): readonly string[] {
+  if (Array.isArray(value)) return value.filter((id): id is string => typeof id === 'string');
+  const solved = Object.keys(completed)
+    .filter((id) => levelInfo(id)?.kind === 'pack')
+    .sort((a, b) => completed[b].completedAt - completed[a].completedAt);
+  return solved.slice(0, 1);
+}
+
 function parseProgress(value: unknown): Progress {
   if (!isRecord(value)) return EMPTY_PROGRESS;
   const settings = isRecord(value.settings) ? value.settings : {};
+  const completed = parseMap(value.completed, parseLevelRecord, migrateLevelId);
   return {
     // Level ids from older versions (e.g. starter-5) are renamed on load.
     games: parseMap(value.games, parseSavedGame, migrateLevelId),
-    completed: parseMap(value.completed, parseLevelRecord, migrateLevelId),
+    completed,
     endless: parseMap(value.endless, parseEndlessRecord),
+    recent: parseRecent(value.recent, completed),
     lessonsDone: Array.isArray(value.lessonsDone)
       ? value.lessonsDone.filter((id): id is string => typeof id === 'string')
       : [],

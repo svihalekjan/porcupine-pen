@@ -14,6 +14,7 @@ import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLES
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { LESSONS } from '@/core/academy';
 import { achievements, earnedRewards, newRewards, OUTFIT_IDS, REWARDS, themeLock, type RewardInput } from '@/core/rewards';
+import { addRecent, findResume, type ResumeInput } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStats } from '@/core/stats';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
@@ -268,6 +269,7 @@ describe('saved progress', () => {
         'daily-2026-12-22': { bestMs: 1, completedAt: 1, late: true, noHints: true },
       },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
+      recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
       settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf' },
     });
@@ -280,6 +282,7 @@ describe('saved progress', () => {
     assert.equal(back.completed['daily-2026-12-22'].noHints, true);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
+    assert.deepEqual(back.recent, ['classic-6-easy-3']);
     assert.deepEqual(back.lessonsDone, ['fence']);
     assert.deepEqual(back.settings, {
       autoX: true,
@@ -309,6 +312,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.theme, 'meadow');
     assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
     assert.deepEqual(p.lessonsDone, []);
+    assert.deepEqual(p.recent, ['classic-5-easy-1'], 'continues from the level solved last');
     assert.equal(p.settings.outfit, 'none');
     assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
@@ -489,6 +493,65 @@ describe('unlocking', () => {
     assert.equal(endlessUnlock(enough, 'classic', 6, 'medium').unlocked, false);
     assert.deepEqual(closestEndless(almost, 'classic'), { size: 6, difficulty: 'easy', unlocked: false, solved: 99, needed: 100 });
     assert.equal(closestEndless(almost, 'twins').solved, 0);
+  });
+});
+
+describe('continue where you left off', () => {
+  const done = (...ids: string[]) => Object.fromEntries(ids.map((id) => [id, {}]));
+  const input = (part: Partial<ResumeInput>): ResumeInput => ({ recent: [], games: {}, completed: {}, endless: {}, ...part });
+  const started = (size: number) => ({ board: boardWith(size * size, [0]), elapsedMs: 5000 });
+  const solvedBoard = (id: string) => {
+    const puzzle = createPuzzle(resolveLevel(id)!);
+    return { board: boardWith(puzzle.size ** 2, solve(puzzle, 1).firstSolution!), elapsedMs: 9000 };
+  };
+
+  test('recent: newest first, one per list, invalid ids ignored', () => {
+    let recent: readonly string[] = [];
+    for (const id of ['classic-6-easy-1', 'daily-2026-12-24', 'classic-6-easy-2', 'nonsense', 'daily-twins-2026-12-24']) {
+      recent = addRecent(recent, id);
+    }
+    assert.deepEqual(recent, ['daily-twins-2026-12-24', 'classic-6-easy-2']);
+    assert.equal(addRecent(recent, 'daily-twins-2026-12-24'), recent, 'unchanged when already in front');
+  });
+
+  test('an unfinished puzzle comes first, else the next level of the list', () => {
+    const id = 'classic-6-easy-1';
+    assert.equal(findResume(input({})), null);
+    const open = findResume(input({ recent: [id], games: { [id]: started(6) } }));
+    assert.deepEqual(open, { kind: 'unfinished', id, elapsedMs: 5000, label: 'Classic 6×6 · Easy · #1' });
+    const solved = { recent: [id], completed: done(id), games: { [id]: solvedBoard(id) } };
+    assert.deepEqual(findResume(input(solved)), { kind: 'next', id: 'classic-6-easy-2', label: 'Classic 6×6 · Easy · #2' });
+    const both = { ...solved, games: { ...solved.games, 'classic-6-easy-2': started(6) } };
+    assert.equal(findResume(input(both))?.kind, 'unfinished', 'the next level was already started');
+  });
+
+  test('after a solved daily, back to what was played before it', () => {
+    const daily = 'daily-2026-12-24';
+    const solved = { recent: [daily, 'twins-9-hard-1'], completed: done(daily), games: { [daily]: solvedBoard(daily) } };
+    const resume = findResume(input(solved));
+    assert.equal(resume?.kind === 'next' && resume.id, 'twins-9-hard-1');
+    assert.equal(findResume(input({ ...solved, recent: [daily] })), null);
+  });
+
+  test('a finished list leads to the next difficulty, Burrows to its next level', () => {
+    const all = done(...Array.from({ length: 1000 }, (_, i) => `classic-5-easy-${i + 1}`));
+    const resume = findResume(input({ recent: ['classic-5-easy-1000'], completed: all }));
+    assert.equal(resume?.kind === 'next' && resume.id, 'classic-5-medium-1');
+    const burrows = findResume(input({ recent: ['burrows-1'], completed: done('burrows-1') }));
+    assert.equal(burrows?.label, 'Burrows · #2');
+  });
+
+  test('endless: the current puzzle if started, else a new one', () => {
+    const id = 'endless-classic-6-hard-5';
+    const slot = (currentId: string | null) => ({ 'classic-6-hard': { currentId } });
+    assert.equal(findResume(input({ recent: [id], games: { [id]: started(6) }, endless: slot(id) }))?.kind, 'unfinished');
+    assert.deepEqual(findResume(input({ recent: [id], endless: slot(null) })), {
+      kind: 'endless',
+      mode: 'classic',
+      size: 6,
+      difficulty: 'hard',
+      label: 'Endless · Classic 6×6 · Hard',
+    });
   });
 });
 

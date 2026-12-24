@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ContinueCard } from '@/components/Home/ContinueCard';
 import { DailyCard } from '@/components/Home/DailyCard';
 import { StreakStrip } from '@/components/Home/StreakStrip';
 import { Icon } from '@/components/UI/Icon';
@@ -21,6 +22,7 @@ import {
 } from '@/core/packs';
 import { BURROW_LEVELS } from '@/core/pool/burrows';
 import { earnedRewards, REWARDS } from '@/core/rewards';
+import { findResume } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
@@ -47,6 +49,7 @@ export default function HomeScreen() {
   const streak = computeStreak(streakIds, today);
   const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
   const burrowsDone = BURROW_LEVELS.filter((_, i) => progress.completed[burrowLevelId(i + 1)]).length;
+  const resume = findResume(progress);
   const earned = earnedRewards(progress, today).length;
   const endless = closestEndless(progress.completed, mode);
   // Until the player picks one, show a difficulty that is open.
@@ -61,6 +64,17 @@ export default function HomeScreen() {
             <Logo />
             <SettingsButton onPress={() => setSettingsOpen(true)} />
           </View>
+
+          {resume ? (
+            <ContinueCard
+              resume={resume}
+              onPress={() =>
+                resume.kind === 'endless'
+                  ? navigation.openEndless(resume.mode, resume.size, resume.difficulty)
+                  : navigation.openLevel(resume.id)
+              }
+            />
+          ) : null}
 
           {/* Daily challenges + streak */}
           <Section title="Today’s puzzles" aside={

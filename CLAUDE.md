@@ -71,6 +71,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     `components/Game/hintText.ts`. First tap on Hint explains and highlights, second tap applies it.
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
   - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
+  - `resume.ts`: "Continue" on Home: the last played puzzle if unfinished, else the next of the same kind. Uses `progress.recent`
+    (last played ids, newest first, one per list), updated when a board has a move on it or is won.
   - `unlock.ts`: what is open. Levels of a list open in order; Endless opens per mode, size and difficulty after
     100 levels of that list. Derived from the solved levels, never stored.
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
@@ -98,7 +100,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
-  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
+  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`.
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

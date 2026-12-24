@@ -50,6 +50,12 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onValueChange={(penPatterns) => onChange({ penPatterns })}
             />
             <SettingRow
+              label="Sounds"
+              description="Soft sounds for your moves. Silent mode mutes them."
+              value={settings.sounds}
+              onValueChange={(sounds) => onChange({ sounds })}
+            />
+            <SettingRow
               label="Haptics"
               description="Gentle vibration when crossing out, placing and solving."
               value={settings.haptics}

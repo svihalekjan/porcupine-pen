@@ -22,7 +22,7 @@ export function useLevelNavigation() {
   const { progress, startEndless } = useProgress();
 
   return useMemo(() => {
-    const go = (href: `/play/${string}` | `/levels/${string}` | '/calendar' | '/academy' | `/academy/${string}`, replace = false) => {
+    const go = (href: `/play/${string}` | `/levels/${string}` | '/calendar' | '/stats' | '/academy' | `/academy/${string}`, replace = false) => {
       if (replace) router.replace(href);
       else router.push(href);
     };
@@ -40,6 +40,7 @@ export function useLevelNavigation() {
       openLevel: (id: string, { replace }: NavOptions = {}) => go(`/play/${id}`, replace),
       openPack: (mode: Mode, size: number) => go(`/levels/${packId(mode, size)}`),
       openCalendar: () => go('/calendar'),
+      openStats: () => go('/stats'),
       openAcademy: () => go('/academy'),
       /** Opens a lesson on top of a puzzle; finishing it leads back there. */
       openLessonFromHint: (id: string) => go(`/academy/${id}?from=hint`),

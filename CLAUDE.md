@@ -74,12 +74,14 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
     `lessonForHint` links hints to lessons.
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
+  - `stats.ts`: numbers for the statistics screen, computed from the saved progress.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
 - `services/`: `storage.ts` (progress model, validation of saved JSON, id migration; pure),
-  `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`.
+  `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`, `sounds.ts` (expo-audio; clips in `assets/sounds/` come
+  from `scripts/generate-sounds.ts`), `feedback.ts` (both together: use this for moves).
 - `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and **Blossom** (streak reward). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
@@ -89,7 +91,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   it wears the chosen outfit everywhere through `OutfitContext`.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`,
-  `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player). The game
+  `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player), `stats.tsx`. The game
   screen has iOS swipe-back disabled (`gestureEnabled: false` in `_layout.tsx`) so board
   drags don't navigate away.
 

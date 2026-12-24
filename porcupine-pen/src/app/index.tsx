@@ -94,25 +94,29 @@ export default function HomeScreen() {
             />
           </Section>
 
-          <Pressable
-            onPress={navigation.openAcademy}
-            accessibilityRole="button"
-            accessibilityLabel={`Porcupine Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
-            style={({ pressed }) => [
-              styles.academy,
-              lessonsDone < LESSONS.length && styles.academyOpen,
-              pressed && styles.pressed,
-            ]}>
-            <Text style={styles.academyTitle}>🎓 Academy</Text>
-            <Text style={styles.academyStatus}>
-              {lessonsDone === 0
-                ? 'Learn the tricks'
-                : lessonsDone === LESSONS.length
-                  ? 'Done ✓'
-                  : `${lessonsDone} of ${LESSONS.length} done`}
-            </Text>
-            <Text style={styles.academyArrow}>›</Text>
-          </Pressable>
+          <View style={styles.links}>
+            <Pressable
+              onPress={navigation.openAcademy}
+              accessibilityRole="button"
+              accessibilityLabel={`Porcupine Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
+              style={({ pressed }) => [
+                styles.link,
+                lessonsDone < LESSONS.length && styles.linkOpen,
+                pressed && styles.pressed,
+              ]}>
+              <Text style={styles.linkTitle}>🎓 Academy</Text>
+              <Text style={styles.linkStatus}>
+                {lessonsDone === LESSONS.length ? '✓' : `${lessonsDone}/${LESSONS.length}`}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={navigation.openStats}
+              accessibilityRole="button"
+              accessibilityLabel="Statistics"
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+              <Text style={styles.linkTitle}>📊 Statistics</Text>
+            </Pressable>
+          </View>
 
           <Segmented
             accessibilityLabel="Game mode"
@@ -306,33 +310,34 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: '700',
     color: theme.text,
   },
-  academy: {
+  links: {
+    flexDirection: 'row',
+    gap: 12,
+  },
+  link: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.sm,
     minHeight: 46,
-    paddingHorizontal: Spacing.md,
+    paddingHorizontal: 12,
     borderRadius: 16,
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
   },
-  academyOpen: {
+  linkOpen: {
     borderColor: theme.accent,
   },
-  academyStatus: {
+  linkStatus: {
     fontSize: 14,
     color: theme.textMuted,
   },
-  academyTitle: {
+  linkTitle: {
     flex: 1,
     fontSize: 16,
     fontWeight: '800',
     color: theme.text,
-  },
-  academyArrow: {
-    fontSize: 22,
-    color: theme.textMuted,
   },
   dailies: {
     flexDirection: 'row',

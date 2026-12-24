@@ -39,7 +39,8 @@ export interface LevelDefinition {
   readonly difficulty?: Difficulty;
   /**
    * Region (pen) id for every cell, in flat-index order. Ids are 0..size-1.
-   * Every region must be one orthogonally connected area.
+   * Every region is one orthogonally connected area, except in Burrows levels,
+   * where some have two parts (see core/burrows.ts).
    */
   readonly regions: readonly number[];
 }

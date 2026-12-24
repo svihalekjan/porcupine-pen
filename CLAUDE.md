@@ -76,6 +76,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
     `lessonForHint` links hints to lessons.
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
+  - `burrows.ts`: Burrows trial, pens split into two parts with the **same pen id**, so solver, grader and hints need no
+    changes. Finds the parts and tunnels for drawing (`Board/TunnelLayer`). Ten levels `burrows-1`…`10` in `pool/burrows.ts`,
+    made by `scripts/generate-burrows.ts`; not in the statistics. `codec.ts` can't store split pens.
   - `stats.ts`: numbers for the statistics screen, computed from the saved progress.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
@@ -93,7 +96,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   it wears the chosen outfit everywhere through `OutfitContext`.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`,
-  `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player), `stats.tsx`. The game
+  `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player), `stats.tsx`, `burrows.tsx` (trial levels). The game
   screen has iOS swipe-back disabled (`gestureEnabled: false` in `_layout.tsx`) so board
   drags don't navigate away.
 

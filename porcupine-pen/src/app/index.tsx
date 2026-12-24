@@ -10,7 +10,7 @@ import { SettingsButton } from '@/components/UI/SettingsButton';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { LESSONS } from '@/core/academy';
 import { formatDuration } from '@/core/format';
-import { dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@/core/levelRegistry';
+import { burrowLevelId, dailyLevelId, dateKey, endlessKey, formatDayLabel, levelCount } from '@/core/levelRegistry';
 import {
   DIFFICULTIES,
   DIFFICULTY_LABEL,
@@ -18,6 +18,7 @@ import {
   MODES,
   type Mode,
 } from '@/core/packs';
+import { BURROW_LEVELS } from '@/core/pool/burrows';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
@@ -43,6 +44,7 @@ export default function HomeScreen() {
   const streakIds = onTimeIds(progress.completed);
   const streak = computeStreak(streakIds, today);
   const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
+  const burrowsDone = BURROW_LEVELS.filter((_, i) => progress.completed[burrowLevelId(i + 1)]).length;
   const endless = closestEndless(progress.completed, mode);
   // Until the player picks one, show a difficulty that is open.
   const difficulty = chosenDifficulty ?? endless.difficulty;
@@ -118,6 +120,16 @@ export default function HomeScreen() {
               <Text style={styles.linkTitle}>📊 Statistics</Text>
             </Pressable>
           </View>
+          <Pressable
+            onPress={navigation.openBurrows}
+            accessibilityRole="button"
+            accessibilityLabel={`Burrows trial, ${burrowsDone} of ${BURROW_LEVELS.length} levels solved`}
+            style={({ pressed }) => [styles.link, styles.linkWide, pressed && styles.pressed]}>
+            <Text style={styles.linkTitle}>🕳️ Burrows · trial</Text>
+            <Text style={styles.linkStatus}>
+              {burrowsDone}/{BURROW_LEVELS.length}
+            </Text>
+          </Pressable>
 
           <Segmented
             accessibilityLabel="Game mode"
@@ -326,6 +338,11 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
+  },
+  // On its own line, not beside another link.
+  linkWide: {
+    flex: 0,
+    marginTop: -12,
   },
   linkOpen: {
     borderColor: theme.accent,

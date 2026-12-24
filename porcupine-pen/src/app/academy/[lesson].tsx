@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LessonPlayer } from '@/components/Academy/LessonPlayer';
 import { Mascot } from '@/components/UI/Mascot';
+import { RewardCard } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { lessonById, LESSONS, type Lesson } from '@/core/academy';
 import { makeStyles, Spacing } from '@/constants/theme';
@@ -30,7 +31,7 @@ export default function LessonRoute() {
 function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly fromHint: boolean }) {
   const styles = useStyles();
   const navigation = useLevelNavigation();
-  const { finishLesson } = useProgress();
+  const { finishLesson, news } = useProgress();
   const [finished, setFinished] = useState(false);
 
   if (!finished) {
@@ -56,6 +57,7 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
       <Text style={styles.body}>
         {fromHint ? 'Now try it in your puzzle. The hint is still there.' : lesson.outro}
       </Text>
+      <RewardCard rewards={news?.from === lesson.id ? news.rewards : []} />
       {next ? (
         <Pressable
           onPress={() => navigation.openLesson(next.id, { replace: true })}

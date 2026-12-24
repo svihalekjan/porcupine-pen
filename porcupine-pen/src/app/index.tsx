@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailyCard } from '@/components/Home/DailyCard';
 import { StreakStrip } from '@/components/Home/StreakStrip';
+import { Icon } from '@/components/UI/Icon';
 import { Logo } from '@/components/UI/Logo';
 import { Segmented } from '@/components/UI/Segmented';
 import { SettingsButton } from '@/components/UI/SettingsButton';
@@ -19,6 +20,7 @@ import {
   type Mode,
 } from '@/core/packs';
 import { BURROW_LEVELS } from '@/core/pool/burrows';
+import { earnedRewards, REWARDS } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
@@ -45,6 +47,7 @@ export default function HomeScreen() {
   const streak = computeStreak(streakIds, today);
   const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
   const burrowsDone = BURROW_LEVELS.filter((_, i) => progress.completed[burrowLevelId(i + 1)]).length;
+  const earned = earnedRewards(progress, today).length;
   const endless = closestEndless(progress.completed, mode);
   // Until the player picks one, show a difficulty that is open.
   const difficulty = chosenDifficulty ?? endless.difficulty;
@@ -67,7 +70,7 @@ export default function HomeScreen() {
                 accessibilityLabel="Daily calendar"
                 hitSlop={8}
                 style={({ pressed }) => [styles.calendar, pressed && styles.pressed]}>
-                <Text style={styles.calendarLabel}>📅 {formatDayLabel(dateKey(today))} ›</Text>
+                <Text style={styles.calendarLabel}>{formatDayLabel(dateKey(today))} ›</Text>
               </Pressable>
             }>
             <View style={styles.dailies}>
@@ -102,9 +105,30 @@ export default function HomeScreen() {
                 lessonsDone < LESSONS.length && styles.linkOpen,
                 pressed && styles.pressed,
               ]}>
-              <Text style={styles.linkTitle}>🎓 Academy</Text>
+              <Text style={styles.linkTitle}>Academy</Text>
               <Text style={styles.linkStatus}>
                 {lessonsDone === LESSONS.length ? '✓' : `${lessonsDone}/${LESSONS.length}`}
+              </Text>
+            </Pressable>
+            <Pressable
+              onPress={navigation.openBurrows}
+              accessibilityRole="button"
+              accessibilityLabel={`Burrows trial, ${burrowsDone} of ${BURROW_LEVELS.length} levels solved`}
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+              <Text style={styles.linkTitle}>Burrows</Text>
+              <Text style={styles.linkStatus}>
+                {burrowsDone}/{BURROW_LEVELS.length}
+              </Text>
+            </Pressable>
+          </View>
+          <View style={[styles.links, styles.linksBelow]}>
+            <Pressable
+              onPress={navigation.openAchievements}
+              accessibilityRole="button"
+              accessibilityLabel={`Achievements, ${earned} of ${REWARDS.length} done`}
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+              <Text style={styles.linkTitle} numberOfLines={1} adjustsFontSizeToFit>
+                Achievements
               </Text>
             </Pressable>
             <Pressable
@@ -112,19 +136,9 @@ export default function HomeScreen() {
               accessibilityRole="button"
               accessibilityLabel="Statistics"
               style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
-              <Text style={styles.linkTitle}>📊 Statistics</Text>
+              <Text style={styles.linkTitle}>Statistics</Text>
             </Pressable>
           </View>
-          <Pressable
-            onPress={navigation.openBurrows}
-            accessibilityRole="button"
-            accessibilityLabel={`Burrows trial, ${burrowsDone} of ${BURROW_LEVELS.length} levels solved`}
-            style={({ pressed }) => [styles.link, styles.linkWide, pressed && styles.pressed]}>
-            <Text style={styles.linkTitle}>🕳️ Burrows · trial</Text>
-            <Text style={styles.linkStatus}>
-              {burrowsDone}/{BURROW_LEVELS.length}
-            </Text>
-          </Pressable>
 
           <Segmented
             accessibilityLabel="Game mode"
@@ -200,7 +214,11 @@ export default function HomeScreen() {
                       <Text style={styles.tileSize}>
                         {size}×{size}
                       </Text>
-                      <Text style={styles.tileAction}>{!unlocked ? '🔒' : inProgress ? 'Continue' : 'New'}</Text>
+                      {unlocked ? (
+                        <Text style={styles.tileAction}>{inProgress ? 'Continue' : 'New'}</Text>
+                      ) : (
+                        <Icon name="lock" size={18} color={theme.text} />
+                      )}
                       <Text style={styles.tileStats}>
                         {unlocked ? `${solved} solved` : `${towards}/${needed} levels`}
                         {unlocked && record?.bestMs != null ? `\nbest ${formatDuration(record.bestMs)}` : ''}
@@ -212,7 +230,10 @@ export default function HomeScreen() {
             </Section>
           ) : (
             <View style={styles.locked} accessible>
-              <Text style={styles.lockedTitle}>🔒 Endless</Text>
+              <View style={styles.lockedRow}>
+                <Icon name="lock" size={18} color={theme.text} />
+                <Text style={styles.lockedTitle}>Endless</Text>
+              </View>
               <Text style={styles.sectionSubtitle}>
                 Solve {endless.needed} levels of one size and difficulty to open it.
                 {endless.solved > 0
@@ -324,9 +345,8 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: 1,
     borderColor: theme.well,
   },
-  // On its own line, not beside another link.
-  linkWide: {
-    flex: 0,
+  // The second row of links.
+  linksBelow: {
     marginTop: -12,
   },
   linkOpen: {
@@ -372,6 +392,11 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.md,
     borderRadius: 16,
     backgroundColor: theme.well,
+  },
+  lockedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   lockedTitle: {
     fontSize: 16,

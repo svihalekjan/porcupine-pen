@@ -27,7 +27,7 @@ export function Timer({ elapsedMs, resumedAt }: TimerProps) {
   const shown = resumedAt === null ? elapsedMs : elapsedMs + Math.max(0, now - resumedAt);
   return (
     <Text style={styles.timer} accessibilityLabel={`Time ${formatDuration(shown)}`}>
-      ⏱ {formatDuration(shown)}
+      {formatDuration(shown)}
     </Text>
   );
 }

@@ -1,9 +1,11 @@
 import { Modal, Pressable, Text, View } from 'react-native';
 
 import { formatDuration } from '@/core/format';
+import type { Reward } from '@/core/rewards';
 import { Spacing, makeStyles } from '@/constants/theme';
 
 import { Mascot } from './Mascot';
+import { RewardCard } from './RewardCard';
 
 export interface WinAction {
   readonly label: string;
@@ -21,15 +23,15 @@ interface WinModalProps {
   readonly challenge: WinAction | null;
   /** Optional extra line, e.g. endless stats. */
   readonly note?: string;
-  /** A streak reward earned with this puzzle, and whether it's in use already. */
-  readonly reward: { readonly days: number; readonly name: string; readonly inUse: boolean; readonly onUse: () => void } | null;
+  /** What this win unlocked. */
+  readonly rewards: readonly Reward[];
   /** Opens the share sheet with the result; only dailies have one. */
   readonly onShare: (() => void) | null;
   readonly onMenu: () => void;
   readonly onClose: () => void;
 }
 
-export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, reward, onShare, onMenu, onClose }: WinModalProps) {
+export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, rewards, onShare, onMenu, onClose }: WinModalProps) {
   const styles = useStyles();
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
@@ -42,27 +44,10 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
           </Text>
           <Text style={styles.body}>Every hedgehog in {levelName} has its own space.</Text>
           <Text style={styles.time}>
-            ⏱ {formatDuration(timeMs)}
+            {formatDuration(timeMs)}
             {isBest ? '  ·  New best!' : bestMs !== null ? `  ·  Best ${formatDuration(bestMs)}` : ''}
           </Text>
-          {reward ? (
-            <View style={styles.reward}>
-              <View style={styles.rewardText}>
-                <Text style={styles.rewardTitle}>🎁 {reward.name}</Text>
-                <Text style={styles.rewardDetail}>Earned with a {reward.days}-day streak!</Text>
-              </View>
-              <Pressable
-                onPress={reward.onUse}
-                disabled={reward.inUse}
-                accessibilityRole="button"
-                accessibilityState={{ disabled: reward.inUse }}
-                accessibilityLabel={reward.inUse ? `${reward.name} is on` : `Use ${reward.name}`}
-                hitSlop={8}
-                style={({ pressed }) => [styles.rewardUse, pressed && styles.pressed]}>
-                <Text style={styles.rewardUseLabel}>{reward.inUse ? '✓ On' : 'Use it'}</Text>
-              </Pressable>
-            </View>
-          ) : null}
+          <RewardCard rewards={rewards} />
           {note ? <Text style={styles.body}>{note}</Text> : null}
 
           {primary ? (
@@ -87,7 +72,7 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
               accessibilityRole="button"
               accessibilityLabel={`Challenge me: ${challenge.label}`}
               style={({ pressed }) => [styles.challenge, pressed && styles.pressed]}>
-              <Text style={styles.challengeLabel}>💪 Challenge me</Text>
+              <Text style={styles.challengeLabel}>Challenge me</Text>
               <Text style={styles.challengeDetail}>{challenge.label}</Text>
             </Pressable>
           ) : null}
@@ -145,41 +130,6 @@ const useStyles = makeStyles((theme) => ({
     color: theme.success,
     marginBottom: Spacing.sm,
     fontVariant: ['tabular-nums'],
-  },
-  reward: {
-    alignSelf: 'stretch',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    padding: 12,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.hint,
-    backgroundColor: theme.surface,
-  },
-  rewardText: {
-    flex: 1,
-  },
-  rewardTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: theme.text,
-  },
-  rewardDetail: {
-    fontSize: 13,
-    color: theme.textMuted,
-  },
-  rewardUse: {
-    minHeight: 36,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    backgroundColor: theme.accent,
-  },
-  rewardUseLabel: {
-    fontSize: 15,
-    fontWeight: '700',
-    color: theme.onAccent,
   },
   primary: {
     alignSelf: 'stretch',

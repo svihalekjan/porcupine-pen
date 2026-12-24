@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailyCard } from '@/components/Home/DailyCard';
+import { Icon } from '@/components/UI/Icon';
 import { addMonths, compareMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel } from '@/core/levelRegistry';
 import { MODE_LIST, MODES } from '@/core/packs';
@@ -60,7 +61,7 @@ export default function CalendarScreen() {
         </Text>
         <View style={styles.dots}>
           {isFrozen && !solved.some(Boolean) ? (
-            <Text style={styles.snowflake}>❄️</Text>
+            <Icon name="snowflake" size={12} color={isSelected ? theme.onAccent : theme.accent} />
           ) : available ? (
             MODE_LIST.map((mode, i) => (
               <View
@@ -306,10 +307,6 @@ const useStyles = makeStyles((theme) => ({
     height: 9,
     borderRadius: 5,
     borderWidth: 1.5,
-  },
-  snowflake: {
-    fontSize: 9,
-    lineHeight: 11,
   },
   legend: {
     flexDirection: 'row',

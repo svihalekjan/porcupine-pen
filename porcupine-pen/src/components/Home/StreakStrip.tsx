@@ -1,7 +1,8 @@
 import { Pressable, Text, View } from 'react-native';
 
 import type { DayStatus, Streak } from '@/core/streak';
-import { makeStyles, Spacing } from '@/constants/theme';
+import { Icon } from '@/components/UI/Icon';
+import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 
 interface StreakStripProps {
   readonly streak: Streak;
@@ -13,6 +14,7 @@ interface StreakStripProps {
 
 /** The daily streak: a flame with the count, the last seven days, the freeze, and sharing. */
 export function StreakStrip({ streak, days, onShare }: StreakStripProps) {
+  const theme = useTheme();
   const styles = useStyles();
   const { current, best, solvedToday, freezeInDays } = streak;
   const savedYesterday = days.at(-2)?.status === 'frozen';
@@ -35,7 +37,9 @@ export function StreakStrip({ streak, days, onShare }: StreakStripProps) {
         style={styles.row}
         accessible
         accessibilityLabel={`Streak: ${current} ${current === 1 ? 'day' : 'days'}, best ${best}. ${message}`}>
-        <Text style={[styles.flame, current === 0 && styles.flameOut]}>🔥</Text>
+        <View style={current === 0 && styles.flameOut}>
+          <Icon name="flame" size={32} color={theme.accent} />
+        </View>
         <View style={styles.text}>
           <Text style={styles.count}>
             {current} {current === 1 ? 'day' : 'days'}
@@ -47,7 +51,7 @@ export function StreakStrip({ streak, days, onShare }: StreakStripProps) {
             <View key={day.key} style={styles.day}>
               <Text style={[styles.letter, day.isToday && styles.letterToday]}>{day.letter}</Text>
               {day.status === 'frozen' ? (
-                <Text style={styles.snowflake}>❄️</Text>
+                <Icon name="snowflake" size={14} color={theme.accent} />
               ) : (
                 <View
                   style={[styles.dot, day.isToday && styles.dotToday, day.status === 'solved' && styles.dotSolved]}
@@ -59,7 +63,8 @@ export function StreakStrip({ streak, days, onShare }: StreakStripProps) {
       </View>
       {current > 0 ? (
         <View style={styles.footer}>
-          <Text style={[styles.message, styles.text]}>❄️ {freeze}</Text>
+          <Icon name="snowflake" size={16} color={theme.textMuted} />
+          <Text style={[styles.message, styles.text]}>{freeze}</Text>
           {onShare ? (
             <Pressable
               onPress={onShare}
@@ -113,16 +118,6 @@ const useStyles = makeStyles((theme) => ({
   },
   pressed: {
     opacity: 0.7,
-  },
-  snowflake: {
-    width: 14,
-    height: 14,
-    fontSize: 11,
-    lineHeight: 14,
-    textAlign: 'center',
-  },
-  flame: {
-    fontSize: 28,
   },
   flameOut: {
     opacity: 0.35,

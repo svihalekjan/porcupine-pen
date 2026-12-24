@@ -4,6 +4,16 @@ import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'rea
 import type { Mode } from '@/core/packs';
 import type { ThemeId } from '@/services/storage';
 
+/** The same in every theme: outlined in the hedgehog's eye colour, they stand out on all of them. */
+const WEAR = {
+  red: '#D8433F',
+  gold: '#F5BC35',
+  blue: '#3F78A8',
+  purple: '#7A5AB8',
+  straw: '#E9CC83',
+  white: '#FFFFFF',
+};
+
 export interface Theme {
   readonly id: ThemeId;
   readonly name: string;
@@ -55,10 +65,12 @@ export interface Theme {
     readonly face: string;
     readonly eye: string;
     readonly eyeWhite: string;
-    /** Streak rewards it can wear. */
+    /** Two of the things it can wear; the others use `wear`. */
     readonly scarf: string;
     readonly crown: string;
   };
+  /** Colours of hats and other things the hedgehog wears. */
+  readonly wear: typeof WEAR;
 }
 
 /** The app icon's colours, the same in every theme. */
@@ -106,6 +118,7 @@ const MEADOW: Theme = {
   daily: { classic: ['#CB6F35', '#94471F'], twins: ['#5C8F55', '#38663F'] },
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  wear: WEAR,
 };
 
 const OCEAN: Theme = {
@@ -150,6 +163,7 @@ const OCEAN: Theme = {
   daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  wear: WEAR,
 };
 
 const NIGHT: Theme = {
@@ -195,6 +209,7 @@ const NIGHT: Theme = {
   daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
   onDaily: '#FFFFFF',
   porcupine: { body: '#A3BC99', face: '#FBF3DF', eye: '#1E2B20', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  wear: WEAR,
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -240,6 +255,7 @@ const CONTRAST: Theme = {
   daily: { classic: ['#003C9E', '#003C9E'], twins: ['#5A0091', '#5A0091'] },
   onDaily: '#FFFFFF',
   porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  wear: WEAR,
 };
 
 /** Soft pink and lilac; a reward for a 30-day streak. */
@@ -285,6 +301,7 @@ const BLOSSOM: Theme = {
   daily: { classic: ['#C2487A', '#8A2C55'], twins: ['#7A5AB8', '#4C3585'] },
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
+  wear: WEAR,
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {

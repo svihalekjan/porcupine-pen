@@ -5,6 +5,7 @@ import type { OutfitId } from '@/core/rewards';
 import { useTheme } from '@/constants/theme';
 
 import { ICON_PATHS } from './logoArt';
+import { Outfit } from './Outfit';
 
 /** What every porcupine in the app wears (the player's choice in Settings). */
 export const OutfitContext = createContext<OutfitId>('none');
@@ -56,21 +57,15 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: Porcup
   const wears = outfit ?? chosen;
   const { porcupine } = useTheme();
   const { quills, puffed, eye } = baby ? BABY : ADULT;
+  // A scarf goes behind the eyes and mouth, everything else on top.
+  const under = wears === 'scarf';
   const side = baby ? size * 0.8 : size;
   const line = { stroke: porcupine.eye, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
     <Svg width={side} height={side} viewBox="72 104 376 376">
       <Path d={mood === 'puffed' ? puffed : quills} fill={porcupine.body} />
       <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={porcupine.body} strokeWidth={8} strokeLinejoin="round" />
-      {wears === 'scarf' && (
-        // Around the neck, along the back of the face, with one end hanging down.
-        <Path
-          d="M262 216C222 226 200 268 200 316C200 356 212 392 230 420M206 366L164 422"
-          {...line}
-          stroke={porcupine.scarf}
-          strokeWidth={34}
-        />
-      )}
+      {under && <Outfit id={wears} />}
       {mood === 'calm' && <Circle cx={EYE.x} cy={EYE.y} r={eye} fill={porcupine.eye} />}
       {mood === 'puffed' && (
         <>
@@ -82,7 +77,7 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: Porcup
         <>
           {/* Closed eye, and a "Z" drawn as a path so it needs no font. */}
           <Path d={`M${EYE.x - 20} ${EYE.y}q20 20 40 0`} {...line} />
-          <Path d="M382 150h42l-42 50h42" {...line} stroke={porcupine.body} strokeWidth={15} />
+          <Path d="M408 112h30l-30 38h30" {...line} stroke={porcupine.body} strokeWidth={13} />
         </>
       )}
       {mood === 'happy' && (
@@ -91,15 +86,7 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: Porcup
           <Path d="M340 350q18 16 36 0" {...line} strokeWidth={10} />
         </>
       )}
-      {wears === 'crown' && (
-        <Path
-          d="M254 226L240 138L276 172L302 118L328 172L364 138L350 226Z"
-          fill={porcupine.crown}
-          stroke={porcupine.eye}
-          strokeWidth={9}
-          strokeLinejoin="round"
-        />
-      )}
+      {!under && <Outfit id={wears} />}
       <Circle cx={NOSE.x} cy={NOSE.y} r={NOSE.r} fill={porcupine.eye} />
     </Svg>
   );

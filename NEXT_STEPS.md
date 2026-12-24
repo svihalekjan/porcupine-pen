@@ -98,9 +98,8 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **3.4 Sound** [Go, S–M]. Soft place/mark/pen/win sounds with a settings toggle (`expo-audio`,
       included in Expo Go; clips made by `scripts/generate-sounds.ts`).
 - [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
-- [ ] **3.6 Replace the remaining emoji** [Go, S]. Calendar, flame, Academy, Statistics and Burrows on Home, the timer,
-      and any others in the app. Decide one by one: some need no image at all, just the text; the rest get a simple line
-      icon (`components/UI/Icon.tsx`), like the buttons under the board. The 🦔 and 🔥 in the shared text can stay.
+- [x] **3.6 Replace the remaining emoji** [Go, S]. Mostly plain text now; flame, snowflake and lock are line icons.
+      The 🦔 and 🔥 in the shared text stay.
 
 ### 4. Accessibility
 
@@ -126,7 +125,7 @@ support before they can produce levels.
 
 - [x] **6.1 Statistics screen** [Go, M]. Solved per mode/size/difficulty, best and average
       times, hint-free solves.
-- [ ] **6.2 Achievements** [Go, M]. "100 hard levels", "a week of hint-free dailies", etc.
+- [x] **6.2 Achievements** [Go, M]. Eleven goals, each unlocking an outfit or the Blossom theme (`core/rewards.ts`).
 
 ### 7. Launch & business
 

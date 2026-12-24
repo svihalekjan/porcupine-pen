@@ -36,7 +36,7 @@ const counts: string[] = [];
 
 for (const mode of MODE_LIST) {
   const quota = MODES[mode].quota;
-  for (const size of MODES[mode].packSizes) {
+  for (const size of [...MODES[mode].retiredSizes, ...MODES[mode].packSizes]) {
     const lists = POOL[`${mode}-${size}`];
     if (!lists) {
       problems.push(`${mode}-${size}: missing`);

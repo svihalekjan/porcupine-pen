@@ -14,6 +14,11 @@ export interface ModeInfo {
    * The largest boards take seconds to generate, so they are pack-only.
    */
   readonly endlessSizes: readonly number[];
+  /**
+   * Sizes no longer offered. Their ids still resolve, so solved levels keep
+   * counting and lessons can use these boards.
+   */
+  readonly retiredSizes: readonly number[];
 }
 
 export const MODES: Readonly<Record<Mode, ModeInfo>> = {
@@ -23,13 +28,17 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
     rule: 'One porcupine in every row, column and pen. They can’t touch, not even diagonally.',
     packSizes: [5, 6, 7, 8, 9, 10],
     endlessSizes: [5, 6, 7, 8, 9],
+    retiredSizes: [],
   },
   twins: {
     quota: 2,
     label: 'Twins',
     rule: 'A porcupine and its porcupette in every row, column and pen: two each. None may touch, not even diagonally.',
-    packSizes: [8, 9, 10],
-    endlessSizes: [8, 9],
+    // 8×8 has only two legal placements (mirror images), so every puzzle had the
+    // same answer. 9×9 has 664 and 10×10 146,510; 11×11 is too slow to generate.
+    packSizes: [9, 10],
+    endlessSizes: [9],
+    retiredSizes: [8],
   },
 };
 

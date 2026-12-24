@@ -4,22 +4,24 @@ import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 
 import { Mascot } from '@/components/UI/Mascot';
 import { formatDuration } from '@/core/format';
-import { DAILY } from '@/core/levelRegistry';
+import { dailySize } from '@/core/levelRegistry';
 import { MODES, type Mode } from '@/core/packs';
 import { makeStyles, useTheme } from '@/constants/theme';
 
 interface DailyCardProps {
   readonly mode: Mode;
+  /** Date key (YYYY-MM-DD) of the puzzle. */
+  readonly day: string;
   readonly bestMs: number | null;
   readonly started: boolean;
   readonly onPress: () => void;
 }
 
-/** One of today's puzzles: a colourful poster with the porcupine and a big call to action. */
-export function DailyCard({ mode, bestMs, started, onPress }: DailyCardProps) {
+/** One of a day's puzzles: a colourful poster with the porcupine and a big call to action. */
+export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProps) {
   const theme = useTheme();
   const styles = useStyles();
-  const { size } = DAILY[mode];
+  const size = dailySize(mode, day);
   const [from, to] = theme.daily[mode];
   const solved = bestMs !== null;
   const action = solved ? `✓ ${formatDuration(bestMs)}` : started ? 'Continue' : 'Play';

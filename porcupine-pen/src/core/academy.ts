@@ -363,7 +363,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'twins',
     title: 'Twins',
     summary: 'The same tricks with two porcupines per pen.',
-    outro: 'You’re ready for Twins! Switch to it on the home screen, and start with an easy 8×8.',
+    outro: 'You’re ready for Twins! Switch to it on the home screen, and start with an easy 9×9.',
     steps: [
       {
         levelId: 'twins-8-easy-14',

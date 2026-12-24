@@ -5,15 +5,16 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 ## Done so far
 
 - Classic (1 per pen) and Twins (2 per pen: porcupine + porcupette) modes
-- 25,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 8×8–10×10
+- 25,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9 and 10×10
+  (plus the retired Twins 8×8: only two solutions exist on that board)
   (except Twins 10×10 easy and medium: 300 each so far)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
 - Levels open one after the other; Endless opens after 100 levels of a size and difficulty
 - Porcupine Academy: seven interactive lessons, linked from hints
 - Shaded × tiles
-- Daily Classic 7×7 and Daily Twins 8×8 (both medium), 🔥 streak (either daily keeps it)
-- Endless with Easy / Medium / Hard (Classic 5–9, Twins 8–9)
+- Daily Classic 7×7 and Daily Twins 9×9 (both medium), 🔥 streak (either daily keeps it)
+- Endless with Easy / Medium / Hard (Classic 5–9, Twins 9)
 - Undo/redo, clear, hints, Auto-X, timer, best times, progress saving
 - Themes: Meadow, Ocean, Night, Contrast (high contrast, thicker pen borders)
 - Full pens glow (firmer haptic); porcupines hop one by one on a win before the win card opens

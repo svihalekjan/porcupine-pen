@@ -145,6 +145,7 @@ export default function CalendarScreen() {
                 <DailyCard
                   key={mode}
                   mode={mode}
+                  day={selected}
                   bestMs={progress.completed[id]?.bestMs ?? null}
                   started={progress.games[id]?.board.some((c) => c !== 'empty') ?? false}
                   onPress={() => navigation.openLevel(id)}

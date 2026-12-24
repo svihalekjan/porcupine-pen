@@ -25,7 +25,7 @@ import { boardWith, pensAreConnected, samePartition } from './helpers';
 
 describe('bundled level pool', () => {
   for (const mode of MODE_LIST) {
-    for (const size of MODES[mode].packSizes) {
+    for (const size of [...MODES[mode].retiredSizes, ...MODES[mode].packSizes]) {
       for (const difficulty of DIFFICULTIES) {
         test(`${mode} ${size}×${size} ${difficulty}: all levels decode; sample is valid`, () => {
           const list = POOL[`${mode}-${size}`]?.[difficulty];
@@ -85,6 +85,9 @@ describe('level ids', () => {
     const twinsDaily = resolveLevel('daily-twins-2026-12-22')!;
     assert.equal(twinsDaily.quota, 2);
     assert.equal(twinsDaily.size, 8);
+    assert.equal(resolveLevel('daily-twins-2026-12-24')!.size, 8, 'days before the switch keep their puzzle');
+    assert.equal(resolveLevel('daily-twins-2026-12-25')!.size, 9);
+    assert.equal(levelInfo('daily-twins-2026-12-25')!.size, 9);
     assert.equal(resolveLevel('daily-2026-12-22')!.size, 7);
   });
 

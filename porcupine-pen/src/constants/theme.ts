@@ -20,10 +20,8 @@ export interface Theme {
   /** Thick borders between pens and around the board. */
   readonly penBorder: string;
   readonly penBorderWidth: number;
-  /** The hedge in the logo, and its light leaves (null: none). */
-  readonly hedge: { readonly line: string; readonly leaf: string | null };
-  /** The "&" on that hedge. */
-  readonly onHedge: string;
+  /** The logo on Home: the icon's colours, then the name and its "&". */
+  readonly logo: Readonly<Record<'tile' | 'grid' | 'quills' | 'cream' | 'name' | 'and', string>>;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   readonly mark: string;
@@ -63,6 +61,9 @@ export interface Theme {
   };
 }
 
+/** The app icon's colours, the same in every theme. */
+const LOGO_ICON = { tile: '#86A57C', grid: '#A3BC99', quills: '#3E5641', cream: '#FBF3DF' } as const;
+
 const MEADOW: Theme = {
   id: 'meadow',
   name: 'Meadow',
@@ -76,8 +77,7 @@ const MEADOW: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#4A3B35',
   penBorderWidth: 3,
-  hedge: { line: '#35592F', leaf: '#7FAF5E' },
-  onHedge: '#FFFFFF',
+  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(74, 59, 53, 0.18)',
   mark: '#7D6E66',
   markShade: 'rgba(59, 47, 42, 0.11)',
@@ -121,8 +121,7 @@ const OCEAN: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#1F3340',
   penBorderWidth: 3,
-  hedge: { line: '#1C5148', leaf: '#63A892' },
-  onHedge: '#FFFFFF',
+  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(31, 51, 64, 0.16)',
   mark: '#4E6676',
   markShade: 'rgba(20, 40, 55, 0.11)',
@@ -166,8 +165,7 @@ const NIGHT: Theme = {
   onAccent: '#1A1410',
   penBorder: '#050407',
   penBorderWidth: 3,
-  hedge: { line: '#0B1D10', leaf: '#4F8A4F' },
-  onHedge: '#F1ECE6',
+  logo: { ...LOGO_ICON, name: '#FBF3DF', and: '#86A57C' },
   cellLine: 'rgba(0, 0, 0, 0.35)',
   mark: '#ECE6DE',
   markShade: 'rgba(0, 0, 0, 0.2)',
@@ -213,8 +211,7 @@ const CONTRAST: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#000000',
   penBorderWidth: 5,
-  hedge: { line: '#000000', leaf: null },
-  onHedge: '#FFFFFF',
+  logo: { ...LOGO_ICON, name: '#000000', and: '#000000' },
   cellLine: 'rgba(0, 0, 0, 0.55)',
   mark: '#000000',
   markShade: 'rgba(0, 0, 0, 0.08)',
@@ -259,8 +256,7 @@ const BLOSSOM: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#54304A',
   penBorderWidth: 3,
-  hedge: { line: '#33573F', leaf: '#F59BB9' },
-  onHedge: '#FFFFFF',
+  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(84, 48, 74, 0.18)',
   mark: '#7D5A70',
   markShade: 'rgba(67, 37, 58, 0.11)',

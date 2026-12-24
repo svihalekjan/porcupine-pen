@@ -71,8 +71,6 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.2 Porcupine Academy** [Go, M]. Seven lessons: the basics, Last spot, No room, Fence, Big fence,
       Follow-through and Twins (`core/academy.ts`). Hints link to the matching lesson. Possible later:
       practice puzzles per trick, a reward for finishing all lessons.
-- [ ] **1.4 Replay after a win** [Go, M]. Show the 2–3 key deductions that cracked the puzzle,
-      step through them on the board.
 
 ### 2. Daily & sharing (growth)
 

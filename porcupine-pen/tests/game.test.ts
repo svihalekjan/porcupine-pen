@@ -90,7 +90,7 @@ describe('reducer', () => {
         if (name) names.add(name.replace('spots', 'spot'));
       }
     }
-    assert.deepEqual([...names].sort(), ['Fence', 'Follow-through', 'Last spot', 'No room']);
+    assert.deepEqual([...names].sort(), ['Big fence', 'Fence', 'Follow-through', 'Last spot', 'No room']);
 
     const wrong = [...Array(36).keys()].find((cell) => !solution.includes(cell))!;
     const mistake = gameReducer(place(initialGameState(level), wrong), { type: 'hint', now: 0 });
@@ -140,6 +140,19 @@ describe('reducer', () => {
     const twinsSolution = solve(createPuzzle(twins), 1).firstSolution!;
     const solved = twinsSolution.reduce((s, cell) => place(s, cell), initialGameState(twins));
     assert.equal(solved.solved, true);
+  });
+});
+
+describe('pausing', () => {
+  test('the clock stops until the next move, and the hint stays', () => {
+    const moved = gameReducer(initialGameState(level), { type: 'tap', cell: 0, now: 1000 });
+    const hinted = gameReducer(moved, { type: 'hint', now: 3000 });
+    const paused = gameReducer(hinted, { type: 'pause', now: 5000 });
+    assert.equal(elapsedAt(paused, 90_000), 4000);
+    assert.equal(paused.hint, hinted.hint);
+    assert.equal(gameReducer(paused, { type: 'pause', now: 95_000 }), paused);
+    const back = gameReducer(paused, { type: 'tap', cell: 0, now: 100_000 });
+    assert.equal(elapsedAt(back, 101_000), 5000);
   });
 });
 

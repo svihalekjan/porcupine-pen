@@ -1,20 +1,24 @@
 import { excludedCells } from './assist';
-import type { GroupRef } from './explain';
+import type { Explanation, GroupRef } from './explain';
 import type { Board, CellIndex, Puzzle } from './types';
 
 /**
- * Porcupine Academy: short interactive lessons, one per technique that hints
- * name (see `techniqueName`). Every step is a position on a small bundled level
+ * Porcupine Academy: short interactive lessons: the rules, one per technique that
+ * hints name (see `techniqueName`), and Twins. Every step is a position on a small bundled level
  * plus the cells the player has to find. `tests/academy.test.ts` proves each
  * answer is right and complete, so change positions only together with the tests.
  */
-export type LessonId = 'last-spot' | 'no-room' | 'fence' | 'follow-through';
+export type LessonId = 'basics' | 'last-spot' | 'no-room' | 'fence' | 'big-fence' | 'follow-through' | 'twins';
 
 export interface LessonStep {
   /** Bundled level whose pens are used. */
   readonly levelId: string;
   /** Porcupines already on the board. */
   readonly porcupines: readonly CellIndex[];
+  /** Cells crossed out already. */
+  readonly marks?: readonly CellIndex[];
+  /** Don't show what the porcupines rule out, because that is the question. */
+  readonly hideMarks?: true;
   /** Rows, columns or pens to spotlight and outline. */
   readonly focus: readonly GroupRef[];
   /** Let the player search first: spotlight `focus` only after a wrong tap. */
@@ -41,6 +45,8 @@ export interface Lesson {
   readonly id: LessonId;
   readonly title: string;
   readonly summary: string;
+  /** Said when the lesson is finished. */
+  readonly outro: string;
   readonly steps: readonly LessonStep[];
 }
 
@@ -50,9 +56,66 @@ const column = (index: number): GroupRef => ({ kind: 'column', index });
 
 export const LESSONS: readonly Lesson[] = [
   {
+    id: 'basics',
+    title: 'The basics',
+    summary: 'New here? Learn the rules by playing.',
+    outro: 'Those are all the rules! Next, learn your first trick, or jump into a 5×5 puzzle.',
+    steps: [
+      {
+        levelId: 'classic-5-easy-13',
+        porcupines: [],
+        focus: [pen(3)],
+        showAnswer: true,
+        action: 'place',
+        targets: [17],
+        prompt: 'Each coloured area is a pen, and every pen needs one porcupine. The highlighted pen has just one cell. Tap it!',
+        nudge: 'Look for the outlined cell.',
+        done: 'Your first porcupine is home.',
+      },
+      {
+        levelId: 'classic-5-easy-13',
+        porcupines: [17],
+        focus: [],
+        showAnswer: true,
+        hideMarks: true,
+        action: 'cross',
+        targets: [11, 12, 13, 16, 18, 21, 22, 23],
+        prompt: 'Porcupines are prickly: they can’t touch, not even diagonally. Cross out all the cells around it. You can drag, too.',
+        nudge: 'Cross out the outlined cells around the porcupine.',
+        done: 'Nobody gets pricked now. A × means: no porcupine here.',
+      },
+      {
+        levelId: 'classic-5-easy-13',
+        porcupines: [17],
+        marks: [11, 12, 13, 16, 18, 21, 22, 23],
+        focus: [row(3), column(2)],
+        showAnswer: false,
+        hideMarks: true,
+        action: 'cross',
+        targets: [2, 7, 15, 19],
+        prompt: 'Every row and every column gets just one porcupine as well. Cross out what is left of its row and column.',
+        nudge: 'Look for cells without a × in the highlighted row and column.',
+        done: 'One porcupine rules out a lot of cells!',
+      },
+      {
+        levelId: 'classic-5-easy-13',
+        porcupines: [1, 8, 10, 17],
+        focus: [pen(4)],
+        searchFirst: true,
+        showAnswer: false,
+        action: 'place',
+        targets: [24],
+        prompt: 'Almost done: one porcupine is missing. Where does it go?',
+        nudge: 'Not there. The highlighted pen is still empty. Which cell has no ×?',
+        done: 'Solved! One in every row, column and pen, and none of them touch.',
+      },
+    ],
+  },
+  {
     id: 'last-spot',
     title: 'Last spot',
     summary: 'Only one place left? That’s where it goes.',
+    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Last spot”.',
     steps: [
       {
         levelId: 'classic-5-medium-340',
@@ -95,6 +158,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'no-room',
     title: 'No room',
     summary: 'Rule out cells that would leave a pen without space.',
+    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “No room”.',
     steps: [
       {
         levelId: 'classic-5-easy-4',
@@ -136,6 +200,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'fence',
     title: 'Fence',
     summary: 'Two pens can fill up two rows on their own.',
+    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Fence”.',
     steps: [
       {
         levelId: 'classic-5-easy-175',
@@ -174,9 +239,51 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
+    id: 'big-fence',
+    title: 'Big fence',
+    summary: 'Three pens can fill up three rows.',
+    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for a “Big fence”.',
+    steps: [
+      {
+        levelId: 'classic-6-hard-111',
+        porcupines: [],
+        focus: [pen(3), pen(4), pen(5)],
+        showAnswer: true,
+        action: 'cross',
+        targets: [18, 19],
+        prompt: 'A Fence works with three pens, too. These three lie completely in the bottom three rows and fill them. Cross out the outlined cells.',
+        nudge: 'Look for the outlined cells.',
+        done: 'Three pens, three rows: nobody else fits.',
+      },
+      {
+        levelId: 'classic-6-medium-14',
+        porcupines: [],
+        focus: [pen(0), pen(4), pen(5)],
+        showAnswer: false,
+        action: 'cross',
+        targets: [7, 8, 14],
+        prompt: 'Now with columns. The highlighted pens fill the first three columns. Cross out the three other cells there.',
+        nudge: 'Look in the first three columns, for cells outside the highlighted pens.',
+        done: 'Exactly! These are easy to miss, because three pens cover a lot of the board.',
+      },
+      {
+        levelId: 'classic-6-medium-34',
+        porcupines: [],
+        focus: [row(0), row(1), row(2)],
+        showAnswer: false,
+        action: 'cross',
+        targets: [12, 15, 16, 17],
+        prompt: 'Three pens lie completely in the highlighted rows. Which ones? Cross out the cells there that belong to other pens.',
+        nudge: 'That pen fits completely in the highlighted rows. Look for pens that also reach further down.',
+        done: 'Great eye! Look for big fences when small ones run out.',
+      },
+    ],
+  },
+  {
     id: 'follow-through',
     title: 'Follow-through',
     summary: 'Try it in your head and see what goes wrong.',
+    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Follow-through”.',
     steps: [
       {
         levelId: 'classic-5-easy-247',
@@ -252,7 +359,65 @@ export const LESSONS: readonly Lesson[] = [
       },
     ],
   },
+  {
+    id: 'twins',
+    title: 'Twins',
+    summary: 'The same tricks with two porcupines per pen.',
+    outro: 'You’re ready for Twins! Switch to it on the home screen, and start with an easy 8×8.',
+    steps: [
+      {
+        levelId: 'twins-8-easy-14',
+        porcupines: [44, 46],
+        focus: [row(5)],
+        showAnswer: true,
+        hideMarks: true,
+        action: 'cross',
+        targets: [40, 41, 42, 43, 45, 47],
+        prompt: 'In Twins, every row, column and pen holds two porcupines. This row has both, so it’s full. Cross out the rest of it.',
+        nudge: 'Cross out the outlined cells in the highlighted row.',
+        done: 'With just one porcupine, the row would still have space. Always count to two!',
+      },
+      {
+        levelId: 'twins-8-easy-14',
+        porcupines: [44, 46],
+        focus: [pen(5)],
+        showAnswer: false,
+        action: 'place',
+        targets: [34, 50],
+        prompt: 'The highlighted pen needs two porcupines, and it has exactly two open cells left. Fill both!',
+        nudge: 'Find the two cells without a × in the highlighted pen.',
+        done: 'Two at once! In Twins, two open cells can be last spots.',
+      },
+      {
+        levelId: 'twins-8-easy-34',
+        porcupines: [],
+        focus: [pen(5)],
+        showAnswer: false,
+        action: 'cross',
+        targets: [25, 41],
+        prompt: 'No room comes sooner, too: one free cell isn’t enough for two. Which two cells touch so much of this pen that only one cell would be left?',
+        nudge: 'The pen would still have two free cells. Try right beside its middle.',
+        done: 'Exactly. Two porcupines need more room, so you can rule out more.',
+      },
+    ],
+  },
 ];
+
+/** The lesson about the technique behind a hint. Null for hints that aren't a deduction. */
+export function lessonForHint(explanation: Explanation): LessonId | null {
+  switch (explanation.kind) {
+    case 'forced':
+      return 'last-spot';
+    case 'wouldBlock':
+      return 'no-room';
+    case 'pigeonhole':
+      return explanation.inner.length > 2 ? 'big-fence' : 'fence';
+    case 'chain':
+      return 'follow-through';
+    default:
+      return null;
+  }
+}
 
 export function lessonById(id: string): Lesson | null {
   return LESSONS.find((lesson) => lesson.id === id) ?? null;
@@ -283,7 +448,7 @@ export function stepFocus(step: LessonStep, state: StepState): readonly GroupRef
 
 /** What to do, in a few words. */
 export function stepTask({ action, targets }: LessonStep): string {
-  if (action === 'place') return 'Place a porcupine';
+  if (action === 'place') return targets.length === 1 ? 'Place a porcupine' : `Place ${targets.length} porcupines`;
   if (action === 'takeBack') return 'Take back a porcupine';
   return targets.length === 1 ? 'Cross out 1 cell' : `Cross out ${targets.length} cells`;
 }
@@ -297,14 +462,27 @@ export function stepBoard(puzzle: Puzzle, step: LessonStep, state: StepState): B
       if (step.action === 'place') return 'porcupine';
       return 'marked';
     }
+    if (step.marks?.includes(cell)) return 'marked';
     return porcupines.has(cell) ? 'porcupine' : 'empty';
   });
+}
+
+/** Cells to show with a soft ×, as Auto-X does. */
+export function stepAutoMarks(puzzle: Puzzle, step: LessonStep, state: StepState): ReadonlySet<CellIndex> {
+  return step.hideMarks ? new Set() : excludedCells(puzzle, stepBoard(puzzle, step, state));
+}
+
+/** Handles a drag: crosses out the answers it passes. Other cells don't count as mistakes. */
+export function dragStep(step: LessonStep, state: StepState, cells: readonly CellIndex[]): StepState {
+  if (step.action !== 'cross') return state;
+  const hits = cells.filter((cell) => step.targets.includes(cell) && !state.found.includes(cell));
+  return hits.length === 0 ? state : { ...state, found: [...state.found, ...hits], lastTap: 'right' };
 }
 
 /** Handles a tap. Taps on a finished step, or on a cell already found, change nothing. */
 export function tapStep(puzzle: Puzzle, step: LessonStep, state: StepState, cell: CellIndex): StepState {
   if (isStepDone(step, state) || state.found.includes(cell)) return state;
   if (step.targets.includes(cell)) return { ...state, found: [...state.found, cell], lastTap: 'right' };
-  const ruledOut = excludedCells(puzzle, stepBoard(puzzle, step, state)).has(cell);
+  const ruledOut = !!step.marks?.includes(cell) || stepAutoMarks(puzzle, step, state).has(cell);
   return { ...state, misses: state.misses + 1, lastTap: ruledOut ? 'ruledOut' : 'wrong' };
 }

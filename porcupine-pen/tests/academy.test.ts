@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { isStepDone, LESSONS, NEW_STEP, stepBoard, stepFocus, tapStep, type LessonStep } from '@/core/academy';
+import { dragStep, isStepDone, lessonById, lessonForHint, LESSONS, NEW_STEP, stepBoard, stepFocus, tapStep, type LessonStep } from '@/core/academy';
 import { excludedCells } from '@/core/assist';
 import { groupCells, type GroupRef } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
@@ -65,19 +65,25 @@ describe('academy lessons', () => {
     }
   });
 
-  test('Fence: exactly one pair of pens fills those lines; the answers are the rest of them', () => {
-    for (const step of stepsOf('fence')) {
+  test('Fence: exactly one set of pens (two, or three for a big fence) fills those lines; the answers are the rest of them', () => {
+    const cases = [
+      ...stepsOf('fence').map((step) => ({ step, count: 2 })),
+      ...stepsOf('big-fence').map((step) => ({ step, count: 3 })),
+    ];
+    for (const { step, count } of cases) {
       const puzzle = puzzleOf(step);
+      const penSets = Array.from({ length: 2 ** puzzle.size }, (_, bits) =>
+        Array.from({ length: puzzle.size }, (_, k) => k).filter((k) => bits & (1 << k)),
+      ).filter((pens) => pens.length > 0 && pens.length <= count);
       const fences: { pens: number[]; rest: number[] }[] = [];
       for (const lineOf of [puzzle.rowOf, puzzle.colOf]) {
-        for (let a = 0; a < puzzle.size; a++) {
-          for (let b = a + 1; b < puzzle.size; b++) {
-            const inner = [a, b].flatMap((index) => groupCells(puzzle, { kind: 'pen', index }));
-            const lines = new Set(inner.map((c) => lineOf[c]));
-            if (lines.size !== 2) continue;
-            const rest = lineOf.flatMap((l, c) => (lines.has(l) && !inner.includes(c) ? [c] : []));
-            fences.push({ pens: [a, b], rest });
-          }
+        for (const pens of penSets) {
+          const inner = pens.flatMap((index) => groupCells(puzzle, { kind: 'pen', index }));
+          const lines = new Set(inner.map((c) => lineOf[c]));
+          if (lines.size !== pens.length) continue;
+          if (count === 3) assert.equal(pens.length, 3, `${step.levelId}: no smaller fence would do`);
+          if (pens.length !== count) continue;
+          fences.push({ pens, rest: lineOf.flatMap((l, c) => (lines.has(l) && !inner.includes(c) ? [c] : [])) });
         }
       }
       const match = fences.filter((f) => String(f.rest) === String(step.targets));
@@ -120,7 +126,8 @@ describe('academy lessons', () => {
       const wrong = Array.from({ length: puzzle.cellCount }, (_, c) => c).find((c) => !step.targets.includes(c))!;
       let state = tapStep(puzzle, step, NEW_STEP, wrong);
       assert.equal(state.misses, 1);
-      assert.deepEqual(stepBoard(puzzle, step, state), boardWith(puzzle.cellCount, step.porcupines));
+      const start = boardWith(puzzle.cellCount, step.porcupines).map((c, i) => (step.marks?.includes(i) ? 'marked' : c));
+      assert.deepEqual(stepBoard(puzzle, step, state), start);
       for (const cell of step.targets) {
         assert.equal(isStepDone(step, state), false);
         state = tapStep(puzzle, step, state, cell);
@@ -141,5 +148,58 @@ describe('academy lessons', () => {
       assert.equal(stepFocus(step, NEW_STEP).length > 0, !step.searchFirst && step.focus.length > 0);
       assert.deepEqual(stepFocus(step, { ...NEW_STEP, found: step.targets }), []);
     }
+  });
+
+  test('The basics: touching cells, then the rest of the row and column, then the last porcupine', () => {
+    const [first, touching, lines, last] = stepsOf('basics');
+    const puzzle = puzzleOf(first);
+    assert.deepEqual(groupCells(puzzle, first.focus[0]), first.targets, 'a pen with a single cell');
+    const [p] = first.targets;
+    const all = Array.from({ length: puzzle.cellCount }, (_, c) => c).filter((c) => c !== p);
+    const near = all.filter(
+      (c) => Math.abs(puzzle.rowOf[c] - puzzle.rowOf[p]) <= 1 && Math.abs(puzzle.colOf[c] - puzzle.colOf[p]) <= 1,
+    );
+    assert.deepEqual(touching.targets, near);
+    assert.deepEqual(lines.marks, near);
+    const inLine = all.filter((c) => puzzle.rowOf[c] === puzzle.rowOf[p] || puzzle.colOf[c] === puzzle.colOf[p]);
+    assert.deepEqual(lines.targets, inLine.filter((c) => !near.includes(c)));
+    assert.deepEqual(sorted([...last.porcupines, ...last.targets]), sorted(solve(puzzle, 1).firstSolution!));
+    assert.deepEqual(open(puzzle, last.porcupines, last.focus[0]), last.targets);
+  });
+
+  test('Twins: a full row, two last spots, and a pen that needs room for two', () => {
+    const [full, spots, room] = stepsOf('twins');
+    const puzzle = puzzleOf(full);
+    assert.equal(puzzle.quota, 2);
+    assert.deepEqual(sorted([...full.porcupines, ...full.targets]), groupCells(puzzle, full.focus[0]));
+    assert.deepEqual(open(puzzle, spots.porcupines, spots.focus[0]), spots.targets);
+
+    const other = puzzleOf(room);
+    const inside = groupCells(other, room.focus[0]);
+    const outside = Array.from({ length: other.cellCount }, (_, c) => c).filter((c) => !inside.includes(c));
+    const left = (c: number) => open(other, [c], room.focus[0]);
+    assert.deepEqual(outside.filter((c) => left(c).length < 2), room.targets);
+    // No other cell is an answer for a subtler reason: two that don't touch always remain.
+    for (const c of outside.filter((x) => !room.targets.includes(x))) {
+      assert.ok(left(c).some((a) => open(other, [c, a], room.focus[0]).length > 0), `cell ${c}`);
+    }
+  });
+
+  test('dragging crosses out answers and never counts as a mistake', () => {
+    const [place, cross] = stepsOf('basics');
+    const state = dragStep(cross, NEW_STEP, [10, 11, 12]);
+    assert.deepEqual(state.found, [11, 12]);
+    assert.equal(state.misses, 0);
+    assert.equal(dragStep(cross, state, [10, 11]), state);
+    assert.equal(dragStep(place, NEW_STEP, place.targets), NEW_STEP);
+  });
+
+  test('hints link to the lesson about their technique', () => {
+    const pens = (n: number) => Array.from({ length: n }, (_, index) => ({ kind: 'pen' as const, index }));
+    const fence = (n: number) => lessonForHint({ kind: 'pigeonhole', inner: pens(n), outer: pens(n), targets: [1] });
+    assert.equal(fence(2), 'fence');
+    assert.equal(fence(3), 'big-fence');
+    assert.equal(lessonForHint({ kind: 'reveal', cell: 1 }), null);
+    for (const lesson of ['last-spot', 'no-room', 'fence', 'big-fence', 'follow-through']) assert.ok(lessonById(lesson));
   });
 });

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Grid } from '@/components/Board/Grid';
@@ -7,6 +7,7 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
+import { lessonForHint } from '@/core/academy';
 import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
 import { DAILY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
@@ -147,6 +148,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     };
   }
 
+  const hintLesson = state.hint && lessonForHint(state.hint.explanation);
   const technique = state.hint && techniqueName(state.hint.explanation);
   const status = state.hint
     ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
@@ -198,12 +200,27 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           onToggleAutoX={() => actions.updateSettings({ autoX: !settings.autoX })}
         />
 
-        <Text
-          style={[styles.status, state.hint && styles.statusHint, state.solved && styles.statusSolved]}
-          accessibilityLiveRegion="polite">
-          {technique ? <Text style={styles.technique}>{technique}: </Text> : null}
-          {status}
-        </Text>
+        {hintLesson ? (
+          <Pressable
+            onPress={() => {
+              actions.pause();
+              navigation.openLessonFromHint(hintLesson);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={`${technique}: learn this trick`}
+            hitSlop={6}
+            style={({ pressed }) => [styles.learn, pressed && styles.pressed]}>
+            <Text style={styles.learnLabel}>🎓 {technique}: learn this trick ›</Text>
+          </Pressable>
+        ) : null}
+        {/* Scrolls when a long hint doesn't fit a small phone. */}
+        <ScrollView style={styles.statusArea}>
+          <Text
+            style={[styles.status, state.hint && styles.statusHint, state.solved && styles.statusSolved]}
+            accessibilityLiveRegion="polite">
+            {status}
+          </Text>
+        </ScrollView>
       </View>
 
       <WinModal
@@ -250,6 +267,11 @@ const useStyles = makeStyles((theme) => ({
     gap: Spacing.md,
     paddingTop: Spacing.sm,
   },
+  statusArea: {
+    alignSelf: 'stretch',
+    flexGrow: 0,
+    flexShrink: 1,
+  },
   status: {
     fontSize: 15,
     lineHeight: 21,
@@ -260,8 +282,20 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hintText,
     fontWeight: '600',
   },
-  technique: {
-    fontWeight: '900',
+  learn: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.md,
+    borderRadius: 18,
+    backgroundColor: theme.well,
+  },
+  learnLabel: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: theme.text,
+  },
+  pressed: {
+    opacity: 0.6,
   },
   statusSolved: {
     color: theme.success,

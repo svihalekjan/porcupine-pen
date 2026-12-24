@@ -72,6 +72,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `rewards.ts`: streak rewards (scarf 7, Blossom theme 30, crown 100 days). Unlocked by the best streak, derived,
     never stored; only the choice is saved (`settings.theme`, `settings.outfit`).
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
+    `lessonForHint` links hints to lessons.
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).

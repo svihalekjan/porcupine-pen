@@ -98,6 +98,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **3.4 Sound** [Go, S–M]. Soft place/mark/pen/win sounds with a settings toggle (`expo-audio`,
       included in Expo Go; clips made by `scripts/generate-sounds.ts`).
 - [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
+- [ ] **3.6 Replace the remaining emoji** [Go, S]. Calendar, flame, Academy, Statistics and Burrows on Home, the timer,
+      and any others in the app. Decide one by one: some need no image at all, just the text; the rest get a simple line
+      icon (`components/UI/Icon.tsx`), like the buttons under the board. The 🦔 and 🔥 in the shared text can stay.
 
 ### 4. Accessibility
 

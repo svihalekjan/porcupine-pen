@@ -35,6 +35,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 | `npm test` | unit tests (`tests/*.test.ts`, Node's test runner + tsx); includes a sampled check of the level pool |
 | `npm run validate-pool` | fully re-check every bundled level (~1 min) |
 | `npm run generate-pool` | fill the level lists up to 1000 (append-only; hours of CPU for Twins 10×10; parallel, resumable). `-- --cap twins-10-easy=300,…` stops lists early |
+| `npm run generate-dailies` | pre-compute dailies up to `LAST_DAY` (append-only, under a minute) |
 | `npx expo install <pkg>` | add a dependency (never plain `npm install`); must be Expo Go-compatible |
 | `npx expo start --web` | run in a browser to check UI (also regenerates typed-route types) |
 
@@ -101,18 +102,21 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
   the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
   Open changed screens in a browser (`npx expo start --web`) before a PR.
-- **Determinism.** Daily puzzles and saved endless puzzles are rebuilt from their id. Any change
+- **Dailies.** `src/core/pool/dailies.ts` holds 18 months of dailies (2026-12-22 to 2028-06-21); after that they repeat
+  (Twins from the first 9×9 day). Never change published days. To add more, move `LAST_DAY` in
+  `scripts/generate-dailies.ts` before the repeats start, as a longer list changes the repeated days.
+- **Determinism.** Saved endless puzzles are rebuilt from their id. Any change
   to the generator, solver order, PRNG or grader thresholds can change those layouts.
   `tests/levels.test.ts` pins reference layouts; if they fail, the change alters existing
   puzzles. Only update the references deliberately.
 - **Twins sizes.** 8×8 has only two legal placements, so it is retired (`retiredSizes` in `packs.ts`): not offered,
-  but its ids still resolve for solved levels, lessons and dailies before 2026-12-25 (`dailySize`). Keep its pool file.
+  but its ids still resolve for solved levels, lessons and the dailies before 2026-12-25. Keep its pool file.
 - **Level pool.** `src/core/pool/*` is generated; don't hand-edit it. Never reorder or replace
   existing levels: players' progress is stored by level number. Changing the grader thresholds
   would make `validate-pool` fail (shipped labels no longer match), which is intended. To add
   levels, extend the generator script so existing entries stay put. `generate-pool` keeps its
   work in `porcupine-pen/.pool-work/` (git-ignored) and resumes if interrupted.
-- **Performance.** Generation runs on the phone for daily/endless levels. 10×10 takes seconds,
+- **Performance.** Generation runs on the phone for endless levels only. 10×10 takes seconds,
   so it is pack-only; Endless offers Classic 5–9 and Twins 9. The play screen shows a
   spinner while generating. Keep it that way.
 - **Saved data.** `services/storage.ts` parses stored JSON defensively and migrates old ids.

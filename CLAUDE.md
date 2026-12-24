@@ -99,6 +99,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   leaves rustle on a win; colours in `theme.hedge`, plain lines in Contrast; memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop, `UI/Logo` is the name on Home;
   it wears the chosen outfit everywhere through `OutfitContext`.
+- App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in
+  `assets/icon-source.svg` (`assets/expo.icon` is the unused Expo placeholder). Expo Go doesn't show them all.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
   1000-tile grid), `play/[id].tsx`,
   `calendar.tsx` (daily archive from `FIRST_DAILY`), `academy/` (lesson list and player), `stats.tsx`, `burrows.tsx` (trial levels). The game

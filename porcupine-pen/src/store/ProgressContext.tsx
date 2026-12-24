@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { isLateDaily } from '@/core/streak';
+import { addRecent } from '@/core/resume';
 import { newRewards, type Reward } from '@/core/rewards';
 import type { LevelDefinition } from '@/core/types';
 import { progressRepository } from '@/services/deviceStorage';
@@ -108,7 +109,12 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
       news,
       flush,
       saveGame: (levelId, game) =>
-        update((prev) => ({ ...prev, games: { ...prev.games, [levelId]: game } })),
+        update((prev) => ({
+          ...prev,
+          games: { ...prev.games, [levelId]: game },
+          // Only looking at a puzzle doesn't make it the one to continue.
+          recent: game.board.every((cell) => cell === 'empty') ? prev.recent : addRecent(prev.recent, levelId),
+        })),
       recordWin: (level, timeMs, hintsUsed) =>
         achieve(level.id, (prev) => {
           const info = levelInfo(level.id);
@@ -119,6 +125,7 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
             const { [level.id]: _finished, ...games } = prev.games;
             return {
               ...prev,
+              recent: addRecent(prev.recent, level.id),
               games,
               endless: {
                 ...prev.endless,
@@ -137,6 +144,7 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           const late = previous ? previous.late : isLateDaily(level.id, new Date()) || undefined;
           return {
             ...prev,
+            recent: addRecent(prev.recent, level.id),
             completed: {
               ...prev.completed,
               [level.id]: { ...best, completedAt: Date.now(), ...(noHints && { noHints: true as const }), ...(late && { late }) },

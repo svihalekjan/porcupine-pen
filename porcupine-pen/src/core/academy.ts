@@ -68,7 +68,7 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: true,
         action: 'place',
         targets: [17],
-        prompt: 'Hedges split the board into gardens, and every garden needs one hedgehog. The highlighted garden has just one cell. Tap it!',
+        prompt: 'Each coloured area is a garden, and every garden needs one hedgehog. The highlighted garden has just one cell. Tap it!',
         nudge: 'Look for the outlined cell.',
         done: 'Your first hedgehog is home.',
       },

@@ -17,12 +17,12 @@ export interface Theme {
   readonly accent: string;
   /** Text and icons on top of `accent`. */
   readonly onAccent: string;
-  /** Outlines of pen-like tiles and the tunnels of burrows. */
+  /** Thick borders between pens and around the board. */
   readonly penBorder: string;
   readonly penBorderWidth: number;
-  /** The hedges between pens: solid line and light leaves (null: plain lines, for the clearest borders). */
+  /** The hedge in the logo, and its light leaves (null: none). */
   readonly hedge: { readonly line: string; readonly leaf: string | null };
-  /** Text on a hedge. */
+  /** The "&" on that hedge. */
   readonly onHedge: string;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
@@ -75,7 +75,7 @@ const MEADOW: Theme = {
   accent: '#B5683A',
   onAccent: '#FFFFFF',
   penBorder: '#4A3B35',
-  penBorderWidth: 4,
+  penBorderWidth: 3,
   hedge: { line: '#35592F', leaf: '#7FAF5E' },
   onHedge: '#FFFFFF',
   cellLine: 'rgba(74, 59, 53, 0.18)',
@@ -120,7 +120,7 @@ const OCEAN: Theme = {
   accent: '#2F7A9A',
   onAccent: '#FFFFFF',
   penBorder: '#1F3340',
-  penBorderWidth: 4,
+  penBorderWidth: 3,
   hedge: { line: '#1C5148', leaf: '#63A892' },
   onHedge: '#FFFFFF',
   cellLine: 'rgba(31, 51, 64, 0.16)',
@@ -165,7 +165,7 @@ const NIGHT: Theme = {
   accent: '#E0915C',
   onAccent: '#1A1410',
   penBorder: '#050407',
-  penBorderWidth: 4,
+  penBorderWidth: 3,
   hedge: { line: '#0B1D10', leaf: '#4F8A4F' },
   onHedge: '#F1ECE6',
   cellLine: 'rgba(0, 0, 0, 0.35)',
@@ -258,7 +258,7 @@ const BLOSSOM: Theme = {
   accent: '#B03A6B',
   onAccent: '#FFFFFF',
   penBorder: '#54304A',
-  penBorderWidth: 4,
+  penBorderWidth: 3,
   hedge: { line: '#33573F', leaf: '#F59BB9' },
   onHedge: '#FFFFFF',
   cellLine: 'rgba(84, 48, 74, 0.18)',

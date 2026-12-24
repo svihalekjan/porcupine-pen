@@ -5,7 +5,7 @@ row, column and coloured garden holds its quota and none touch, not even diagona
 **Classic** = 1 per row/column/garden, **Twins** = 2 (a hedgehog and its hoglet).
 
 **Names.** The game was first called Porcupine Pen. Everything the player reads or hears says *hedgehog*, *hoglet*,
-*garden*, *hedge* (border, and the tricks Hedge / Big hedge) and *Hedgehog Academy*. The code (and this file, below)
+*garden*, *hedge* (the tricks Hedge / Big hedge) and *Hedgehog Academy*. The code (and this file, below)
 still says porcupine, porcupette, pen, fence. Never rename the storage key, the saved cell state `'porcupine'`, lesson
 ids or the Expo `slug`/`scheme`/project folder: saved progress and EAS Update depend on them.
 
@@ -95,8 +95,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and **Blossom** (streak reward). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
-  under the cells; `winWave.ts` times the win animation; `HedgeLayer` draws the pen borders as hedges over the cells, whose
-  leaves rustle on a win; colours in `theme.hedge`, plain lines in Contrast; memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
+  under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
+  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop, `UI/Logo` is the name on Home;
   it wears the chosen outfit everywhere through `OutfitContext`.
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

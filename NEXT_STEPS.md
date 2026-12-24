@@ -40,7 +40,7 @@ These couldn't be tested in the browser:
 - [ ] **Haptics** on placing a porcupine and on solving.
 - [ ] **Difficulty feel:** do Easy / Medium / Hard match how hard levels actually feel? The
       thresholds are in `difficultyOf` in `src/core/grader.ts`. Changing them invalidates the
-      bundled pool's labels and changes daily/endless layouts (see CLAUDE.md).
+      bundled pool's labels and changes endless layouts (see CLAUDE.md).
 - [ ] **Shaded × tiles:** all crossed-out cells share one light overlay (no shadow, after feedback).
       Clear enough in every theme on a real screen?
 - [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
@@ -59,7 +59,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 2.6 Pre-computed dailies (before other people start playing).
+**Suggested next:** 5.4 Fill Twins 10×10, or pick from sections 1–3 below.
 
 ### 1. Teaching (our main edge)
 
@@ -84,16 +84,12 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
       `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
 - [x] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
-      Daily ids are already date-based, so past dailies rebuild for free.
+      Daily ids are date-based, so past dailies can always be opened.
 - [x] **2.4 Streak rewards** [Go, S]. Scarf at 7, Blossom theme at 30, crown at 100 days (best streak).
 - [ ] **2.5 Friend leaderboards** [Build, L]. Compare daily times via share codes; needs a backend.
-- [ ] **2.6 Pre-computed dailies** [Go, M]. Ship every daily (Classic and Twins) as ready-made data, so everyone
-      has the same puzzle on the same day. Today each phone generates it from the date: that matches only
-      while all phones run the same generator, so an update to it (or an old app version) could
-      change a day's puzzle. Also opens dailies instantly.
-      - Script like `generate-pool`: a few years ahead, append-only, in the pool's encoding.
-      - Days already published (from `FIRST_DAILY`) must keep exactly their current puzzles.
-      - Past the last bundled day, fall back to today's generator; a test should warn well before that.
+- [x] **2.6 Pre-computed dailies** [Go, M]. 18 months of dailies ship with the app (Dec 22, 2026 to June 21, 2028)
+      and then repeat, so everyone has the same puzzle on the same day whatever their app version.
+      To add more, see `scripts/generate-dailies.ts`; do it before the repeats start.
 
 ### 3. Feel & polish
 

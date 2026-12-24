@@ -2,9 +2,9 @@
  * Level data and generation: the shipped packs, ids, and determinism.
  *
  * The reference layouts below pin the generator. If one of these tests fails
- * after a generator change, every device would get a different daily puzzle
- * and saved endless boards would no longer match their layout. Only update
- * the references if that is intended.
+ * after a generator change, saved endless boards would no longer match their
+ * layout. Only update the references if that is intended. Dailies are bundled;
+ * their references must never change.
  */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
@@ -12,10 +12,11 @@ import { describe, test } from 'node:test';
 import { canonicalKey, decodeRegions, encodedLength, encodeRegions } from '@/core/codec';
 import { generateLevel } from '@/core/generator';
 import { gradePuzzle } from '@/core/grader';
-import { dailyLevelId, isInstant, levelCount, levelInfo, migrateLevelId, resolveLevel } from '@/core/levelRegistry';
+import { DAILY_DIFFICULTY, dailyIdForDay, dailyLevelId, dateKey, isInstant, levelCount, levelInfo, migrateLevelId, resolveLevel } from '@/core/levelRegistry';
 import { LEGACY_PACK_DATA } from '@/core/legacyPackData';
 import { DIFFICULTIES, LEVELS_PER_LIST, MODE_LIST, MODES, packLevelId } from '@/core/packs';
 import { POOL } from '@/core/pool';
+import { DAILY_BLOCKS } from '@/core/pool/dailies';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import type { Quota } from '@/core/types';
@@ -102,16 +103,61 @@ describe('level ids', () => {
     }
   });
 
-  test('packs are instant; uncached generated levels are not', () => {
+  test('packs and dailies are instant; uncached generated levels are not', () => {
     assert.equal(isInstant('classic-5-easy-1000'), true);
-    assert.equal(isInstant('daily-twins-2031-01-01'), false);
+    assert.equal(isInstant('daily-twins-2031-01-01'), true);
+    assert.equal(isInstant('endless-classic-7-easy-99'), false);
   });
+});
+
+describe('daily puzzles', () => {
+  /** The date key `days` after `key`. */
+  const plusDays = (key: string, days: number) => {
+    const [y, m, d] = key.split('-').map(Number);
+    return dateKey(new Date(y, m - 1, d + days));
+  };
+
+  for (const mode of MODE_LIST) {
+    test(`${mode}: every bundled day is a valid ${DAILY_DIFFICULTY} puzzle`, () => {
+      for (const { from, size, levels } of DAILY_BLOCKS[mode]) {
+        const count = levels.length / encodedLength(size);
+        assert.ok(Number.isInteger(count));
+        for (let i = 0; i < count; i++) {
+          const id = dailyIdForDay(mode, plusDays(from, i));
+          const level = resolveLevel(id);
+          assert.ok(level && level.size === size, id);
+          assert.equal(new Set(level.regions).size, size, id);
+          const puzzle = createPuzzle(level);
+          assert.equal(solve(puzzle, 2).count, 1, `${id} has exactly one solution`);
+          assert.equal(gradePuzzle(puzzle), DAILY_DIFFICULTY, id);
+        }
+      }
+    });
+  }
+
+  test('after the last bundled day they repeat, skipping the old 8×8 Twins', () => {
+    const regionsOn = (id: string) => resolveLevel(id)!.regions;
+    assert.deepEqual(regionsOn('daily-2028-06-22'), regionsOn('daily-2026-12-22'));
+    assert.deepEqual(regionsOn('daily-2028-06-23'), regionsOn('daily-2026-12-23'));
+    assert.deepEqual(regionsOn('daily-twins-2028-06-22'), regionsOn('daily-twins-2026-12-25'));
+    assert.notDeepEqual(regionsOn('daily-2028-06-21'), regionsOn('daily-2028-06-22'));
+    assert.equal(resolveLevel('daily-twins-2035-03-01')!.size, 9);
+  });
+
+  // Published puzzles, as phones generated them before they were bundled (pens may be numbered differently).
+  const published: [id: string, regions: string][] = [
+    ['daily-2026-12-22', '0111111023331122331112553341555364655536465553666'],
+    ['daily-twins-2026-12-22', '2000001120003031200333312244433124444441555555417556666677777777'],
+  ];
+  for (const [id, regions] of published) {
+    test(`${id} never changes`, () => {
+      assert.ok(samePartition(resolveLevel(id)!.regions, [...regions].map(Number)));
+    });
+  }
 });
 
 describe('determinism (reference layouts)', () => {
   const references: [id: string, regions: string, difficulty: string | null][] = [
-    ['daily-2026-12-22', '0111111023331122331112553341555364655536465553666', 'medium'],
-    ['daily-twins-2026-12-22', '2000001120003031200333312244433124444441555555417556666677777777', 'medium'],
     ['endless-6-123456789', '111200112223111233444443444443544443', null],
     ['endless-classic-7-hard-42', '0002111002222133322663432266544466655666665666666', 'hard'],
     ['endless-twins-8-easy-7', '0011123300011233000112330441123344461553444655536666677766677777', 'easy'],

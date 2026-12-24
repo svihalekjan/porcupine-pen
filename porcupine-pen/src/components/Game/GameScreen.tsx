@@ -9,7 +9,7 @@ import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { lessonForHint } from '@/core/academy';
 import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
-import { DAILY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
+import { DAILY_DIFFICULTY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import { rewardEarnedBy } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
@@ -71,7 +71,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     ? nextChallenge({
         mode,
         size: info.size,
-        difficulty: info.difficulty ?? info.endlessDifficulty ?? DAILY[mode].difficulty,
+        difficulty: info.difficulty ?? info.endlessDifficulty ?? DAILY_DIFFICULTY,
       })
     : null;
 

@@ -2,13 +2,14 @@ import { decodeRegions, encodedLength } from './codec';
 import { generateLevel } from './generator';
 import { DIFFICULTIES, MODES, packLevelId, type Mode } from './packs';
 import { POOL } from './pool';
-import { seedFromString } from './prng';
+import { DAILY_BLOCKS, type DailyBlock } from './pool/dailies';
 import type { Difficulty, LevelDefinition } from './types';
 
 /**
  * Every level is addressed by a string id, and the layout is rebuilt from that
  * id on demand. Generated levels are therefore never stored: the id alone is
- * enough, and every device builds the same layout from it.
+ * enough, and every device builds the same layout from it. Bundled levels and
+ * dailies are looked up in src/core/pool/, endless ones are generated.
  *
  *   classic-6-easy-12                     level 12 of the Classic 6×6 easy list
  *   twins-9-hard-3                        level 3 of the Twins 9×9 hard list
@@ -21,18 +22,7 @@ import type { Difficulty, LevelDefinition } from './types';
  */
 export type LevelKind = 'pack' | 'daily' | 'endless';
 
-export interface DailyConfig {
-  readonly size: number;
-  readonly difficulty: Difficulty;
-}
-
-export const DAILY: Readonly<Record<Mode, DailyConfig>> = {
-  classic: { size: 7, difficulty: 'medium' },
-  twins: { size: 9, difficulty: 'medium' },
-};
-
-/** Daily Twins were 8×8 before this day; those days keep their puzzles. */
-const TWINS_9_FROM = '2026-12-25';
+export const DAILY_DIFFICULTY: Difficulty = 'medium';
 
 const PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,4})$/;
 /** The earlier 30-level packs: levels 1–10 easy, 11–20 medium, 21–30 hard. */
@@ -65,9 +55,29 @@ export function dailyIdForDay(mode: Mode, key: string): string {
   return mode === 'classic' ? `daily-${key}` : `daily-${mode}-${key}`;
 }
 
-/** Board size of the daily for a date key (they sort like dates). */
+/** The bundled dailies a day belongs to; the first ones for days before `FIRST_DAILY`. */
+function dailyBlock(mode: Mode, key: string): DailyBlock {
+  const blocks = DAILY_BLOCKS[mode];
+  // Date keys sort like dates.
+  return blocks.filter((block) => block.from <= key).pop() ?? blocks[0];
+}
+
+/** Board size of the daily for a date key. */
 export function dailySize(mode: Mode, key: string): number {
-  return mode === 'twins' && key < TWINS_9_FROM ? 8 : DAILY[mode].size;
+  return dailyBlock(mode, key).size;
+}
+
+/**
+ * The bundled daily layout for a date key. After the last bundled day, the
+ * puzzles repeat from the start of their block.
+ */
+function dailyRegions(mode: Mode, key: string): number[] | null {
+  const { from, size, levels } = dailyBlock(mode, key);
+  const width = encodedLength(size);
+  const count = levels.length / width;
+  const day = dayNumber(key) - dayNumber(from);
+  const n = ((day % count) + count) % count;
+  return decodeRegions(levels.slice(n * width, (n + 1) * width), size);
 }
 
 export function dailyLevelId(mode: Mode, date: Date): string {
@@ -164,15 +174,15 @@ export function formatDayLabel(key: string): string {
 const cache = new Map<string, LevelDefinition | null>();
 
 /**
- * True when `resolveLevel` will return immediately: pack levels (pre-built
- * data), invalid ids and anything already built. Daily and endless levels are
+ * True when `resolveLevel` will return immediately: pack and daily levels
+ * (pre-built data), invalid ids and anything already built. Endless levels are
  * generated on first use, which can take a moment on big boards.
  */
 export function isInstant(rawId: string): boolean {
   const id = migrateLevelId(rawId);
   if (cache.has(id)) return true;
   const info = levelInfo(id);
-  return !info || info.kind === 'pack';
+  return !info || info.kind !== 'endless';
 }
 
 /** Rebuilds a level from its id, or returns null if the id isn't valid. */
@@ -208,14 +218,16 @@ function build(id: string): LevelDefinition | null {
 
   if (info.kind === 'daily') {
     const key = dailyDateOf(id) ?? '';
-    return generateWithFallback({
+    const regions = dailyRegions(mode, key);
+    if (!regions) return null;
+    return {
       id,
       name: `${mode === 'classic' ? 'Daily' : 'Daily Twins'} · ${formatDayLabel(key)}`,
       size,
-      quota,
-      difficulty: DAILY[mode].difficulty,
-      seed: seedFromString(`daily:${mode}:${key}`),
-    });
+      ...(quota === 1 ? {} : { quota }),
+      difficulty: DAILY_DIFFICULTY,
+      regions,
+    };
   }
 
   const seed = Number(id.slice(id.lastIndexOf('-') + 1));

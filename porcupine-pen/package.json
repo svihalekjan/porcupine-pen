@@ -50,6 +50,7 @@
     "typecheck": "tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm test",
     "generate-pool": "tsx scripts/generate-pool.ts",
+    "generate-dailies": "tsx scripts/generate-dailies.ts",
     "validate-pool": "tsx scripts/validate-pool.ts"
   },
   "private": true

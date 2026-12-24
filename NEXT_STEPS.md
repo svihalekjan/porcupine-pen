@@ -6,8 +6,8 @@ Where Porcupine Pen stands, and what's open. Newest decisions at the top of each
 
 - Classic (1 per pen) and Twins (2 per pen: porcupine + porcupette) modes
 - 25,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9 and 10×10
-  (plus the retired Twins 8×8: only two solutions exist on that board)
-  (except Twins 10×10 easy and medium: 300 each so far)
+  (except Twins 10×10 easy and medium: 300 each so far), plus the retired Twins 8×8
+  (only two solutions exist on that board)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
 - Levels open one after the other; Endless opens after 100 levels of a size and difficulty
@@ -59,7 +59,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** pick from sections 1–3 below.
+**Suggested next:** 2.6 Pre-computed dailies (before other people start playing).
 
 ### 1. Teaching (our main edge)
 
@@ -87,6 +87,13 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
       Daily ids are already date-based, so past dailies rebuild for free.
 - [x] **2.4 Streak rewards** [Go, S]. Scarf at 7, Blossom theme at 30, crown at 100 days (best streak).
 - [ ] **2.5 Friend leaderboards** [Build, L]. Compare daily times via share codes; needs a backend.
+- [ ] **2.6 Pre-computed dailies** [Go, M]. Ship every daily (Classic and Twins) as ready-made data, so everyone
+      has the same puzzle on the same day. Today each phone generates it from the date: that matches only
+      while all phones run the same generator, so an update to it (or an old app version) could
+      change a day's puzzle. Also opens dailies instantly.
+      - Script like `generate-pool`: a few years ahead, append-only, in the pool's encoding.
+      - Days already published (from `FIRST_DAILY`) must keep exactly their current puzzles.
+      - Past the last bundled day, fall back to today's generator; a test should warn well before that.
 
 ### 3. Feel & polish
 

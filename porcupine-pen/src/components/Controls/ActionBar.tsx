@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
-import { Spacing, makeStyles } from '@/constants/theme';
+import { Icon, type IconName } from '@/components/UI/Icon';
+import { Spacing, makeStyles, useTheme } from '@/constants/theme';
 
 interface ActionBarProps {
   readonly canUndo: boolean;
@@ -19,12 +20,12 @@ export function ActionBar(props: ActionBarProps) {
   const styles = useStyles();
   return (
     <View style={styles.bar}>
-      <ActionButton glyph="↶" label="Undo" disabled={!props.canUndo} onPress={props.onUndo} />
-      <ActionButton glyph="↷" label="Redo" disabled={!props.canRedo} onPress={props.onRedo} />
-      <ActionButton glyph="⌫" label="Clear" disabled={!props.canClear} onPress={props.onClear} />
-      <ActionButton glyph="💡" label="Hint" disabled={!props.canHint} onPress={props.onHint} />
+      <ActionButton icon="undo" label="Undo" disabled={!props.canUndo} onPress={props.onUndo} />
+      <ActionButton icon="redo" label="Redo" disabled={!props.canRedo} onPress={props.onRedo} />
+      <ActionButton icon="clear" label="Clear" disabled={!props.canClear} onPress={props.onClear} />
+      <ActionButton icon="hint" label="Hint" disabled={!props.canHint} onPress={props.onHint} />
       <ActionButton
-        glyph="×"
+        icon="cross"
         label={props.autoX ? 'Auto-X on' : 'Auto-X'}
         active={props.autoX}
         onPress={props.onToggleAutoX}
@@ -35,7 +36,7 @@ export function ActionBar(props: ActionBarProps) {
 }
 
 interface ActionButtonProps {
-  readonly glyph: string;
+  readonly icon: IconName;
   readonly label: string;
   readonly onPress: () => void;
   readonly disabled?: boolean;
@@ -44,13 +45,14 @@ interface ActionButtonProps {
 }
 
 function ActionButton({
-  glyph,
+  icon,
   label,
   onPress,
   disabled = false,
   active,
   accessibilityRole = 'button',
 }: ActionButtonProps) {
+  const theme = useTheme();
   const styles = useStyles();
   return (
     <Pressable
@@ -66,7 +68,7 @@ function ActionButton({
         pressed && styles.buttonPressed,
         disabled && styles.buttonDisabled,
       ]}>
-      <Text style={[styles.glyph, active && styles.textActive]}>{glyph}</Text>
+      <Icon name={icon} color={active ? theme.onAccent : theme.text} />
       <Text style={[styles.label, active && styles.textActive]} numberOfLines={1}>
         {label}
       </Text>
@@ -97,11 +99,6 @@ const useStyles = makeStyles((theme) => ({
   },
   buttonDisabled: {
     opacity: 0.35,
-  },
-  glyph: {
-    fontSize: 20,
-    lineHeight: 24,
-    color: theme.text,
   },
   label: {
     fontSize: 12,

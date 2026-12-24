@@ -105,7 +105,7 @@ const MEADOW: Theme = {
   patternInk: 'rgba(74, 59, 53, 0.2)',
   daily: { classic: ['#CB6F35', '#94471F'], twins: ['#5C8F55', '#38663F'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#6E4A33', face: '#EBC9A4', eye: '#2E2420', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 const OCEAN: Theme = {
@@ -149,7 +149,7 @@ const OCEAN: Theme = {
   patternInk: 'rgba(31, 51, 64, 0.19)',
   daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#5B4636', face: '#EBC9A4', eye: '#1F1712', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 const NIGHT: Theme = {
@@ -194,7 +194,7 @@ const NIGHT: Theme = {
   patternInk: 'rgba(255, 255, 255, 0.16)',
   daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#E3CBAE', face: '#A87A55', eye: '#120D0A', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  porcupine: { body: '#A3BC99', face: '#FBF3DF', eye: '#1E2B20', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -284,7 +284,7 @@ const BLOSSOM: Theme = {
   patternInk: 'rgba(67, 37, 58, 0.16)',
   daily: { classic: ['#C2487A', '#8A2C55'], twins: ['#7A5AB8', '#4C3585'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#5A3A4C', face: '#F2CDB8', eye: '#24121D', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
+  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {

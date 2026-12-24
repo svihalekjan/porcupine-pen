@@ -96,8 +96,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
-  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/*`.
-  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy), `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
+  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
+  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit everywhere but in the logo, through `OutfitContext`.
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in
   `assets/icon-source.svg` (`assets/expo.icon` is the unused Expo placeholder). Expo Go doesn't show them all.

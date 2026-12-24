@@ -1,8 +1,10 @@
 import { createContext, memo, use } from 'react';
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 
 import type { OutfitId } from '@/core/rewards';
 import { useTheme } from '@/constants/theme';
+
+import { ICON_PATHS } from './logoArt';
 
 /** What every porcupine in the app wears (the player's choice in Settings). */
 export const OutfitContext = createContext<OutfitId>('none');
@@ -11,38 +13,34 @@ export const OutfitContext = createContext<OutfitId>('none');
 export type PorcupineMood = 'calm' | 'puffed' | 'asleep' | 'happy';
 
 interface Shape {
-  readonly body: string;
-  /** Body with the quills standing up. */
+  readonly quills: string;
+  /** The quills standing up. */
   readonly puffed: string;
-  readonly face: { readonly x: number; readonly y: number; readonly r: number };
-  readonly eye: { readonly x: number; readonly y: number; readonly r: number };
-  readonly nose: { readonly x: number; readonly y: number; readonly r: number };
+  readonly eye: number;
 }
 
 /**
- * Flat, minimal porcupine: one dark silhouette (a dome with quill points), a
- * light face and a single eye. Few shapes and solid colours keep it readable at
- * small cell sizes. Drawn in a 100×100 viewBox, facing right.
+ * The hedgehog of the logo, without its fence: the same quills and face, so the
+ * two always match. Drawn in the logo's coordinates, facing right.
  */
 const ADULT: Shape = {
-  // Flat belly from tail to chin, then five quill points over the back.
-  body: 'M8 74 L78 74 Q86 74 86 64 L80 46 L76 30 L64 38 L56 18 L46 34 L34 20 L30 38 L16 30 L18 50 L6 52 L12 62 Z',
+  quills: ICON_PATHS.quills,
   puffed:
-    'M10 76 L78 76 Q87 76 87 64 L84 46 L90 22 L73 34 L68 4 L55 27 L42 0 L37 27 L17 6 L22 35 L1 25 L12 48 L0 56 L10 65 Z',
-  face: { x: 80, y: 60, r: 14 },
-  eye: { x: 83, y: 56, r: 3.4 },
-  nose: { x: 94, y: 62, r: 3.6 },
+    'M132 430Q124 430 119.5 423.4L81.7 368.9Q76.6 361.5 83.1 355.2L120.4 319.3Q126.2 313.7 119.6 309.3L81.4 283.5Q73.9 278.5 82.8 277.2L128.5 270.2Q136.4 269 132.4 262L102.2 208.7Q97.7 200.9 105.8 204.8L155.7 228.8Q162.9 232.3 161.3 224.4L145.9 150.3Q144.1 141.5 149.9 148.4L196.2 203.2Q201.3 209.3 201.7 201.3L205.3 118.9Q205.7 109.9 209.2 118.2L242.3 196.6Q245.4 204 247.6 196.3L269.5 120Q272 111.3 273.4 120.2L286.8 209.2Q288 217.1 292.2 210.3L327.9 153.3Q332.7 145.7 333.6 154.6L353 340.1Q354 350 354 360L354 422Q354 430 346 430Z',
+  eye: 17,
 };
 
-/** Porcupette: rounder, with three soft quills and a bigger face (baby proportions). */
+/** Hoglet: the same face with shorter, softer quills and a bigger eye. */
 const BABY: Shape = {
-  body: 'M14 76 L74 76 Q84 76 84 64 L76 42 L62 40 L54 26 L44 40 L32 30 L28 46 L14 50 Z',
+  quills:
+    'M132 430Q124 430 121.1 422.6L102.1 374.1Q93.4 351.8 102.7 334.4L110.3 320.2Q114.1 313.2 107.9 308.2L101.4 302.8Q90.9 294.4 106.4 282.1L119.1 272Q125.4 267 121.8 259.9L118.2 252.5Q112.2 240.6 131.4 235.4L147.2 231.2Q154.9 229.1 154.6 221.1L154.2 212.8Q153.7 199.5 173.5 202.2L189.7 204.3Q197.6 205.4 200.6 198L203.7 190.1Q208.8 177.6 225.8 187.7L239.7 195.9Q246.6 199.9 252.3 194.3L258.4 188.2Q268.1 178.6 279.7 194.3L289.1 207Q293.9 213.5 301.4 210.6L309.5 207.4Q322.3 202.4 327.4 225.8L351.9 340.2Q354 350 354 360L354 422Q354 430 346 430Z',
   puffed:
-    'M14 77 L74 77 Q85 77 85 64 L80 44 L82 24 L67 36 L58 8 L47 34 L30 12 L29 40 L8 32 L15 54 L4 62 Z',
-  face: { x: 76, y: 60, r: 16 },
-  eye: { x: 79, y: 56, r: 4 },
-  nose: { x: 92, y: 63, r: 3.4 },
+    'M132 430Q124 430 120 423.1L88.7 368.7Q82.7 358.3 90.8 349.5L118.4 319.6Q123.8 313.7 117.2 309.2L90 290.5Q80.1 283.7 91.7 280.5L126.4 271.1Q134.2 269 130.2 262L108.9 224.3Q103 213.8 114.4 217.4L153.7 229.8Q161.3 232.3 159.8 224.4L149.8 172.1Q147.6 160.4 156.4 168.5L194.7 203.9Q200.6 209.3 201.2 201.3L205.8 143.9Q206.8 131.9 212.5 142.5L241.9 196.9Q245.7 204 248.3 196.4L266.6 144.5Q270.6 133.2 273.2 144.9L287.5 209.3Q289.2 217.1 294 210.7L321.7 173.7Q328.9 164.1 330.5 176L352.7 340.1Q354 350 354 360L354 422Q354 430 346 430Z',
+  eye: 22,
 };
+
+const EYE = { x: 322, y: 290 };
+const NOSE = { x: 414, y: 320, r: 21 };
 
 interface PorcupineIconProps {
   readonly size: number;
@@ -57,56 +55,52 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: Porcup
   const chosen = use(OutfitContext);
   const wears = outfit ?? chosen;
   const { porcupine } = useTheme();
-  const { body, puffed, face, eye, nose } = baby ? BABY : ADULT;
+  const { quills, puffed, eye } = baby ? BABY : ADULT;
   const side = baby ? size * 0.8 : size;
-  const line = { stroke: porcupine.eye, strokeWidth: 3, strokeLinecap: 'round', fill: 'none' } as const;
+  const line = { stroke: porcupine.eye, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
-    <Svg width={side} height={side} viewBox="0 0 100 100">
-      <Path d={mood === 'puffed' ? puffed : body} fill={porcupine.body} />
+    <Svg width={side} height={side} viewBox="72 104 376 376">
+      <Path d={mood === 'puffed' ? puffed : quills} fill={porcupine.body} />
+      <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={porcupine.body} strokeWidth={8} strokeLinejoin="round" />
       {wears === 'scarf' && (
-        // Around the neck: an arc just outside the face, with one end hanging down.
+        // Around the neck, along the back of the face, with one end hanging down.
         <Path
-          d={`M${face.x - 3} ${face.y - face.r - 3}A${face.r + 4} ${face.r + 4} 0 0 0 ${face.x - 5} ${face.y + face.r + 3}m-7 -3l-5 18`}
+          d="M262 216C222 226 200 268 200 316C200 356 212 392 230 420M206 366L164 422"
+          {...line}
           stroke={porcupine.scarf}
-          strokeWidth={9}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
+          strokeWidth={34}
         />
       )}
-      <Circle cx={face.x} cy={face.y} r={face.r} fill={porcupine.face} />
-      {mood === 'calm' && <Circle cx={eye.x} cy={eye.y} r={eye.r} fill={porcupine.eye} />}
+      {mood === 'calm' && <Circle cx={EYE.x} cy={EYE.y} r={eye} fill={porcupine.eye} />}
       {mood === 'puffed' && (
         <>
-          <Circle cx={eye.x} cy={eye.y - 1} r={eye.r * 1.9} fill={porcupine.eyeWhite} />
-          <Circle cx={eye.x + 1} cy={eye.y - 1} r={eye.r} fill={porcupine.eye} />
+          <Circle cx={EYE.x} cy={EYE.y - 4} r={eye * 1.75} fill={porcupine.eyeWhite} stroke={porcupine.eye} strokeWidth={7} />
+          <Circle cx={EYE.x + 5} cy={EYE.y - 4} r={eye * 0.85} fill={porcupine.eye} />
         </>
       )}
       {mood === 'asleep' && (
         <>
           {/* Closed eye, and a "Z" drawn as a path so it needs no font. */}
-          <Path d={`M${eye.x - 5} ${eye.y}q5 5 10 0`} {...line} />
-          <Path d={wears === 'crown' ? 'M50 3h10l-10 11h10' : 'M80 14h12l-12 14h12'} {...line} stroke={porcupine.body} strokeWidth={4} strokeLinejoin="round" />
+          <Path d={`M${EYE.x - 20} ${EYE.y}q20 20 40 0`} {...line} />
+          <Path d="M382 150h42l-42 50h42" {...line} stroke={porcupine.body} strokeWidth={15} />
         </>
       )}
       {mood === 'happy' && (
         <>
-          <Path d={`M${eye.x - 5} ${eye.y + 1}q5 -7 10 0`} {...line} />
-          <Path d={`M${eye.x - 3} ${eye.y + 9}q4 4 8 0`} {...line} strokeWidth={2.6} />
+          <Path d={`M${EYE.x - 20} ${EYE.y + 6}q20 -28 40 0`} {...line} />
+          <Path d="M340 350q18 16 36 0" {...line} strokeWidth={10} />
         </>
       )}
       {wears === 'crown' && (
-        <G x={face.x - 80} y={14 - face.r}>
-          <Path
-            d="M64 45L61 22L70 32L77 16L84 32L93 22L90 45Z"
-            fill={porcupine.crown}
-            stroke={porcupine.eye}
-            strokeWidth={2.5}
-            strokeLinejoin="round"
-          />
-        </G>
+        <Path
+          d="M254 226L240 138L276 172L302 118L328 172L364 138L350 226Z"
+          fill={porcupine.crown}
+          stroke={porcupine.eye}
+          strokeWidth={9}
+          strokeLinejoin="round"
+        />
       )}
-      <Circle cx={nose.x} cy={nose.y} r={nose.r} fill={porcupine.eye} />
+      <Circle cx={NOSE.x} cy={NOSE.y} r={NOSE.r} fill={porcupine.eye} />
     </Svg>
   );
 }

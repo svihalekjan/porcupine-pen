@@ -115,7 +115,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'last-spot',
     title: 'Last spot',
     summary: 'Only one place left? That’s where it goes.',
-    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Last spot”.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “Last spot”.',
     steps: [
       {
         levelId: 'classic-5-medium-340',
@@ -158,7 +158,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'no-room',
     title: 'No room',
     summary: 'Rule out cells that would leave a garden without space.',
-    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “No room”.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “No room”.',
     steps: [
       {
         levelId: 'classic-5-easy-4',
@@ -200,7 +200,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'fence',
     title: 'Hedge',
     summary: 'Two gardens can fill up two rows on their own.',
-    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Hedge”.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “Hedge”.',
     steps: [
       {
         levelId: 'classic-5-easy-175',
@@ -242,7 +242,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'big-fence',
     title: 'Big hedge',
     summary: 'Three gardens can fill up three rows.',
-    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for a “Big hedge”.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for a “Big hedge”.',
     steps: [
       {
         levelId: 'classic-6-hard-111',
@@ -283,7 +283,7 @@ export const LESSONS: readonly Lesson[] = [
     id: 'follow-through',
     title: 'Follow-through',
     summary: 'Try it in your head and see what goes wrong.',
-    outro: 'In a puzzle, tap 💡 when you’re stuck. The hint tells you when it’s time for “Follow-through”.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “Follow-through”.',
     steps: [
       {
         levelId: 'classic-5-easy-247',

@@ -71,9 +71,6 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.2 Porcupine Academy** [Go, M]. Seven lessons: the basics, Last spot, No room, Fence, Big fence,
       Follow-through and Twins (`core/academy.ts`). Hints link to the matching lesson. Possible later:
       practice puzzles per trick, a reward for finishing all lessons.
-- [ ] **1.3 Technique tags on levels** [Go, S–M]. "Hard · needs Fence ×2" on the level and
-      win screens. The grader already counts these (`analysePuzzle` in `core/grader.ts`); for
-      bundled levels compute on demand, don't change the pool.
 - [ ] **1.4 Replay after a win** [Go, M]. Show the 2–3 key deductions that cracked the puzzle,
       step through them on the board.
 
@@ -114,10 +111,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 ### 5. New content & modes
 
-- [ ] **5.1 Rocks** [Go, M]. Blocked cells that can't hold a porcupine.
 - [ ] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel".
-- [ ] **5.3 Weekly special** [Go, M]. One big puzzle (12×12+) per week, the same for everyone.
-      Too slow to generate on the phone, so pre-generate a year's worth into the bundle.
 - [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
       on a computer (a few hours; append-only, existing levels keep their numbers), then
       `npm run validate-pool` and open a PR.

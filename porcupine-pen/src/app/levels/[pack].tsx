@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/UI/Icon';
 import { Segmented } from '@/components/UI/Segmented';
 import {
   DIFFICULTIES,
@@ -17,7 +18,7 @@ import { firstUnsolvedNumber } from '@/core/challenge';
 import { levelCount } from '@/core/levelRegistry';
 import { POOL } from '@/core/pool';
 import type { Difficulty } from '@/core/types';
-import { makeStyles, Spacing } from '@/constants/theme';
+import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
 
@@ -31,6 +32,7 @@ const COLUMNS = 5;
  */
 export default function PackScreen() {
   const { pack } = useLocalSearchParams<{ pack: string }>();
+  const theme = useTheme();
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { progress } = useProgress();
@@ -158,9 +160,13 @@ export default function PackScreen() {
                 pressed && styles.pressed,
               ]}>
               <Text style={[styles.tileNumber, solved && styles.tileNumberSolved]}>{n}</Text>
-              <Text style={[styles.tileMark, solved && styles.tileNumberSolved]}>
-                {solved ? '✓' : locked ? '🔒' : started ? '•' : ' '}
-              </Text>
+              {locked ? (
+                <Icon name="lock" size={14} color={theme.text} />
+              ) : (
+                <Text style={[styles.tileMark, solved && styles.tileNumberSolved]}>
+                  {solved ? '✓' : started ? '•' : ' '}
+                </Text>
+              )}
             </Pressable>
           );
         }}

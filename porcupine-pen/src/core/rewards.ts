@@ -1,46 +1,163 @@
+import { LESSONS } from './academy';
+import { levelInfo } from './levelRegistry';
 import { computeStreak, onTimeIds } from './streak';
 
 /** What the porcupine wears. */
-export type OutfitId = 'none' | 'scarf' | 'crown';
-export const OUTFIT_IDS: readonly OutfitId[] = ['none', 'scarf', 'crown'];
+export const OUTFIT_IDS = [
+  'none',
+  'flower',
+  'gradcap',
+  'beanie',
+  'glasses',
+  'bow',
+  'hardhat',
+  'strawhat',
+  'wizard',
+  'scarf',
+  'crown',
+] as const;
+export type OutfitId = (typeof OUTFIT_IDS)[number];
 export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
   none: 'Nothing',
+  flower: 'Daisy',
+  gradcap: 'Graduation cap',
+  beanie: 'Woolly hat',
+  glasses: 'Round glasses',
+  bow: 'Bow tie',
+  hardhat: 'Hard hat',
+  strawhat: 'Straw hat',
+  wizard: 'Wizard hat',
   scarf: 'Cosy scarf',
   crown: 'Golden crown',
 };
 
-/** Something earned with a daily streak. */
-export type Reward =
-  | { readonly days: number; readonly kind: 'outfit'; readonly id: OutfitId; readonly name: string }
-  | { readonly days: number; readonly kind: 'theme'; readonly id: 'blossom'; readonly name: string };
+/** The parts of the saved progress that achievements are made from. */
+export interface RewardInput {
+  readonly completed: Readonly<
+    Record<string, { readonly hintsUsed?: number; readonly noHints?: true; readonly late?: boolean }>
+  >;
+  readonly endless: Readonly<Record<string, { readonly solved: number }>>;
+  readonly lessonsDone: readonly string[];
+}
+
+/** What was achieved so far. These numbers never go down, so nothing earned is ever lost. */
+interface Tally {
+  readonly solved: number;
+  readonly twins: number;
+  readonly hard: number;
+  readonly big: number;
+  readonly noHints: number;
+  readonly lessons: number;
+  readonly bestStreak: number;
+}
+
+/** An achievement and what it unlocks. Never raise a `total`: players would lose what they earned. */
+export type Reward = {
+  readonly title: string;
+  readonly goal: string;
+  readonly total: number;
+  readonly of: keyof Tally;
+  /** What it unlocks. */
+  readonly name: string;
+} & ({ readonly kind: 'outfit'; readonly id: OutfitId } | { readonly kind: 'theme'; readonly id: 'blossom' });
+
+const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
+  kind: 'outfit',
+  id,
+  name: OUTFIT_LABEL[id],
+  title,
+  goal,
+  total,
+  of,
+});
 
 export const REWARDS: readonly Reward[] = [
-  { days: 7, kind: 'outfit', id: 'scarf', name: OUTFIT_LABEL.scarf },
-  { days: 30, kind: 'theme', id: 'blossom', name: 'Blossom theme' },
-  { days: 100, kind: 'outfit', id: 'crown', name: OUTFIT_LABEL.crown },
+  wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
+  wear('gradcap', 'Graduate', 'Finish the seven Academy lessons', 7, 'lessons'),
+  wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
+  wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
+  wear('glasses', 'Sharp eyes', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
+  wear('bow', 'Double trouble', 'Solve 50 Twins puzzles', 50, 'twins'),
+  wear('hardhat', 'Tough nut', 'Solve 50 hard puzzles', 50, 'hard'),
+  wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
+  {
+    kind: 'theme',
+    id: 'blossom',
+    name: 'Blossom theme',
+    title: 'In full bloom',
+    goal: 'Reach a 30-day streak',
+    total: 30,
+    of: 'bestStreak',
+  },
+  wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
+  wear('crown', 'Garden royalty', 'Reach a 100-day streak', 100, 'bestStreak'),
 ];
 
-interface StreakLength {
-  readonly current: number;
-  readonly best: number;
+function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): Tally {
+  let [solved, twins, hard, big, noHints] = [0, 0, 0, 0, 0];
+  const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
+    solved += count;
+    if (mode === 'twins') twins += count;
+    if (difficulty === 'hard') hard += count;
+    if (size === 10) big += count;
+  };
+  for (const [id, win] of Object.entries(completed)) {
+    const info = levelInfo(id);
+    // The Burrows trial doesn't count, as it may go again.
+    if (!info || info.kind === 'burrows') continue;
+    add(1, info.mode, info.size, info.difficulty);
+    if (win.noHints || win.hintsUsed === 0) noHints++;
+  }
+  for (const [key, record] of Object.entries(endless)) {
+    const [mode, size, difficulty] = key.split('-');
+    add(record.solved, mode, Number(size), difficulty);
+  }
+  return {
+    solved,
+    twins,
+    hard,
+    big,
+    noHints,
+    lessons: LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
+    bestStreak: computeStreak(onTimeIds(completed), today).best,
+  };
 }
 
-/** The streak still needed for an outfit or theme, or null if it can be used. */
-export function rewardLock(id: string, { current, best }: StreakLength): { days: number; left: number } | null {
-  const reward = REWARDS.find((r) => r.id === id);
-  // The best streak decides, so a reward is kept when the streak breaks.
-  if (!reward || best >= reward.days) return null;
-  return { days: reward.days, left: reward.days - current };
+export interface Achievement {
+  readonly reward: Reward;
+  /** From 0 to `reward.total`. */
+  readonly done: number;
+  readonly earned: boolean;
 }
 
-/** The reward earned by solving `levelId`: the best streak reached it only with this level. */
-export function rewardEarnedBy(
-  levelId: string,
-  completed: Readonly<Record<string, { readonly late?: boolean }>>,
-  today: Date,
-): Reward | null {
-  const ids = onTimeIds(completed);
-  const after = computeStreak(ids, today).best;
-  const before = computeStreak(ids.filter((id) => id !== levelId), today).best;
-  return REWARDS.find((r) => before < r.days && after >= r.days) ?? null;
+export function achievements(progress: RewardInput, today: Date): Achievement[] {
+  const counts = tally(progress, today);
+  return REWARDS.map((reward) => {
+    const done = Math.min(counts[reward.of], reward.total);
+    return { reward, done, earned: done >= reward.total };
+  });
+}
+
+/** Everything earned so far. */
+export function earnedRewards(progress: RewardInput, today: Date): Reward[] {
+  return achievements(progress, today)
+    .filter(({ earned }) => earned)
+    .map(({ reward }) => reward);
+}
+
+/** What `after` has earned that `before` had not: the news to announce. */
+export function newRewards(before: RewardInput, after: RewardInput, today: Date): Reward[] {
+  const had = new Set(earnedRewards(before, today));
+  return earnedRewards(after, today).filter((reward) => !had.has(reward));
+}
+
+/** The streak still needed for a theme, or null if it can be used. */
+export function themeLock(
+  id: string,
+  { current, best }: { readonly current: number; readonly best: number },
+): { days: number; left: number } | null {
+  const reward = REWARDS.find((r) => r.kind === 'theme' && r.id === id);
+  // The best streak decides, so a theme is kept when the streak breaks.
+  if (!reward || best >= reward.total) return null;
+  return { days: reward.total, left: reward.total - current };
 }

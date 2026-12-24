@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { isLateDaily } from '@/core/streak';
+import { newRewards, type Reward } from '@/core/rewards';
 import type { LevelDefinition } from '@/core/types';
 import { progressRepository } from '@/services/deviceStorage';
 import {
@@ -14,11 +15,18 @@ import {
 
 const SAVE_DELAY_MS = 400;
 
+interface News {
+  readonly from: string;
+  readonly rewards: readonly Reward[];
+}
+
 export interface ProgressApi {
   /** False until saved progress has been read from storage. */
   readonly ready: boolean;
   readonly progress: Progress;
   saveGame(levelId: string, game: SavedGame): void;
+  /** What the last win or lesson unlocked, and which level or lesson that was. */
+  readonly news: News | null;
   /** Records a solve: best time for starter/daily, stats for endless. */
   recordWin(level: LevelDefinition, timeMs: number, hintsUsed: number): void;
   /**
@@ -45,10 +53,22 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
   // Mirrors `progress` synchronously, so `flush` never writes stale data.
   const latest = useRef<Progress>(EMPTY_PROGRESS);
 
+  const [news, setNews] = useState<News | null>(null);
+
   const update = useCallback((change: (prev: Progress) => Progress) => {
     latest.current = change(latest.current);
     setProgress(latest.current);
   }, []);
+
+  /** An update that may earn rewards; `from` is the level or lesson behind it. */
+  const achieve = useCallback(
+    (from: string, change: (prev: Progress) => Progress) => {
+      const before = latest.current;
+      update(change);
+      setNews({ from, rewards: newRewards(before, latest.current, new Date()) });
+    },
+    [update],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -85,11 +105,12 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
     () => ({
       ready,
       progress,
+      news,
       flush,
       saveGame: (levelId, game) =>
         update((prev) => ({ ...prev, games: { ...prev.games, [levelId]: game } })),
       recordWin: (level, timeMs, hintsUsed) =>
-        update((prev) => {
+        achieve(level.id, (prev) => {
           const info = levelInfo(level.id);
           if (info?.kind === 'endless') {
             const key = endlessKey(info.mode, info.size, info.endlessDifficulty ?? 'medium');
@@ -111,13 +132,14 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           }
           const previous = prev.completed[level.id];
           const best = previous && previous.bestMs <= timeMs ? previous : { bestMs: timeMs, hintsUsed };
+          const noHints = hintsUsed === 0 || previous?.noHints || previous?.hintsUsed === 0;
           // The first solve decides: replaying an on-time daily later doesn't make it late.
           const late = previous ? previous.late : isLateDaily(level.id, new Date()) || undefined;
           return {
             ...prev,
             completed: {
               ...prev.completed,
-              [level.id]: { ...best, completedAt: Date.now(), ...(late && { late }) },
+              [level.id]: { ...best, completedAt: Date.now(), ...(noHints && { noHints: true as const }), ...(late && { late }) },
             },
           };
         }),
@@ -130,13 +152,13 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           return { ...prev, games, endless: { ...prev.endless, [key]: { ...record, currentId: levelId } } };
         }),
       finishLesson: (lessonId) =>
-        update((prev) =>
+        achieve(lessonId, (prev) =>
           prev.lessonsDone.includes(lessonId) ? prev : { ...prev, lessonsDone: [...prev.lessonsDone, lessonId] },
         ),
       updateSettings: (patch) =>
         update((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
     }),
-    [ready, progress, flush, update],
+    [ready, progress, news, flush, update, achieve],
   );
 
   return <ProgressContext value={api}>{children}</ProgressContext>;

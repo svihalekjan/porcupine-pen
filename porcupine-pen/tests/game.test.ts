@@ -12,7 +12,8 @@ import { completePens } from '@/core/pens';
 import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
-import { REWARDS, rewardEarnedBy, rewardLock } from '@/core/rewards';
+import { LESSONS } from '@/core/academy';
+import { achievements, earnedRewards, newRewards, OUTFIT_IDS, REWARDS, themeLock, type RewardInput } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
 import { computeStats } from '@/core/stats';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
@@ -264,7 +265,7 @@ describe('saved progress', () => {
       games: { 'classic-6-easy-3': { board: Array(36).fill('empty'), elapsedMs: 5000, hintsUsed: 3 } },
       completed: {
         'classic-5-easy-1': { bestMs: 1234, completedAt: 1, hintsUsed: 0 },
-        'daily-2026-12-22': { bestMs: 1, completedAt: 1, late: true },
+        'daily-2026-12-22': { bestMs: 1, completedAt: 1, late: true, noHints: true },
       },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       lessonsDone: ['fence'],
@@ -276,6 +277,7 @@ describe('saved progress', () => {
     assert.equal(back.completed['classic-5-easy-1'].hintsUsed, 0);
     assert.equal(back.completed['classic-5-easy-1'].late, undefined);
     assert.equal(back.completed['daily-2026-12-22'].late, true);
+    assert.equal(back.completed['daily-2026-12-22'].noHints, true);
     assert.equal(back.completed['classic-5-easy-1'].bestMs, 1234);
     assert.equal(back.endless['twins-8-hard'].solved, 3);
     assert.deepEqual(back.lessonsDone, ['fence']);
@@ -490,37 +492,73 @@ describe('unlocking', () => {
   });
 });
 
-describe('streak rewards', () => {
+describe('achievements', () => {
   const day = (n: number) => new Date(2026, 0, n);
-  const run = (from: number, to: number) =>
+  const dailies = (from: number, to: number) =>
     Object.fromEntries(
       Array.from({ length: to - from + 1 }, (_, i) => [dailyLevelId('classic', day(from + i)), {}]),
     );
+  const levels = (list: string, count: number, win: object = {}) =>
+    Object.fromEntries(Array.from({ length: count }, (_, i) => [`${list}-${i + 1}`, win]));
+  const input = (completed: RewardInput['completed'], more: Partial<RewardInput> = {}): RewardInput => ({
+    completed,
+    endless: {},
+    lessonsDone: [],
+    ...more,
+  });
+  const earned = (progress: RewardInput, at = day(1)) => earnedRewards(progress, at).map((r) => r.id);
 
-  test('locks open with the best streak and stay open when it breaks', () => {
-    assert.deepEqual(rewardLock('scarf', { current: 3, best: 3 }), { days: 7, left: 4 });
-    assert.deepEqual(rewardLock('scarf', { current: 1, best: 6 }), { days: 7, left: 6 }, 'counts from the running streak');
-    assert.equal(rewardLock('scarf', { current: 0, best: 7 }), null);
-    assert.deepEqual(rewardLock('blossom', { current: 7, best: 7 }), { days: 30, left: 23 });
-    assert.equal(rewardLock('meadow', { current: 0, best: 0 }), null, 'not a reward');
-    assert.equal(rewardLock('none', { current: 0, best: 0 }), null);
+  test('every outfit has exactly one achievement, and nothing is earned at the start', () => {
+    const outfits = REWARDS.filter((r) => r.kind === 'outfit').map((r) => r.id);
+    assert.deepEqual([...outfits].sort(), OUTFIT_IDS.filter((id) => id !== 'none').sort());
+    assert.deepEqual(earned(input({})), []);
   });
 
-  test('each reward is announced once, by the daily that earns it', () => {
+  test('each goal counts the right puzzles, one short is not enough', () => {
+    const check = (id: string, almost: RewardInput, enough: RewardInput) => {
+      assert.ok(!earned(almost).includes(id as never), `${id} too early`);
+      assert.ok(earned(enough).includes(id as never), `${id} missing`);
+    };
+    const easy = (n: number, win?: object) => input(levels('classic-6-easy', n, win));
+    check('flower', easy(24), easy(25));
+    check('beanie', easy(99), easy(100));
+    check('wizard', easy(499), easy(500));
+    check('glasses', easy(50, { hintsUsed: 1 }), easy(50, { hintsUsed: 0 }));
+    check('bow', easy(60), input(levels('twins-9-easy', 50)));
+    check('hardhat', easy(60), input(levels('classic-6-hard', 50)));
+    check('strawhat', easy(60), input(levels('classic-10-easy', 25)));
+    const lessons = LESSONS.map((lesson) => lesson.id);
+    check('gradcap', input({}, { lessonsDone: lessons.slice(1) }), input({}, { lessonsDone: lessons }));
+  });
+
+  test('Endless counts, the Burrows trial does not', () => {
+    const endless = (key: string, solved: number) => input({}, { endless: { [key]: { solved } } });
+    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat']);
+    assert.equal(achievements(input(levels('burrows', 10)), day(1))[0].done, 0);
+  });
+
+  test('a run without hints still counts when a faster run used one', () => {
+    assert.ok(earned(input(levels('classic-6-easy', 50, { hintsUsed: 2, noHints: true }))).includes('glasses'));
+  });
+
+  test('streak rewards are announced once, on the day that earns them', () => {
     const announced: [number, string][] = [];
     for (let n = 1; n <= 105; n++) {
-      const reward = rewardEarnedBy(dailyLevelId('classic', day(n)), run(1, n), day(n));
-      if (reward) announced.push([n, reward.id]);
+      for (const reward of newRewards(input(dailies(1, n - 1)), input(dailies(1, n)), day(n))) {
+        if (reward.of === 'bestStreak') announced.push([n, reward.id]);
+      }
     }
-    assert.deepEqual(announced, REWARDS.map((r) => [r.days, r.id]));
+    assert.deepEqual(announced, [[7, 'scarf'], [30, 'blossom'], [100, 'crown']]);
+    assert.ok(earned(input(dailies(1, 7)), day(60)).includes('scarf'), 'kept when the streak breaks');
+    const late = { ...dailies(1, 6), [dailyLevelId('classic', day(7))]: { late: true } };
+    assert.ok(!earned(input(late), day(8)).includes('scarf'), 'a late daily is not part of a streak');
   });
 
-  test('not announced by the second daily of the day, a late one, or when earned before', () => {
-    const twins = dailyLevelId('twins', day(7));
-    assert.equal(rewardEarnedBy(twins, { ...run(1, 7), [twins]: {} }, day(7)), null);
-    const late = dailyLevelId('classic', day(7));
-    assert.equal(rewardEarnedBy(late, { ...run(1, 6), [late]: { late: true } }, day(8)), null);
-    assert.equal(rewardEarnedBy(dailyLevelId('classic', day(27)), { ...run(1, 7), ...run(21, 27) }, day(27)), null);
+  test('theme lock: opens with the best streak', () => {
+    assert.deepEqual(themeLock('blossom', { current: 7, best: 7 }), { days: 30, left: 23 });
+    assert.deepEqual(themeLock('blossom', { current: 1, best: 29 }), { days: 30, left: 29 }, 'counts from the running streak');
+    assert.equal(themeLock('blossom', { current: 0, best: 30 }), null);
+    assert.equal(themeLock('meadow', { current: 0, best: 0 }), null, 'not a reward');
   });
 });
 

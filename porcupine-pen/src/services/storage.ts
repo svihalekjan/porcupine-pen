@@ -30,6 +30,8 @@ export interface LevelRecord {
   readonly completedAt: number;
   /** Hints used in the best run. Missing for levels solved before hints were counted. */
   readonly hintsUsed?: number;
+  /** Solved at least once without hints, even if the best run used some. */
+  readonly noHints?: true;
   /** A daily first solved after its day, from the calendar: it doesn't count for the streak. */
   readonly late?: true;
 }
@@ -47,7 +49,7 @@ export interface Settings {
   readonly doubleTap: boolean;
   /** Draw a texture on every pen, so they don't rely on colour alone. */
   readonly penPatterns: boolean;
-  /** What the porcupine wears; earned with a streak (see core/rewards.ts). */
+  /** What the porcupine wears; earned with achievements (see core/rewards.ts). */
   readonly outfit: OutfitId;
 }
 
@@ -151,6 +153,7 @@ function parseLevelRecord(value: unknown): LevelRecord | null {
     bestMs: value.bestMs,
     completedAt: value.completedAt,
     ...parseHints(value.hintsUsed),
+    ...(value.noHints === true ? { noHints: true } : {}),
     ...(value.late === true ? { late: true } : {}),
   };
 }

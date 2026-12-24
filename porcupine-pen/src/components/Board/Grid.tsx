@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { tunnelsOf } from '@/core/burrows';
 import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
 import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
@@ -116,14 +117,13 @@ export function Grid({
     () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize),
     [size, cellSize],
   );
-  const labels = useMemo(
-    () =>
-      puzzle.regionOf.map(
-        (region, i) =>
-          `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} pen`,
-      ),
-    [puzzle],
-  );
+  const labels = useMemo(() => {
+    const split = new Set(tunnelsOf(puzzle).map(({ pen }) => pen));
+    return puzzle.regionOf.map(
+      (region, i) =>
+        `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} pen${split.has(region) ? ' with a tunnel' : ''}`,
+    );
+  }, [puzzle]);
   // Twins: in each pen, the later porcupine (reading order) is the porcupette.
   const babies = useMemo(() => {
     const result = new Set<CellIndex>();

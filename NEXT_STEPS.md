@@ -59,7 +59,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 5.4 Fill Twins 10×10, or pick from sections 1–3 below.
+**Suggested next:** decide on Burrows (5.2) after the trial, 5.4 Fill Twins 10×10, or pick from sections 1–3 below.
 
 ### 1. Teaching (our main edge)
 
@@ -111,7 +111,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 ### 5. New content & modes
 
-- [ ] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel".
+- [ ] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel". **Trial shipped:**
+      10 Classic levels (Home → Burrows · trial). If the owner likes it: a full mode with its own level lists,
+      an Academy lesson, statistics, maybe a daily. If not: remove everything named "burrow" (code map in CLAUDE.md).
 - [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
       on a computer (a few hours; append-only, existing levels keep their numbers), then
       `npm run validate-pool` and open a PR.

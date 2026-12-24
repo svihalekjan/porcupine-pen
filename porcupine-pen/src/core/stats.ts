@@ -59,7 +59,8 @@ export function computeStats({ completed, endless }: StatsInput): Stats {
   const wins: Win[] = [];
   for (const [id, win] of Object.entries(completed)) {
     const info = levelInfo(id);
-    if (!info) continue;
+    // The Burrows trial isn't part of the statistics (yet).
+    if (!info || info.kind === 'burrows') continue;
     const key = info.kind === 'daily' ? `${info.mode}-daily` : `${info.mode}-${info.size}-${info.difficulty}`;
     const group = groups.get(key);
     if (group) group.push(win);

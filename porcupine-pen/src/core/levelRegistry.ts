@@ -2,6 +2,7 @@ import { decodeRegions, encodedLength } from './codec';
 import { generateLevel } from './generator';
 import { DIFFICULTIES, MODES, packLevelId, type Mode } from './packs';
 import { POOL } from './pool';
+import { BURROW_LEVELS } from './pool/burrows';
 import { DAILY_BLOCKS, type DailyBlock } from './pool/dailies';
 import type { Difficulty, LevelDefinition } from './types';
 
@@ -16,11 +17,12 @@ import type { Difficulty, LevelDefinition } from './types';
  *   daily-2026-12-22                      Classic daily challenge for that local date
  *   daily-twins-2026-12-22                Twins daily challenge
  *   endless-classic-8-hard-123456789      endless puzzle: mode, size, difficulty, seed
+ *   burrows-3                             level 3 of the Burrows trial
  *
  * Older ids are still understood and migrated (see `migrateLevelId`):
  * starter-5/6/7, the 30-level packs (classic-6-12) and endless-6-123.
  */
-export type LevelKind = 'pack' | 'daily' | 'endless';
+export type LevelKind = 'pack' | 'daily' | 'endless' | 'burrows';
 
 export const DAILY_DIFFICULTY: Difficulty = 'medium';
 
@@ -29,6 +31,7 @@ const PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,4})$/;
 const LEGACY_PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(\d{1,2})$/;
 const DAILY_PATTERN = /^daily-(?:(twins)-)?(\d{4})-(\d{2})-(\d{2})$/;
 const ENDLESS_PATTERN = /^endless-(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,10})$/;
+const BURROWS_PATTERN = /^burrows-([1-9]\d?)$/;
 const LEGACY_ENDLESS_PATTERN = /^endless-([5-7])-(\d{1,10})$/;
 const LEGACY_STARTER_PATTERN = /^starter-([5-7])$/;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -90,6 +93,11 @@ export function dailyDateOf(id: string): string | null {
   return match ? `${match[2]}-${match[3]}-${match[4]}` : null;
 }
 
+/** Id of Burrows trial level `n` (1-based). */
+export function burrowLevelId(n: number): string {
+  return `burrows-${n}`;
+}
+
 export function endlessLevelId(mode: Mode, size: number, difficulty: Difficulty, seed: number): string {
   return `endless-${mode}-${size}-${difficulty}-${seed >>> 0}`;
 }
@@ -122,7 +130,7 @@ export interface LevelInfo {
   readonly kind: LevelKind;
   readonly mode: Mode;
   readonly size: number;
-  /** Pack levels: list difficulty and level number (1-based). */
+  /** Pack and Burrows levels: difficulty and level number (1-based). */
   readonly difficulty?: Difficulty;
   readonly number?: number;
   /** Endless difficulty setting, for endless levels. */
@@ -159,6 +167,12 @@ export function levelInfo(rawId: string): LevelInfo | null {
     const { endlessSizes, retiredSizes } = MODES[mode];
     if (!endlessSizes.includes(size) && !retiredSizes.includes(size)) return null;
     return { kind: 'endless', mode, size, endlessDifficulty: endless[3] as Difficulty };
+  }
+  const burrows = BURROWS_PATTERN.exec(id);
+  if (burrows) {
+    const number = Number(burrows[1]);
+    const level = BURROW_LEVELS[number - 1];
+    return level ? { kind: 'burrows', mode: 'classic', size: level.size, difficulty: level.difficulty, number } : null;
   }
   const legacy = LEGACY_ENDLESS_PATTERN.exec(id);
   if (legacy) return { kind: 'endless', mode: 'classic', size: Number(legacy[1]) };
@@ -214,6 +228,11 @@ function build(id: string): LevelDefinition | null {
       difficulty: info.difficulty,
       regions,
     };
+  }
+
+  if (info.kind === 'burrows' && info.number !== undefined) {
+    const { difficulty, regions } = BURROW_LEVELS[info.number - 1];
+    return { id, name: `Burrows · #${info.number}`, size, difficulty, regions: [...regions].map(Number) };
   }
 
   if (info.kind === 'daily') {

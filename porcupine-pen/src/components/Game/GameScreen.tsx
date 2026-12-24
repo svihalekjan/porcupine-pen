@@ -9,8 +9,9 @@ import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { lessonForHint } from '@/core/academy';
 import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
-import { DAILY_DIFFICULTY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
+import { burrowLevelId, DAILY_DIFFICULTY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
+import { BURROW_LEVELS } from '@/core/pool/burrows';
 import { rewardEarnedBy } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds } from '@/core/streak';
@@ -47,6 +48,8 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
   const day = dailyDateOf(level.id);
+  const rule =
+    info?.kind === 'burrows' ? `${MODES[mode].rule} Two parts joined by a tunnel are one pen.` : MODES[mode].rule;
 
   function shareDaily() {
     if (!day) return;
@@ -67,7 +70,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const { primary, note } = winOptions();
 
   // The step up offered on the win card.
-  const challenge = info
+  const challenge = info && info.kind !== 'burrows'
     ? nextChallenge({
         mode,
         size: info.size,
@@ -118,6 +121,25 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             : `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level. Impressive!`,
       };
     }
+    if (info?.kind === 'burrows' && info.number !== undefined) {
+      const { number } = info;
+      const all = BURROW_LEVELS.map((_, i) => i + 1);
+      // The next open one after this, else the first one skipped.
+      const open = all.filter((n) => n !== number && !progress.completed[burrowLevelId(n)]);
+      const next = open.find((n) => n > number) ?? open[0];
+      if (next === undefined) {
+        return {
+          primary: { label: 'Back to Burrows', onPress: navigation.back },
+          note: 'That was the whole trial. Did you like the tunnels?',
+        };
+      }
+      return {
+        primary: {
+          label: `Next: level ${next}`,
+          onPress: () => navigation.openLevel(burrowLevelId(next), { replace: true }),
+        },
+      };
+    }
     // Daily: offer the same day's other puzzle if it's still open.
     const otherId = day && dailyIdForDay(mode === 'classic' ? 'twins' : 'classic', day);
     if (otherId && !progress.completed[otherId]) {
@@ -154,7 +176,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
     : state.solved
       ? 'Solved! Clear the board to play it again.'
-      : MODES[mode].rule;
+      : rule;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -249,7 +271,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         settings={settings}
         onChange={actions.updateSettings}
         onClose={() => setSettingsOpen(false)}
-        rule={MODES[mode].rule}
+        rule={rule}
       />
     </SafeAreaView>
   );

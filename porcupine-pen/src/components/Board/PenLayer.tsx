@@ -9,10 +9,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { tunnelsOf } from '@/core/burrows';
 import type { CellIndex, Puzzle } from '@/core/types';
 import { makeStyles, regionColor, useTheme } from '@/constants/theme';
 
 import { boardPattern } from './penPatterns';
+import { TunnelLayer } from './TunnelLayer';
 
 interface PenLayerProps {
   readonly puzzle: Puzzle;
@@ -30,7 +32,7 @@ const rectOf = (cell: CellIndex, size: number, cellSize: number) => ({
   height: cellSize,
 });
 
-/** The bottom layer of the board: pen colours, optional textures, and the glow of full pens. */
+/** The bottom layer of the board: pen colours, optional textures, the glow of full pens, and tunnels. */
 export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps) {
   const styles = useStyles();
   const { regionOf } = puzzle;
@@ -39,6 +41,7 @@ export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps
     regionOf.forEach((pen, cell) => cellsOf.set(pen, [...(cellsOf.get(pen) ?? []), cell]));
     return [...cellsOf];
   }, [regionOf]);
+  const tunnels = useMemo(() => tunnelsOf(puzzle), [puzzle]);
 
   return (
     <View style={styles.layer}>
@@ -46,6 +49,7 @@ export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps
       {pens.map(([pen, cells]) => (
         <PenGlow key={pen} active={complete.has(pen)} cells={cells} size={puzzle.size} cellSize={cellSize} />
       ))}
+      {tunnels.length > 0 ? <TunnelLayer tunnels={tunnels} size={puzzle.size} cellSize={cellSize} /> : null}
     </View>
   );
 }

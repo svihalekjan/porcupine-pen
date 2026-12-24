@@ -25,7 +25,7 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   classic: {
     quota: 1,
     label: 'Classic',
-    rule: 'One porcupine in every row, column and pen. They can’t touch, not even diagonally.',
+    rule: 'One hedgehog in every row, column and garden. They can’t touch, not even diagonally.',
     packSizes: [5, 6, 7, 8, 9, 10],
     endlessSizes: [5, 6, 7, 8, 9],
     retiredSizes: [],
@@ -33,7 +33,7 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   twins: {
     quota: 2,
     label: 'Twins',
-    rule: 'A porcupine and its porcupette in every row, column and pen: two each. None may touch, not even diagonally.',
+    rule: 'A hedgehog and its hoglet in every row, column and garden: two each. None may touch, not even diagonally.',
     // 8×8 has only two legal placements (mirror images), so every puzzle had the
     // same answer. 9×9 has 664 and 10×10 146,510; 11×11 is too slow to generate.
     packSizes: [9, 10],

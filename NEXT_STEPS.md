@@ -1,6 +1,6 @@
 # Next steps
 
-Where Porcupine Pen stands, and what's open. Newest decisions at the top of each section.
+Where Hedge & Hog (first called Porcupine Pen) stands, and what's open. Newest decisions at the top of each section.
 
 ## Done so far
 
@@ -77,7 +77,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 ### 2. Daily & sharing (growth)
 
 - [x] **2.1 Spoiler-free share card** [Go, S]. Wordle-style text via the built-in `Share` API:
-      `🦔 Porcupine Pen #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
+      `🦔 Hedge & Hog #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
 - [x] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
       `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
 - [x] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
@@ -129,6 +129,8 @@ support before they can produce levels.
 
 ### 7. Launch & business
 
+- [ ] **7.0 Check the name** [–, S]. A quick web search found no game or brand called "Hedge & Hog"; do a proper
+      trademark and app store check before a release.
 - [ ] **7.1 Store build** [Build, M]. Own app via EAS Build + submit (still no custom native
       code). `expo-audio` then needs its config plugin with `microphonePermission: false`,
       `recordAudioAndroid: false` and `enableBackgroundPlayback: false`. Note: progress saved in Expo Go won't carry over to the store app.

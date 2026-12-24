@@ -47,7 +47,7 @@ export function Header({
       <View style={styles.infoRow}>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
         {difficulty ? <Text style={styles.difficulty}>{difficulty}</Text> : null}
-        <Text style={styles.count} accessibilityLabel={`${placed} of ${total} porcupines placed`}>
+        <Text style={styles.count} accessibilityLabel={`${placed} of ${total} hedgehogs placed`}>
           🦔 {placed}/{total}
         </Text>
       </View>

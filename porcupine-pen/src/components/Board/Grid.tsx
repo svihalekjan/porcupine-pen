@@ -5,11 +5,12 @@ import { tunnelsOf } from '@/core/burrows';
 import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
 import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
-import { makeStyles, useTheme } from '@/constants/theme';
+import { makeStyles } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
 import { FocusOutline } from './FocusOutline';
+import { HedgeLayer } from './HedgeLayer';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from './winWave';
 
@@ -43,53 +44,6 @@ interface GridProps {
   readonly onDragMark: (cells: CellIndex[], strokeId: number) => void;
 }
 
-interface Segment {
-  readonly key: string;
-  readonly left: number;
-  readonly top: number;
-  readonly width: number;
-  readonly height: number;
-}
-
-/**
- * Thick pen borders as standalone bars, drawn over the cells.
- *
- * A bar is placed wherever two neighbouring cells belong to different pens.
- * Each bar is centred on the grid line and extends half its width past both ends, so
- * bars that meet at a corner overlap instead of leaving a notch. (Per-cell
- * borders can't do this: React Native joins them diagonally, which leaves
- * small gaps where lines of different widths meet.)
- */
-function penSegments(puzzle: Puzzle, cellSize: number, thick: number): Segment[] {
-  const { size, regionOf } = puzzle;
-  const half = thick / 2;
-  const segments: Segment[] = [];
-  for (let row = 0; row < size; row++) {
-    for (let col = 0; col < size; col++) {
-      const i = row * size + col;
-      if (col < size - 1 && regionOf[i] !== regionOf[i + 1]) {
-        segments.push({
-          key: `v${i}`,
-          left: (col + 1) * cellSize - half,
-          top: row * cellSize - half,
-          width: thick,
-          height: cellSize + thick,
-        });
-      }
-      if (row < size - 1 && regionOf[i] !== regionOf[i + size]) {
-        segments.push({
-          key: `h${i}`,
-          left: col * cellSize - half,
-          top: (row + 1) * cellSize - half,
-          width: cellSize + thick,
-          height: thick,
-        });
-      }
-    }
-  }
-  return segments;
-}
-
 export function Grid({
   puzzle,
   board,
@@ -107,12 +61,10 @@ export function Grid({
   onAccessibilityTap,
   onDragMark,
 }: GridProps) {
-  const theme = useTheme();
   const styles = useStyles();
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
   const side = cellSize * size;
-  const segments = useMemo(() => penSegments(puzzle, cellSize, theme.penBorderWidth), [puzzle, cellSize, theme]);
   const gridLines = useMemo(
     () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize),
     [size, cellSize],
@@ -121,7 +73,7 @@ export function Grid({
     const split = new Set(tunnelsOf(puzzle).map(({ pen }) => pen));
     return puzzle.regionOf.map(
       (region, i) =>
-        `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} pen${split.has(region) ? ' with a tunnel' : ''}`,
+        `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} garden${split.has(region) ? ' with a tunnel' : ''}`,
     );
   }, [puzzle]);
   // Twins: in each pen, the later porcupine (reading order) is the porcupette.
@@ -176,7 +128,7 @@ export function Grid({
         />
       ))}
 
-      {/* Lines layer: thin cell lines, then thick pen borders, then the frame. */}
+      {/* Lines layer: thin cell lines, then the hedges between pens and around the board. */}
       <View style={styles.overlay}>
         {gridLines.map((offset) => (
           <View
@@ -190,10 +142,7 @@ export function Grid({
             style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
           />
         ))}
-        {segments.map(({ key, ...rect }) => (
-          <View key={key} style={[styles.thick, rect]} />
-        ))}
-        <View style={styles.frame} />
+        <HedgeLayer puzzle={puzzle} cellSize={cellSize} rustling={celebrating} />
       </View>
       {outlines && outlines.length > 0 ? (
         <FocusOutline puzzle={puzzle} cellSize={cellSize} groups={outlines} />
@@ -219,15 +168,5 @@ const useStyles = makeStyles((theme) => ({
   thin: {
     position: 'absolute',
     backgroundColor: theme.cellLine,
-  },
-  thick: {
-    position: 'absolute',
-    backgroundColor: theme.penBorder,
-  },
-  frame: {
-    ...StyleSheet.absoluteFill,
-    borderWidth: theme.penBorderWidth,
-    borderColor: theme.penBorder,
-    borderRadius: 6,
   },
 }));

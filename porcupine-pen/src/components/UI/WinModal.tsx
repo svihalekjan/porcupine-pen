@@ -40,7 +40,7 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
           <Text style={styles.title} accessibilityRole="header">
             Solved!
           </Text>
-          <Text style={styles.body}>Every porcupine in {levelName} has its own space.</Text>
+          <Text style={styles.body}>Every hedgehog in {levelName} has its own space.</Text>
           <Text style={styles.time}>
             ⏱ {formatDuration(timeMs)}
             {isBest ? '  ·  New best!' : bestMs !== null ? `  ·  Best ${formatDuration(bestMs)}` : ''}

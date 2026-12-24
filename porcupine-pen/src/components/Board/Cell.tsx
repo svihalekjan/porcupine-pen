@@ -40,8 +40,8 @@ interface CellProps {
 
 const STATE_LABEL: Record<CellState, string> = {
   empty: 'empty',
-  marked: 'marked as no porcupine',
-  porcupine: 'porcupine',
+  marked: 'marked as no hedgehog',
+  porcupine: 'hedgehog',
 };
 
 /**
@@ -66,7 +66,7 @@ function CellView({
   const styles = useStyles();
   const label = [
     accessibilityLabel,
-    state === 'porcupine' && baby ? 'porcupette' : STATE_LABEL[state],
+    state === 'porcupine' && baby ? 'hoglet' : STATE_LABEL[state],
     state === 'empty' && autoMarked ? 'ruled out' : null,
     conflict ? 'conflict' : null,
     hint === 'target' ? 'hint' : hint === 'focus' ? 'look here' : null,

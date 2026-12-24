@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailyCard } from '@/components/Home/DailyCard';
 import { StreakStrip } from '@/components/Home/StreakStrip';
-import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
+import { Logo } from '@/components/UI/Logo';
 import { Segmented } from '@/components/UI/Segmented';
 import { SettingsButton } from '@/components/UI/SettingsButton';
 import { SettingsModal } from '@/components/UI/SettingsModal';
@@ -55,12 +55,7 @@ export default function HomeScreen() {
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           <View style={styles.topRow}>
-            <View style={styles.brand}>
-              <PorcupineIcon size={40} />
-              <Text style={styles.title} accessibilityRole="header">
-                Porcupine Pen
-              </Text>
-            </View>
+            <Logo />
             <SettingsButton onPress={() => setSettingsOpen(true)} />
           </View>
 
@@ -101,7 +96,7 @@ export default function HomeScreen() {
             <Pressable
               onPress={navigation.openAcademy}
               accessibilityRole="button"
-              accessibilityLabel={`Porcupine Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
+              accessibilityLabel={`Hedgehog Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
               style={({ pressed }) => [
                 styles.link,
                 lessonsDone < LESSONS.length && styles.linkOpen,
@@ -133,7 +128,7 @@ export default function HomeScreen() {
 
           <Segmented
             accessibilityLabel="Game mode"
-            options={MODE_LIST.map((m) => ({ value: m, label: m === 'classic' ? 'Classic · 1 per pen' : 'Twins · 2 per pen' }))}
+            options={MODE_LIST.map((m) => ({ value: m, label: m === 'classic' ? 'Classic · 1 each' : 'Twins · 2 each' }))}
             value={mode}
             onChange={setMode}
           />
@@ -282,16 +277,6 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingTop: Spacing.sm,
-  },
-  brand: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: '900',
-    color: theme.text,
   },
   section: {
     gap: Spacing.sm,

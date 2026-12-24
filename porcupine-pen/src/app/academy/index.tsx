@@ -18,7 +18,7 @@ export default function AcademyScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScreenHeader title="Porcupine Academy" onBack={navigation.back} />
+      <ScreenHeader title="Hedgehog Academy" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.intro}>
           <Mascot size={72} mood={allDone ? 'happy' : 'calm'} hops={2} delayMs={300} />

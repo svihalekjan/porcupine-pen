@@ -154,6 +154,16 @@ describe('pausing', () => {
     const back = gameReducer(paused, { type: 'tap', cell: 0, now: 100_000 });
     assert.equal(elapsedAt(back, 101_000), 5000);
   });
+
+  test('coming back to the app restarts the clock, but not on a solved board', () => {
+    const moved = gameReducer(initialGameState(level), { type: 'tap', cell: 0, now: 1000 });
+    const away = gameReducer(moved, { type: 'pause', now: 4000 });
+    const back = gameReducer(away, { type: 'resume', now: 60_000 });
+    assert.equal(elapsedAt(back, 62_000), 5000);
+    assert.equal(gameReducer(back, { type: 'resume', now: 70_000 }), back, 'already running');
+    const solved = { ...away, solved: true };
+    assert.equal(gameReducer(solved, { type: 'resume', now: 60_000 }), solved);
+  });
 });
 
 describe('double-tap mode', () => {

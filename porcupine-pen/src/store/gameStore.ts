@@ -60,6 +60,8 @@ export type GameAction =
   | { type: 'dismissHint' }
   /** Stops the clock until the next move. */
   | { type: 'pause'; now: number }
+  /** Restarts a paused clock without a move. */
+  | { type: 'resume'; now: number }
   | { type: 'loadLevel'; level: LevelDefinition; saved?: SavedGame };
 
 /** Tap cycle: empty → marked → porcupine → empty. */
@@ -235,6 +237,8 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
     case 'pause':
       return state.resumedAt === null ? state : { ...state, elapsedMs: elapsedAt(state, action.now), resumedAt: null };
+    case 'resume':
+      return state.solved || state.resumedAt !== null ? state : { ...state, resumedAt: action.now };
     case 'dismissHint':
       return state.hint ? { ...state, hint: null } : state;
     case 'loadLevel':

@@ -111,8 +111,18 @@ export function useGameSession(level: LevelDefinition): GameSession {
       if (!(endless && current.solved)) api.saveGame(current.level.id, toSavedGame(current, Date.now()));
       api.flush();
     };
+    // Time spent outside the app doesn't count. A clock that wasn't running
+    // (no move yet, or a lesson is open) stays stopped on return.
+    let stoppedByLeaving = false;
     const subscription = AppState.addEventListener('change', (next) => {
-      if (next !== 'active') persistNow();
+      if (next === 'active') {
+        if (stoppedByLeaving) dispatch({ type: 'resume', now: Date.now() });
+        stoppedByLeaving = false;
+        return;
+      }
+      persistNow();
+      if (latest.current.state.resumedAt !== null) stoppedByLeaving = true;
+      dispatch({ type: 'pause', now: Date.now() });
     });
     return () => {
       subscription.remove();

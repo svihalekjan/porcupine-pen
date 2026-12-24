@@ -335,12 +335,14 @@ describe('challenge me', () => {
   });
 
   test('every step from the easiest level leads to a real level', () => {
-    for (const [mode, size] of [['classic', 5], ['twins', 8]] as const) {
+    for (const [mode, size] of [['classic', 5], ['twins', 9]] as const) {
       let step = nextChallenge({ mode, size, difficulty: 'easy' });
       let steps = 0;
       for (; step; step = nextChallenge(step), steps++) assert.ok(levelInfo(firstUnsolvedLevelId(step, {})));
-      assert.equal(steps, mode === 'classic' ? 7 : 4);
+      assert.equal(steps, mode === 'classic' ? 7 : 3);
     }
+    // From the retired 8×8 straight to 9×9.
+    assert.deepEqual(nextChallenge({ mode: 'twins', size: 8, difficulty: 'medium' }), { mode: 'twins', size: 9, difficulty: 'medium' });
   });
 
   test('skips solved levels', () => {
@@ -377,7 +379,7 @@ describe('sharing a daily', () => {
     );
     assert.equal(
       text,
-      '🦔 Porcupine Pen #142\nClassic 7×7 · 1:37 · no hints\nTwins 8×8 · 4:05 · 2 hints\n🔥 12 days',
+      '🦔 Porcupine Pen #142\nClassic 7×7 · 1:37 · no hints\nTwins 9×9 · 4:05 · 2 hints\n🔥 12 days',
     );
   });
 
@@ -527,7 +529,7 @@ describe('statistics', () => {
     const stats = computeStats({ completed: {}, endless: {} });
     assert.equal(stats.solved, 0);
     assert.deepEqual(stats.byMode.classic.daily, { solved: 0, bestMs: null, averageMs: null, withoutHints: 0 });
-    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10]);
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [9, 10]);
   });
 
   test('groups wins by mode, size and difficulty', () => {
@@ -551,6 +553,7 @@ describe('statistics', () => {
     assert.deepEqual(six.total, { solved: 3, bestMs: 10_000, averageMs: 30_000, withoutHints: 1 });
     assert.equal(stats.byMode.classic.daily.solved, 1);
     assert.equal(stats.byMode.twins.daily.bestMs, 50_000);
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10], 'solved 8×8 levels still show');
     assert.deepEqual(stats.byMode.classic.endless, [{ size: 7, difficulty: 'medium', solved: 4, bestMs: 41_000 }]);
     assert.deepEqual(stats.byMode.twins.endless, []);
   });

@@ -10,11 +10,12 @@ export interface Challenge {
 
 /**
  * One step up from a puzzle: the next difficulty on the same board size, or
- * after Hard the next bigger board (still Hard). Null when nothing is harder.
+ * after Hard the next bigger board (still Hard). From a size that is no longer
+ * offered, straight to the next bigger one. Null when nothing is harder.
  */
 export function nextChallenge({ mode, size, difficulty }: Challenge): Challenge | null {
   const harder = DIFFICULTIES[DIFFICULTIES.indexOf(difficulty) + 1];
-  if (harder) return { mode, size, difficulty: harder };
+  if (harder && MODES[mode].packSizes.includes(size)) return { mode, size, difficulty: harder };
   const bigger = MODES[mode].packSizes.find((s) => s > size);
   return bigger === undefined ? null : { mode, size: bigger, difficulty };
 }

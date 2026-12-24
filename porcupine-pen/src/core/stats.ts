@@ -67,9 +67,17 @@ export function computeStats({ completed, endless }: StatsInput): Stats {
     wins.push(win);
   }
 
+  // Sizes no longer offered only show up if something was solved on them.
+  const isSolvedSize = (mode: Mode, size: number) =>
+    DIFFICULTIES.some((d) => groups.has(`${mode}-${size}-${d}`) || (endless[endlessKey(mode, size, d)]?.solved ?? 0) > 0);
+  const sizesOf = (mode: Mode, offered: readonly number[]) => [
+    ...MODES[mode].retiredSizes.filter((size) => isSolvedSize(mode, size)),
+    ...offered,
+  ];
+
   const statsOf = (mode: Mode): ModeStats => ({
     daily: summarize(groups.get(`${mode}-daily`) ?? []),
-    levels: MODES[mode].packSizes.map((size) => {
+    levels: sizesOf(mode, MODES[mode].packSizes).map((size) => {
       const of = (difficulty: Difficulty) => groups.get(`${mode}-${size}-${difficulty}`) ?? [];
       return {
         size,
@@ -77,7 +85,7 @@ export function computeStats({ completed, endless }: StatsInput): Stats {
         by: { easy: summarize(of('easy')), medium: summarize(of('medium')), hard: summarize(of('hard')) },
       };
     }),
-    endless: MODES[mode].endlessSizes.flatMap((size) =>
+    endless: sizesOf(mode, MODES[mode].endlessSizes).flatMap((size) =>
       DIFFICULTIES.flatMap((difficulty) => {
         const record = endless[endlessKey(mode, size, difficulty)];
         return record && record.solved > 0 ? [{ size, difficulty, solved: record.solved, bestMs: record.bestMs }] : [];

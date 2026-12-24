@@ -49,7 +49,7 @@ interface Bucket {
 }
 const bucketName = (b: Bucket) => `${b.mode}-${b.size}-${b.difficulty}`;
 const BUCKETS: Bucket[] = MODE_LIST.flatMap((mode) =>
-  MODES[mode].packSizes.flatMap((size) => DIFFICULTIES.map((difficulty) => ({ mode, size, difficulty }))),
+  [...MODES[mode].retiredSizes, ...MODES[mode].packSizes].flatMap((size) => DIFFICULTIES.map((difficulty) => ({ mode, size, difficulty }))),
 );
 
 interface Candidate {

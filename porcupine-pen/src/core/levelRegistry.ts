@@ -28,8 +28,11 @@ export interface DailyConfig {
 
 export const DAILY: Readonly<Record<Mode, DailyConfig>> = {
   classic: { size: 7, difficulty: 'medium' },
-  twins: { size: 8, difficulty: 'medium' },
+  twins: { size: 9, difficulty: 'medium' },
 };
+
+/** Daily Twins were 8×8 before this day; those days keep their puzzles. */
+const TWINS_9_FROM = '2026-12-25';
 
 const PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(easy|medium|hard)-(\d{1,4})$/;
 /** The earlier 30-level packs: levels 1–10 easy, 11–20 medium, 21–30 hard. */
@@ -60,6 +63,11 @@ export const FIRST_DAILY = '2026-12-22';
 /** Level id of the daily for a date key (YYYY-MM-DD). */
 export function dailyIdForDay(mode: Mode, key: string): string {
   return mode === 'classic' ? `daily-${key}` : `daily-${mode}-${key}`;
+}
+
+/** Board size of the daily for a date key (they sort like dates). */
+export function dailySize(mode: Mode, key: string): number {
+  return mode === 'twins' && key < TWINS_9_FROM ? 8 : DAILY[mode].size;
 }
 
 export function dailyLevelId(mode: Mode, date: Date): string {
@@ -132,13 +140,14 @@ export function levelInfo(rawId: string): LevelInfo | null {
   const daily = DAILY_PATTERN.exec(id);
   if (daily) {
     const mode: Mode = daily[1] === 'twins' ? 'twins' : 'classic';
-    return { kind: 'daily', mode, size: DAILY[mode].size };
+    return { kind: 'daily', mode, size: dailySize(mode, dailyDateOf(id) ?? '') };
   }
   const endless = ENDLESS_PATTERN.exec(id);
   if (endless) {
     const mode = endless[1] as Mode;
     const size = Number(endless[2]);
-    if (!MODES[mode].endlessSizes.includes(size)) return null;
+    const { endlessSizes, retiredSizes } = MODES[mode];
+    if (!endlessSizes.includes(size) && !retiredSizes.includes(size)) return null;
     return { kind: 'endless', mode, size, endlessDifficulty: endless[3] as Difficulty };
   }
   const legacy = LEGACY_ENDLESS_PATTERN.exec(id);

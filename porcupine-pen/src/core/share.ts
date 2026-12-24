@@ -1,5 +1,5 @@
 import { formatDuration } from './format';
-import { DAILY, dailyIdForDay, dayNumber, FIRST_DAILY } from './levelRegistry';
+import { dailyIdForDay, dailySize, dayNumber, FIRST_DAILY } from './levelRegistry';
 import { MODE_LIST, MODES } from './packs';
 
 interface SolvedDaily {
@@ -20,7 +20,7 @@ function hintsLabel(hintsUsed: number | undefined): string {
  *
  *   🦔 Porcupine Pen #142
  *   Classic 7×7 · 1:37 · no hints
- *   Twins 8×8 · 4:05 · 2 hints
+ *   Twins 9×9 · 4:05 · 2 hints
  *   🔥 12 days
  *
  * Pass 0 for `streakDays` to leave the streak out (e.g. for a past day).
@@ -33,7 +33,7 @@ export function dailyShareText(
   const results = MODE_LIST.flatMap((mode) => {
     const record = completed[dailyIdForDay(mode, day)];
     if (!record) return [];
-    const { size } = DAILY[mode];
+    const size = dailySize(mode, day);
     return `${MODES[mode].label} ${size}×${size} · ${formatDuration(record.bestMs)}${hintsLabel(record.hintsUsed)}`;
   });
   if (results.length === 0) return null;

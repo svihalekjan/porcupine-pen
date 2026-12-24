@@ -14,6 +14,7 @@ import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLES
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { REWARDS, rewardEarnedBy, rewardLock } from '@/core/rewards';
 import { dailyShareText } from '@/core/share';
+import { computeStats } from '@/core/stats';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
 import { techniqueName } from '@/components/Game/hintText';
@@ -267,7 +268,7 @@ describe('saved progress', () => {
       },
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       lessonsDone: ['fence'],
-      settings: { autoX: true, haptics: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf' },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -281,6 +282,7 @@ describe('saved progress', () => {
     assert.deepEqual(back.settings, {
       autoX: true,
       haptics: false,
+      sounds: false,
       theme: 'contrast',
       doubleTap: true,
       penPatterns: true,
@@ -306,6 +308,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
     assert.deepEqual(p.lessonsDone, []);
     assert.equal(p.settings.outfit, 'none');
+    assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
   });
 
@@ -516,5 +519,39 @@ describe('streak rewards', () => {
     const late = dailyLevelId('classic', day(7));
     assert.equal(rewardEarnedBy(late, { ...run(1, 6), [late]: { late: true } }, day(8)), null);
     assert.equal(rewardEarnedBy(dailyLevelId('classic', day(27)), { ...run(1, 7), ...run(21, 27) }, day(27)), null);
+  });
+});
+
+describe('statistics', () => {
+  test('empty progress', () => {
+    const stats = computeStats({ completed: {}, endless: {} });
+    assert.equal(stats.solved, 0);
+    assert.deepEqual(stats.byMode.classic.daily, { solved: 0, bestMs: null, averageMs: null, withoutHints: 0 });
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10]);
+  });
+
+  test('groups wins by mode, size and difficulty', () => {
+    const stats = computeStats({
+      completed: {
+        'classic-6-easy-1': { bestMs: 10_000, hintsUsed: 0 },
+        'classic-6-easy-2': { bestMs: 20_000, hintsUsed: 2 },
+        'classic-6-hard-1': { bestMs: 60_000 }, // before hints were counted
+        'twins-8-easy-1': { bestMs: 90_000, hintsUsed: 0 },
+        'daily-2026-12-22': { bestMs: 30_000, hintsUsed: 0 },
+        'daily-twins-2026-12-22': { bestMs: 50_000, hintsUsed: 1 },
+        nonsense: { bestMs: 1, hintsUsed: 0 },
+      },
+      endless: { 'classic-7-medium': { solved: 4, bestMs: 41_000 }, 'twins-8-hard': { solved: 0, bestMs: null } },
+    });
+    assert.equal(stats.solved, 10, 'six known wins and four endless');
+    assert.equal(stats.withoutHints, 3);
+    assert.equal(stats.hintsUnknown, 1);
+    const six = stats.byMode.classic.levels.find((l) => l.size === 6)!;
+    assert.deepEqual(six.by.easy, { solved: 2, bestMs: 10_000, averageMs: 15_000, withoutHints: 1 });
+    assert.deepEqual(six.total, { solved: 3, bestMs: 10_000, averageMs: 30_000, withoutHints: 1 });
+    assert.equal(stats.byMode.classic.daily.solved, 1);
+    assert.equal(stats.byMode.twins.daily.bestMs, 50_000);
+    assert.deepEqual(stats.byMode.classic.endless, [{ size: 7, difficulty: 'medium', solved: 4, bestMs: 41_000 }]);
+    assert.deepEqual(stats.byMode.twins.endless, []);
   });
 });

@@ -96,8 +96,8 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
       otherwise the built-in `Animated` API.
 - [x] **3.3 Porcupine character** [Go, M]. Quills puff up on a conflict, it dozes when idle,
       cheers on a win. Doubles as the app's mascot/brand.
-- [ ] **3.4 Sound** [Go, S–M]. Soft place/mark/win sounds with a settings toggle (`expo-audio`,
-      check it's in Expo Go first).
+- [x] **3.4 Sound** [Go, S–M]. Soft place/mark/pen/win sounds with a settings toggle (`expo-audio`,
+      included in Expo Go; clips made by `scripts/generate-sounds.ts`).
 - [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
 
 ### 4. Accessibility
@@ -123,14 +123,15 @@ support before they can produce levels.
 
 ### 6. Progress & stats
 
-- [ ] **6.1 Statistics screen** [Go, M]. Solved per mode/size/difficulty, best and average
+- [x] **6.1 Statistics screen** [Go, M]. Solved per mode/size/difficulty, best and average
       times, hint-free solves.
 - [ ] **6.2 Achievements** [Go, M]. "100 hard levels", "a week of hint-free dailies", etc.
 
 ### 7. Launch & business
 
 - [ ] **7.1 Store build** [Build, M]. Own app via EAS Build + submit (still no custom native
-      code). Note: progress saved in Expo Go won't carry over to the store app.
+      code). `expo-audio` then needs its config plugin with `microphonePermission: false`,
+      `recordAudioAndroid: false` and `enableBackgroundPlayback: false`. Note: progress saved in Expo Go won't carry over to the store app.
 - [ ] **7.2 Cloud backup / sync of progress** [Build, L]. Needs accounts and a backend
       (e.g. Supabase or Firebase); today progress lives only in AsyncStorage on the phone.
 - [ ] **7.3 Light analytics** [Build, M]. Where players quit and how long levels take, to tune

@@ -23,7 +23,7 @@ import { resolveLevel } from '@/core/levelRegistry';
 import { createPuzzle, porcupinesOf } from '@/core/puzzle';
 import type { CellIndex } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
-import { haptics } from '@/services/haptics';
+import { feedback } from '@/services/feedback';
 import { useProgress } from '@/store/ProgressContext';
 
 const MAX_BOARD = 420;
@@ -82,13 +82,14 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
   const answer = (update: (previous: StepState) => StepState) => {
     const next = update(state);
     if (next === state) return;
-    if (isStepDone(step, next)) haptics.success(settings.haptics);
-    else if (next.lastTap === 'right') haptics.place(settings.haptics);
+    if (isStepDone(step, next)) feedback.penComplete(settings);
+    else if (next.lastTap === 'right') (step.action === 'place' ? feedback.place : feedback.mark)(settings);
     setState(update);
   };
   const onTap = (cell: CellIndex) => answer((previous) => tapStep(puzzle, step, previous, cell));
   const onNext = () => {
     if (isLast) {
+      feedback.success(settings);
       onFinish();
       return;
     }

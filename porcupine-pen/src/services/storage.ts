@@ -41,6 +41,7 @@ export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */
   readonly autoX: boolean;
   readonly haptics: boolean;
+  readonly sounds: boolean;
   readonly theme: ThemeId;
   /** Tap toggles ×, a quick second tap places a porcupine (instead of the tap cycle). */
   readonly doubleTap: boolean;
@@ -73,6 +74,7 @@ export interface Progress {
 export const DEFAULT_SETTINGS: Settings = {
   autoX: false,
   haptics: true,
+  sounds: true,
   theme: 'meadow',
   doubleTap: false,
   penPatterns: false,
@@ -190,6 +192,7 @@ function parseProgress(value: unknown): Progress {
     settings: {
       autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
       haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,
+      sounds: typeof settings.sounds === 'boolean' ? settings.sounds : DEFAULT_SETTINGS.sounds,
       theme: THEME_IDS.includes(settings.theme as ThemeId)
         ? (settings.theme as ThemeId)
         : DEFAULT_SETTINGS.theme,

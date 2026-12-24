@@ -8,7 +8,9 @@ import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { completePens } from '@/core/pens';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { conflictCells, validate } from '@/core/validator';
+import { feedback } from '@/services/feedback';
 import { haptics } from '@/services/haptics';
+import { prepareSounds } from '@/services/sounds';
 import type { Settings } from '@/services/storage';
 
 import { gameReducer, initialGameState, puzzleFor, toSavedGame, type GameAction, type GameState } from './gameStore';
@@ -24,20 +26,21 @@ function fullPens(puzzle: Puzzle, board: Board): Set<number> {
   return completePens(puzzle, board, conflictCells(validate(puzzle, board)));
 }
 
-/** Vibrates for a move: a tick for a new ×, more for a porcupine, firmer if that fills a pen. */
-function buzzForMove(before: GameState, after: GameState, enabled: boolean): void {
-  // Solving has its own vibration.
+/** Vibration and sound for a move: a tick for a new ×, more for a porcupine, and most if that fills a pen. */
+function respondToMove(before: GameState, after: GameState, settings: Settings): void {
+  // Solving has its own.
   if (after.solved) return;
   const added = (kind: CellState) => after.board.some((cell, i) => cell === kind && before.board[i] !== kind);
   if (!added('porcupine')) {
-    if (added('marked')) haptics.mark(enabled);
+    if (added('marked')) feedback.mark(settings);
     return;
   }
   const puzzle = puzzleFor(after.level);
   const alreadyFull = fullPens(puzzle, before.board);
   const filled = [...fullPens(puzzle, after.board)].some((pen) => !alreadyFull.has(pen));
-  if (filled) haptics.penComplete(enabled);
-  else haptics.place(enabled);
+  if (!filled) feedback.place(settings);
+  else if (puzzle.quota === 1) feedback.singlePenComplete(settings);
+  else feedback.penComplete(settings);
 }
 
 export interface GameSession {
@@ -131,6 +134,11 @@ export function useGameSession(level: LevelDefinition): GameSession {
     };
   }, []);
 
+  const soundsOn = progress.settings.sounds;
+  useEffect(() => {
+    if (soundsOn) prepareSounds();
+  }, [soundsOn]);
+
   // --- Celebrate a solve once: record it and buzz. ---
   const winKey = state.solveCount > 0 ? `${state.level.id}:${state.solveCount}` : null;
   const handledWin = useRef<string | null>(null);
@@ -138,7 +146,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     if (!winKey || handledWin.current === winKey) return;
     handledWin.current = winKey;
     const { state: current, progressApi: api } = latest.current;
-    haptics.success(api.progress.settings.haptics);
+    feedback.success(api.progress.settings);
     api.recordWin(current.level, current.elapsedMs, current.hintsUsed);
   }, [winKey]);
 
@@ -185,7 +193,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     // Reads state from the ref so the callbacks never change identity.
     const play = (action: GameAction) => {
       const { state: current, progressApi: api } = latest.current;
-      buzzForMove(current, gameReducer(current, action), api.progress.settings.haptics);
+      respondToMove(current, gameReducer(current, action), api.progress.settings);
       dispatch(action);
     };
     const cycle = (cell: CellIndex) => play({ type: 'tap', cell, now: Date.now() });
@@ -218,7 +226,13 @@ export function useGameSession(level: LevelDefinition): GameSession {
       redo: () => dispatch({ type: 'redo', now: Date.now() }),
       reset: () => dispatch({ type: 'reset', now: Date.now() }),
       hint: () => {
-        haptics.place(latest.current.progressApi.progress.settings.haptics);
+        const { state: current, progressApi: api } = latest.current;
+        // The second tap makes the move it explained, so that feels like any other move.
+        if (current.hint?.board === current.board) {
+          play({ type: 'hint', now: Date.now() });
+          return;
+        }
+        haptics.place(api.progress.settings.haptics);
         dispatch({ type: 'hint', now: Date.now() });
       },
       pause: () => dispatch({ type: 'pause', now: Date.now() }),

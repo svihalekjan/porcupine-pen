@@ -60,7 +60,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 6.3 More kinds of rewards (themes next), decide on Burrows (5.2) after the trial, or 5.4 Fill Twins 10×10.
+**Suggested next:** 6.3 More kinds of rewards (win celebrations next), decide on Burrows (5.2) after the trial, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -131,7 +131,7 @@ support before they can produce levels.
       so nobody loses what they earned). Locked ones stay hidden in Settings (done for all, Blossom too).
       Can be built one kind at a time, suggested order:
   - [x] **Hedgehog coats** (S): brown, white, midnight blue, gold; combine with every outfit.
-  - [ ] **More themes** (M): whole colour sets like Blossom, e.g. Autumn, Winter, Candy.
+  - [x] **More themes** (M): Autumn (250 puzzles) and Winter (30 dailies). Idea for later: Candy.
   - [ ] **Win celebrations** (M): falling leaves, confetti or fireflies besides the hop.
   - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.
   - [ ] **Sound sets** (M): e.g. wooden, bells, forest.

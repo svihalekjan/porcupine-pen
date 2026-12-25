@@ -42,6 +42,11 @@ export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   gold: 'Pure gold',
 };
 
+/** The themes that have to be earned. */
+export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter'] as const;
+export type RewardThemeId = (typeof REWARD_THEME_IDS)[number];
+const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter' };
+
 /** The parts of the saved progress that achievements are made from. */
 export interface RewardInput {
   readonly completed: Readonly<
@@ -75,7 +80,7 @@ export type Reward = {
 } & (
   | { readonly kind: 'outfit'; readonly id: OutfitId }
   | { readonly kind: 'coat'; readonly id: CoatId }
-  | { readonly kind: 'theme'; readonly id: 'blossom' }
+  | { readonly kind: 'theme'; readonly id: RewardThemeId }
 );
 
 const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
@@ -98,6 +103,16 @@ const coat = (id: CoatId, title: string, goal: string, total: number, of: keyof 
   of,
 });
 
+const theme = (id: RewardThemeId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
+  kind: 'theme',
+  id,
+  name: `${THEME_LABEL[id]} theme`,
+  title,
+  goal,
+  total,
+  of,
+});
+
 export const REWARDS: readonly Reward[] = [
   wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
   wear('gradcap', 'Graduate', 'Finish the seven Academy lessons', 7, 'lessons'),
@@ -109,15 +124,9 @@ export const REWARDS: readonly Reward[] = [
   wear('hardhat', 'Tough nut', 'Solve 50 hard puzzles', 50, 'hard'),
   coat('snow', 'Endless winter', 'Solve 25 Endless puzzles', 25, 'endless'),
   wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
-  {
-    kind: 'theme',
-    id: 'blossom',
-    name: 'Blossom theme',
-    title: 'In full bloom',
-    goal: 'Reach a 30-day streak',
-    total: 30,
-    of: 'bestStreak',
-  },
+  theme('winter', 'Frosty mornings', 'Solve 30 daily puzzles', 30, 'dailies'),
+  theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
+  theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
   coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
   wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
   coat('gold', 'Solid gold', 'Solve 200 hard puzzles', 200, 'hard'),

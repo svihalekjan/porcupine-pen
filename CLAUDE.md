@@ -78,7 +78,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
-  - `rewards.ts`: achievements, each unlocking one outfit, coat or theme (Blossom). Derived from saved progress, never stored; only
+  - `rewards.ts`: achievements, each unlocking one outfit, coat or theme. Derived from saved progress, never stored; only
     the choice is saved (`settings.theme`, `settings.outfit`, `settings.coat`). Its counts never go down, so nothing earned is lost: don't raise a
     `total` or change what counts. `ProgressContext.news` holds what the last win or lesson unlocked. Prizes stay a surprise:
     Settings shows only earned rewards, the Achievements screen shows goals but not the locked prizes (owner's wish).
@@ -96,7 +96,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `services/`: `storage.ts` (progress model, validation of saved JSON, id migration; pure),
   `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`, `sounds.ts` (expo-audio; clips in `assets/sounds/` come
   from `scripts/generate-sounds.ts`), `feedback.ts` (both together: use this for moves).
-- `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and **Blossom** (streak reward). Components get colours via
+- `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter** (`REWARD_THEME_IDS`). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join

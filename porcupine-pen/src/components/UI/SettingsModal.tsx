@@ -265,11 +265,11 @@ const useStyles = makeStyles((theme) => ({
   themes: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Spacing.sm,
+    justifyContent: 'space-between',
+    rowGap: Spacing.sm,
   },
   themeOption: {
-    flexGrow: 1,
-    flexBasis: '40%',
+    width: '48%',
     alignItems: 'center',
     gap: Spacing.xs,
     paddingVertical: Spacing.sm,

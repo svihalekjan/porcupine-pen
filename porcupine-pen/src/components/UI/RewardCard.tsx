@@ -1,15 +1,24 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { Reward } from '@/core/rewards';
-import { makeStyles, Spacing } from '@/constants/theme';
+import { makeStyles, Spacing, THEMES } from '@/constants/theme';
 import { DEFAULT_SETTINGS } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
 import { PorcupineIcon } from './PorcupineIcon';
 
-/** The hedgehog in an earned outfit or coat; nothing for a theme. */
+/** The hedgehog in an earned outfit or coat, or a theme's garden colours. */
 export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
-  if (reward.kind === 'theme') return null;
+  if (reward.kind === 'theme') {
+    const { regions, penBorder } = THEMES[reward.id];
+    return (
+      <View style={[swatches.box, { width: size * 0.75, height: size * 0.75, borderColor: penBorder }]}>
+        {regions.slice(0, 4).map((color) => (
+          <View key={color} style={[swatches.color, { backgroundColor: color }]} />
+        ))}
+      </View>
+    );
+  }
   return <PorcupineIcon size={size} mood="happy" {...{ [reward.kind]: reward.id }} />;
 }
 
@@ -65,6 +74,20 @@ export function RewardCard({ rewards }: { readonly rewards: readonly Reward[] })
     </View>
   );
 }
+
+const swatches = StyleSheet.create({
+  box: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    borderWidth: 2,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  color: {
+    width: '50%',
+    height: '50%',
+  },
+});
 
 const useStyles = makeStyles((theme) => ({
   card: {

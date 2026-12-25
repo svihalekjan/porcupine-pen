@@ -1,5 +1,5 @@
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
-import { COAT_IDS, OUTFIT_IDS, type CoatId, type OutfitId } from '@/core/rewards';
+import { COAT_IDS, OUTFIT_IDS, REWARD_THEME_IDS, type CoatId, type OutfitId, type RewardThemeId } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -36,8 +36,8 @@ export interface LevelRecord {
   readonly late?: true;
 }
 
-export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast' | 'blossom';
-export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast', 'blossom'];
+export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast' | RewardThemeId;
+export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast', ...REWARD_THEME_IDS];
 
 export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */

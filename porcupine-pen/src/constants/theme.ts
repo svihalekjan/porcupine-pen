@@ -342,12 +342,108 @@ const BLOSSOM: Theme = {
   coats: COATS,
 };
 
+/** Fallen leaves: rust, wheat and moss; a reward for 250 puzzles. */
+const AUTUMN: Theme = {
+  id: 'autumn',
+  name: 'Autumn',
+  dark: false,
+  background: '#FAF0E1',
+  surface: '#FFFFFF',
+  well: '#EEDFC8',
+  text: '#3D2417',
+  textMuted: '#7A5D49',
+  accent: '#A63F1B',
+  onAccent: '#FFFFFF',
+  penBorder: '#4E2E1D',
+  penBorderWidth: 3,
+  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
+  cellLine: 'rgba(61, 36, 23, 0.18)',
+  mark: '#74543F',
+  markShade: 'rgba(61, 36, 23, 0.11)',
+  conflict: 'rgba(214, 40, 57, 0.38)',
+  conflictRing: '#C9283C',
+  success: '#4B7A36',
+  hint: '#6B3FA8',
+  hintDim: 'rgba(250, 240, 225, 0.72)',
+  hintText: '#5F3699',
+  backdrop: 'rgba(61, 36, 23, 0.5)',
+  regions: [
+    '#F2A585', // maple
+    '#FBE08E', // wheat
+    '#BFD08A', // moss
+    '#DDB7D2', // heather
+    '#F9BE68', // pumpkin
+    '#A9CBD8', // october sky
+    '#CBA88A', // chestnut
+    '#EFE0C4', // oat
+    '#EB9AA2', // berry
+    '#A9C7A9', // fir
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.45,
+  patternInk: 'rgba(61, 36, 23, 0.18)',
+  daily: { classic: ['#B8471D', '#7A2A12'], twins: ['#7C7A2C', '#4C4E1C'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F7F86', crown: '#F5BC35' },
+  wear: WEAR,
+  coats: COATS,
+};
+
+/** Ice, frost and candlelight; a reward for 30 dailies. */
+const WINTER: Theme = {
+  id: 'winter',
+  name: 'Winter',
+  dark: false,
+  background: '#F0F4FA',
+  surface: '#FFFFFF',
+  well: '#DDE4F0',
+  text: '#232C45',
+  textMuted: '#5D6884',
+  accent: '#4259A6',
+  onAccent: '#FFFFFF',
+  penBorder: '#2A3454',
+  penBorderWidth: 3,
+  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
+  cellLine: 'rgba(35, 44, 69, 0.18)',
+  mark: '#55607C',
+  markShade: 'rgba(35, 44, 69, 0.11)',
+  conflict: 'rgba(214, 40, 57, 0.38)',
+  conflictRing: '#C9283C',
+  success: '#2B7D62',
+  hint: '#D98A00',
+  hintDim: 'rgba(240, 244, 250, 0.72)',
+  hintText: '#805000',
+  backdrop: 'rgba(35, 44, 69, 0.5)',
+  regions: [
+    '#BDE3F7', // ice
+    '#D9D2F5', // frost
+    '#9DBBEA', // dusk
+    '#A5DDD0', // glacier
+    '#F5C3D2', // rosy cheeks
+    '#C3CCD3', // snow cloud
+    '#A3CBA6', // spruce
+    '#FAE8B4', // candle
+    '#C3A4DF', // northern lights
+    '#E9B9A4', // robin
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.45,
+  patternInk: 'rgba(35, 44, 69, 0.18)',
+  daily: { classic: ['#4C6BB8', '#2C3F80'], twins: ['#3B8388', '#1F5359'] },
+  onDaily: '#FFFFFF',
+  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
+  wear: WEAR,
+  coats: COATS,
+};
+
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {
   meadow: MEADOW,
   ocean: OCEAN,
   night: NIGHT,
   contrast: CONTRAST,
   blossom: BLOSSOM,
+  autumn: AUTUMN,
+  winter: WINTER,
 };
 
 /**

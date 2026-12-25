@@ -2,9 +2,15 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
+import { CrashScreen } from '@/components/UI/CrashScreen';
 import { CoatContext, OutfitContext } from '@/components/UI/PorcupineIcon';
 import { THEMES, ThemeContext } from '@/constants/theme';
 import { ProgressProvider, useProgress } from '@/store/ProgressContext';
+
+// When a screen crashes, only that screen is replaced: the saved progress stays loaded.
+export const unstable_settings = {
+  screenErrorBoundary: CrashScreen,
+};
 
 export default function RootLayout() {
   return (

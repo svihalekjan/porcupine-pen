@@ -10,17 +10,24 @@ const TEETH = Array.from({ length: 8 }, (_, i) => {
   return `M${at(7)}L${at(10.4)}`;
 }).join('');
 
+interface SettingsButtonProps {
+  readonly onPress: () => void;
+  readonly disabled?: boolean;
+}
+
 /** The gear that opens the settings. */
-export function SettingsButton({ onPress }: { readonly onPress: () => void }) {
+export function SettingsButton({ onPress, disabled = false }: SettingsButtonProps) {
   const theme = useTheme();
   const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel="Settings"
+      accessibilityState={{ disabled }}
       hitSlop={8}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}>
       <Svg width={30} height={30} viewBox="0 0 24 24">
         <Path d={TEETH} stroke={theme.text} strokeWidth={3.8} />
         <Circle cx={12} cy={12} r={5.6} stroke={theme.text} strokeWidth={4} fill="none" />
@@ -40,5 +47,8 @@ const useStyles = makeStyles((theme) => ({
   },
   pressed: {
     opacity: 0.6,
+  },
+  disabled: {
+    opacity: 0.4,
   },
 }));

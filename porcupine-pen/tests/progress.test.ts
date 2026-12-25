@@ -97,6 +97,47 @@ describe('reading saved progress', () => {
   });
 });
 
+describe('stored boards', () => {
+  const KEY = 'porcupine-pen/progress/v1';
+  const board: Board = ['empty', 'marked', 'porcupine', 'empty'];
+  const memory = (stored: Map<string, string>) =>
+    createProgressRepository({
+      getItem: async (key) => stored.get(key) ?? null,
+      setItem: async (key, value) => void stored.set(key, value),
+    });
+
+  test('take one character per cell and come back unchanged', async () => {
+    const stored = new Map<string, string>();
+    const games = { [level.id]: { board, elapsedMs: 5, hintsUsed: 1 } };
+    await memory(stored).save({ ...EMPTY_PROGRESS, games });
+    assert.equal(JSON.parse(stored.get(KEY)!).games[level.id].board, '.xp.');
+    assert.deepEqual((await memory(stored).load()).games, games);
+  });
+
+  test('from older versions still load', async () => {
+    const old = JSON.stringify({ games: { [level.id]: { board, elapsedMs: 5 } } });
+    assert.deepEqual((await memory(new Map([[KEY, old]])).load()).games[level.id].board, board);
+  });
+
+  test('with unknown cells are dropped', async () => {
+    const games = { a: { board: '.x?', elapsedMs: 5 }, b: { board: ['empty', 'cactus'], elapsedMs: 5 }, c: { board: '', elapsedMs: 5 } };
+    assert.deepEqual((await memory(new Map([[KEY, JSON.stringify({ games })]])).load()).games, {});
+  });
+
+  test('5000 solved 10×10 levels fit in what Android can read', async () => {
+    const ids = Array.from({ length: 5000 }, (_, i) => `classic-10-medium-${i}`);
+    const game = { board: Array.from({ length: 100 }, () => 'porcupine' as const), elapsedMs: 1234567, hintsUsed: 10 };
+    const win = { bestMs: 1234567, completedAt: NOON.getTime(), hintsUsed: 10, noHints: true as const };
+    const stored = new Map<string, string>();
+    await memory(stored).save({
+      ...EMPTY_PROGRESS,
+      games: Object.fromEntries(ids.map((id) => [id, game])),
+      completed: Object.fromEntries(ids.map((id) => [id, win])),
+    });
+    assert.ok(stored.get(KEY)!.length < 1_800_000, `${stored.get(KEY)!.length} characters`);
+  });
+});
+
 describe('progress updates', () => {
   const endlessId = 'endless-classic-5-easy-7';
   const slot = 'classic-5-easy';

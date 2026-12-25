@@ -1,7 +1,7 @@
 import { createContext, use } from 'react';
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
-import type { Mode } from '@/core/packs';
+import type { DailyMode } from '@/core/packs';
 import type { CoatId } from '@/core/rewards';
 import type { ThemeId } from '@/services/storage';
 
@@ -38,6 +38,7 @@ const COATS: Coats = {
   snow: { body: '#FFFFFF', edge: '#566B7A', ink: '#33434F' },
   midnight: { body: '#2C3C70', edge: '#2C3C70', ink: '#1D2850' },
   gold: { body: '#E3A523', edge: '#80560A', ink: '#4F3505' },
+  clay: { body: '#A8432B', edge: '#A8432B', ink: '#4A1A10' },
 };
 
 /** Lighter, to stand out on dark cells. */
@@ -46,6 +47,7 @@ const NIGHT_COATS: Coats = {
   snow: { body: '#FFFFFF', edge: '#9DB2C2', ink: '#1F2B34' },
   midnight: { body: '#8DA4DC', edge: '#8DA4DC', ink: '#141C38' },
   gold: { body: '#F0BC3C', edge: '#F0BC3C', ink: '#33230A' },
+  clay: { body: '#E2795C', edge: '#E2795C', ink: '#33120B' },
 };
 
 const CONTRAST_COATS: Coats = {
@@ -53,6 +55,7 @@ const CONTRAST_COATS: Coats = {
   snow: { body: '#FFFFFF', edge: '#000000', ink: '#000000' },
   midnight: { body: '#1B2F8A', edge: '#000000', ink: '#000000' },
   gold: { body: '#F5BC35', edge: '#000000', ink: '#000000' },
+  clay: { body: '#B3321A', edge: '#000000', ink: '#000000' },
 };
 
 export interface Theme {
@@ -98,7 +101,7 @@ export interface Theme {
   /** Lines and dots of the optional pen patterns. */
   readonly patternInk: string;
   /** Top and bottom colour of the daily cards on the home screen. */
-  readonly daily: Readonly<Record<Mode, readonly [string, string]>>;
+  readonly daily: Readonly<Record<DailyMode, readonly [string, string]>>;
   /** Text on the daily cards. */
   readonly onDaily: string;
   readonly porcupine: {

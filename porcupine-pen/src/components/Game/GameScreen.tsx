@@ -52,8 +52,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
   const day = dailyDateOf(level.id);
-  const rule =
-    info?.kind === 'burrows' ? `${MODES[mode].rule} Two parts joined by a tunnel are one garden.` : MODES[mode].rule;
+  const { rule } = MODES[mode];
 
   function shareDaily() {
     if (!day) return;
@@ -67,7 +66,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   // What the win card offers: the next puzzle, and a step up.
   const { next, note } = info ? afterWin(level.id, info, progress, today) : { next: null };
-  const challenge = info && info.kind !== 'burrows' ? nextChallenge(info) : null;
+  const challenge = info ? nextChallenge(info) : null;
 
   function goOn(step: NextStep) {
     if (step.kind === 'level') navigation.openLevel(step.id, { replace: true });

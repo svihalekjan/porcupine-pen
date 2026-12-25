@@ -85,7 +85,7 @@ export interface Progress {
   readonly recent: readonly string[];
   /** Ids of finished Academy lessons. */
   readonly lessonsDone: readonly string[];
-  /** All lessons were done before the player started them over, so that achievement stays. */
+  /** Enough lessons were done to graduate before the player started them over, so that achievement stays. */
   readonly graduated: boolean;
   readonly settings: Settings;
 }
@@ -253,7 +253,7 @@ function parseMap<T>(
 
 /** Saves from before `recent` existed start with the level solved last. */
 function parseRecent(value: unknown, completed: Progress['completed']): readonly string[] {
-  if (Array.isArray(value)) return value.filter((id): id is string => typeof id === 'string');
+  if (Array.isArray(value)) return value.filter((id): id is string => typeof id === 'string').map(migrateLevelId);
   const solved = Object.keys(completed)
     .filter((id) => levelInfo(id)?.kind === 'pack')
     .sort((a, b) => completed[b].completedAt - completed[a].completedAt);

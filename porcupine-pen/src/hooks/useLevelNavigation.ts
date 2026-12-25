@@ -40,7 +40,6 @@ export function useLevelNavigation() {
       openLevel: (id: string, { replace }: NavOptions = {}) => go(`/play/${id}`, replace),
       openPack: (mode: Mode, size: number) => go(`/levels/${packId(mode, size)}`),
       openCalendar: () => go('/calendar'),
-      openBurrows: () => go('/burrows'),
       openStats: () => go('/stats'),
       openAchievements: () => go('/achievements'),
       openAcademy: () => go('/academy'),

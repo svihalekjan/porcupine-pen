@@ -13,7 +13,7 @@ import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { LESSONS } from '@/core/academy';
-import { achievements, CELEBRATION_IDS, COAT_IDS, earnedRewards, newRewards, OUTFIT_IDS, REWARD_THEME_IDS, REWARDS, type RewardInput } from '@/core/rewards';
+import { CELEBRATION_IDS, COAT_IDS, earnedRewards, newRewards, OUTFIT_IDS, REWARD_THEME_IDS, REWARDS, type RewardInput } from '@/core/rewards';
 import { addRecent, findResume, type ResumeInput } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStats } from '@/core/stats';
@@ -299,6 +299,22 @@ describe('saved progress', () => {
     });
   });
 
+  test('progress of the Burrows trial moves to the new lists', async () => {
+    const { mem, repo } = memoryRepo();
+    mem.set(
+      'porcupine-pen/progress/v1',
+      JSON.stringify({
+        games: { 'burrows-3': { board: 'p'.padEnd(36, '.'), elapsedMs: 5 } },
+        completed: { 'burrows-1': { bestMs: 1234, completedAt: 1, hintsUsed: 0 } },
+        recent: ['burrows-3'],
+      }),
+    );
+    const p = await repo.load();
+    assert.equal(p.completed['burrows-6-easy-1']?.bestMs, 1234);
+    assert.deepEqual(p.recent, ['burrows-6-medium-1']);
+    assert.equal(findResume(p)?.kind, 'unfinished');
+  });
+
   test('old starter ids are migrated; missing theme defaults', async () => {
     const { mem, repo } = memoryRepo();
     mem.set(
@@ -539,12 +555,12 @@ describe('continue where you left off', () => {
     assert.equal(findResume(input({ ...solved, recent: [daily] })), null);
   });
 
-  test('a finished list leads to the next difficulty, Burrows to its next level', () => {
+  test('a finished list leads to the next difficulty; a level of the Burrows trial to its new list', () => {
     const all = done(...Array.from({ length: 1000 }, (_, i) => `classic-5-easy-${i + 1}`));
     const resume = findResume(input({ recent: ['classic-5-easy-1000'], completed: all }));
     assert.equal(resume?.kind === 'next' && resume.id, 'classic-5-medium-1');
-    const burrows = findResume(input({ recent: ['burrows-1'], completed: done('burrows-1') }));
-    assert.equal(burrows?.label, 'Burrows · #2');
+    const burrows = findResume(input({ recent: ['burrows-1'], completed: done('burrows-6-easy-1') }));
+    assert.equal(burrows?.label, 'Burrows 6×6 · Easy · #2');
   });
 
   test('endless: the current puzzle if started, else a new one', () => {
@@ -601,6 +617,8 @@ describe('achievements', () => {
     check('wizard', easy(499), easy(500));
     check('glasses', easy(50, { hintsUsed: 1 }), easy(50, { hintsUsed: 0 }));
     check('bow', easy(60), input(levels('twins-9-easy', 50)));
+    check('headlamp', easy(60), input(levels('burrows-6-easy', 25)));
+    check('clay', easy(120), input(levels('burrows-7-medium', 100)));
     check('hardhat', easy(60), input(levels('classic-6-hard', 50)));
     check('strawhat', easy(60), input(levels('classic-10-easy', 25)));
     check('midnight', easy(100, { hintsUsed: 1 }), easy(100, { hintsUsed: 0 }));
@@ -616,13 +634,12 @@ describe('achievements', () => {
     check('leaves', slot(74), slot(75));
     const lessons = LESSONS.map((lesson) => lesson.id);
     assert.ok(earned(input({}, { graduated: true })).includes('gradcap'), 'kept when the lessons are started over');
-    check('gradcap', input({}, { lessonsDone: lessons.slice(1) }), input({}, { lessonsDone: lessons }));
+    check('gradcap', input({}, { lessonsDone: lessons.slice(0, 6) }), input({}, { lessonsDone: lessons.slice(0, 7) }));
   });
 
-  test('Endless counts, the Burrows trial does not', () => {
+  test('Endless counts', () => {
     const endless = (key: string, solved: number) => input({}, { endless: { [key]: { solved } } });
     assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat', 'snow']);
-    assert.equal(achievements(input(levels('burrows', 10)), day(1))[0].done, 0);
   });
 
   test('a run without hints still counts when a faster run used one', () => {

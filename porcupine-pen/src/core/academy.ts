@@ -4,11 +4,11 @@ import type { Board, CellIndex, Puzzle } from './types';
 
 /**
  * Porcupine Academy: short interactive lessons: the rules, one per technique that
- * hints name (see `techniqueName`), and Twins. Every step is a position on a small bundled level
+ * hints name (see `techniqueName`), Twins and Burrows. Every step is a position on a small bundled level
  * plus the cells the player has to find. `tests/academy.test.ts` proves each
  * answer is right and complete, so change positions only together with the tests.
  */
-export type LessonId = 'basics' | 'last-spot' | 'no-room' | 'fence' | 'big-fence' | 'follow-through' | 'twins';
+export type LessonId = 'basics' | 'last-spot' | 'no-room' | 'fence' | 'big-fence' | 'follow-through' | 'twins' | 'burrows';
 
 export interface LessonStep {
   /** Bundled level whose pens are used. */
@@ -52,6 +52,9 @@ export interface Lesson {
 const pen = (index: number): GroupRef => ({ kind: 'pen', index });
 const row = (index: number): GroupRef => ({ kind: 'row', index });
 const column = (index: number): GroupRef => ({ kind: 'column', index });
+
+/** Lessons for the Graduate achievement. There are more by now, but goals never go up. */
+export const LESSONS_TO_GRADUATE = 7;
 
 export const LESSONS: readonly Lesson[] = [
   {
@@ -377,6 +380,48 @@ export const LESSONS: readonly Lesson[] = [
         prompt: 'No room comes sooner, too: one free cell isn’t enough for two. Which two cells touch so much of this garden that only one cell would be left?',
         nudge: 'The garden would still have two free cells. Try right beside its middle.',
         done: 'Exactly. Two hedgehogs need more room, so you can rule out more.',
+      },
+    ],
+  },
+  {
+    id: 'burrows',
+    title: 'Burrows',
+    summary: 'Two parts and a tunnel are one garden.',
+    outro: 'You’re ready for Burrows! Switch to it on the home screen, and start with an easy 6×6.',
+    steps: [
+      {
+        levelId: 'burrows-6-easy-2',
+        porcupines: [29],
+        focus: [pen(3)],
+        showAnswer: true,
+        hideMarks: true,
+        action: 'cross',
+        targets: [18, 24, 25, 30, 31],
+        prompt: 'This garden has two parts, joined by a tunnel. They still share just one hedgehog, and it is here. Cross out the whole other part.',
+        nudge: 'Cross out the outlined cells at the other end of the tunnel.',
+        done: 'One hedgehog fills both parts, however far apart they are.',
+      },
+      {
+        levelId: 'burrows-6-easy-2',
+        porcupines: [0, 19],
+        focus: [pen(3)],
+        showAnswer: false,
+        action: 'place',
+        targets: [29],
+        prompt: 'No hedgehog in the highlighted garden yet. One end of the tunnel is all crossed out, so where does it live?',
+        nudge: 'Look at the other end of the tunnel. Which cell has no ×?',
+        done: 'Always check both ends of a tunnel before you decide.',
+      },
+      {
+        levelId: 'burrows-6-easy-193',
+        porcupines: [],
+        focus: [pen(2)],
+        showAnswer: false,
+        action: 'cross',
+        targets: [11],
+        prompt: 'No room works here, too, but both parts have to be full. Which cell would leave no space at either end? Cross it out.',
+        nudge: 'Its row covers one part, and its column covers the other.',
+        done: 'A cell that blocks only one end is still possible. This one blocks both.',
       },
     ],
   },

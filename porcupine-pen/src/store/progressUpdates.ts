@@ -1,4 +1,4 @@
-import { LESSONS } from '@/core/academy';
+import { LESSONS, LESSONS_TO_GRADUATE } from '@/core/academy';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { hasMoves } from '@/core/puzzle';
 import { addRecent } from '@/core/resume';
@@ -101,6 +101,8 @@ export function withLessonsRestarted(progress: Progress): Progress {
   return {
     ...progress,
     lessonsDone: [],
-    graduated: progress.graduated || LESSONS.every((lesson) => progress.lessonsDone.includes(lesson.id)),
+    graduated:
+      progress.graduated ||
+      LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length >= LESSONS_TO_GRADUATE,
   };
 }

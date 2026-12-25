@@ -25,7 +25,7 @@ import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
 
-const PACK_PATTERN = /^(classic|twins)-(\d{1,2})$/;
+const PACK_PATTERN = /^(classic|twins|burrows)-(\d{1,2})$/;
 const COLUMNS = 5;
 
 /**
@@ -65,7 +65,11 @@ export default function PackScreen() {
     <SafeAreaView style={styles.screen}>
       <ScreenHeader
         title={packTitle(mode, size)}
-        subtitle={`${MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and garden`}
+        subtitle={
+          mode === 'burrows'
+            ? 'Parts joined by a tunnel are one garden'
+            : `${MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and garden`
+        }
         onBack={navigation.back}
       />
 

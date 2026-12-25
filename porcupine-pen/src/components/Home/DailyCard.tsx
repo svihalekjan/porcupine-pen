@@ -5,11 +5,11 @@ import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
 import { Mascot } from '@/components/UI/Mascot';
 import { formatDuration } from '@/core/format';
 import { dailySize } from '@/core/levelRegistry';
-import { MODES, type Mode } from '@/core/packs';
+import { MODES, type DailyMode } from '@/core/packs';
 import { makeStyles, useTheme } from '@/constants/theme';
 
 interface DailyCardProps {
-  readonly mode: Mode;
+  readonly mode: DailyMode;
   /** Date key (YYYY-MM-DD) of the puzzle. */
   readonly day: string;
   readonly bestMs: number | null;

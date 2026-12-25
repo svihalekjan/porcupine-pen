@@ -8,7 +8,7 @@ import { Icon } from '@/components/UI/Icon';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { addMonths, compareMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel } from '@/core/levelRegistry';
-import { MODE_LIST, MODES } from '@/core/packs';
+import { DAILY_MODES, MODES } from '@/core/packs';
 import { hasMoves } from '@/core/puzzle';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
@@ -35,8 +35,8 @@ export default function CalendarScreen() {
   const renderDay = (key: string) => {
     // Date keys sort like dates.
     const available = key >= FIRST_DAILY && key <= todayKey;
-    const solved = MODE_LIST.map((mode) => !!progress.completed[dailyIdForDay(mode, key)]);
-    const names = MODE_LIST.filter((_, i) => solved[i]).map((mode) => MODES[mode].label);
+    const solved = DAILY_MODES.map((mode) => !!progress.completed[dailyIdForDay(mode, key)]);
+    const names = DAILY_MODES.filter((_, i) => solved[i]).map((mode) => MODES[mode].label);
     const isFrozen = frozen.has(key);
     const isSelected = key === selected;
     return (
@@ -67,7 +67,7 @@ export default function CalendarScreen() {
           {isFrozen && !solved.some(Boolean) ? (
             <Icon name="snowflake" size={12} color={isSelected ? theme.onAccent : theme.accent} />
           ) : available ? (
-            MODE_LIST.map((mode, i) => (
+            DAILY_MODES.map((mode, i) => (
               <View
                 key={mode}
                 style={[
@@ -123,7 +123,7 @@ export default function CalendarScreen() {
               </View>
             ))}
             <View style={styles.legend}>
-              {MODE_LIST.map((mode) => (
+              {DAILY_MODES.map((mode) => (
                 <View key={mode} style={styles.legendItem}>
                   <View
                     style={[styles.dot, { borderColor: theme.daily[mode][0], backgroundColor: theme.daily[mode][0] }]}
@@ -138,7 +138,7 @@ export default function CalendarScreen() {
             {selected === todayKey ? 'Today' : formatDayLabel(selected)}
           </Text>
           <View style={styles.dailies}>
-            {MODE_LIST.map((mode) => {
+            {DAILY_MODES.map((mode) => {
               const id = dailyIdForDay(mode, selected);
               return (
                 <DailyCard

@@ -1,3 +1,6 @@
+import { MAX_TUNNELS } from './burrows';
+import type { Mode } from './packs';
+
 /**
  * Compact text encoding of pen layouts, used for the bundled level pool.
  *
@@ -87,11 +90,69 @@ export function decodeRegions(text: string, size: number): number[] | null {
   return regions;
 }
 
+/*
+ * Burrows layouts: the borders, then two characters per tunnel with the numbers
+ * of the two areas it joins (areas are numbered in reading order, as decoded).
+ * Always MAX_TUNNELS pairs; unused ones are "AA", an area joined to itself.
+ */
+
+function encodeBurrows(regions: readonly number[], size: number): string {
+  const borders = encodeRegions(regions, size);
+  const areas = decodeRegions(borders, size)!;
+  const areasOf = new Map<number, Set<number>>();
+  regions.forEach((pen, cell) => areasOf.set(pen, (areasOf.get(pen) ?? new Set()).add(areas[cell])));
+  const pairs = [...areasOf.values()]
+    .filter((parts) => parts.size === 2)
+    .map((parts) => [...parts].map((area) => ALPHABET[area]).join(''))
+    .sort();
+  if (pairs.length > MAX_TUNNELS || new Set(areas).size !== areasOf.size + pairs.length) {
+    throw new Error('pens can have two parts at most, and a level MAX_TUNNELS of those');
+  }
+  return borders + pairs.join('').padEnd(MAX_TUNNELS * 2, 'A');
+}
+
+function decodeBurrows(text: string, size: number): number[] | null {
+  const width = encodedLength(size);
+  if (text.length !== width + MAX_TUNNELS * 2) return null;
+  const areas = decodeRegions(text.slice(0, width), size);
+  if (!areas) return null;
+  const joined = new Map<number, number>();
+  for (let i = width; i < text.length; i += 2) {
+    const [first, second] = [VALUE.get(text[i]), VALUE.get(text[i + 1])];
+    if (first === undefined || second === undefined) return null;
+    if (first !== second) joined.set(second, first);
+  }
+  const pens = areas.map((area) => joined.get(area) ?? area);
+  // Joining left gaps in the numbers.
+  const order = new Map([...new Set(pens)].map((pen, i) => [pen, i]));
+  return pens.map((pen) => order.get(pen)!);
+}
+
+export interface LayoutCodec {
+  /** Characters per level of a board size. */
+  readonly length: (size: number) => number;
+  readonly encode: (regions: readonly number[], size: number) => string;
+  /** Null if the text is malformed. */
+  readonly decode: (text: string, size: number) => number[] | null;
+}
+
+const PLAIN: LayoutCodec = { length: encodedLength, encode: encodeRegions, decode: decodeRegions };
+const BURROWS: LayoutCodec = {
+  length: (size) => encodedLength(size) + MAX_TUNNELS * 2,
+  encode: encodeBurrows,
+  decode: decodeBurrows,
+};
+
+/** How a mode's bundled levels are stored. */
+export function codecOf(mode: Mode): LayoutCodec {
+  return mode === 'burrows' ? BURROWS : PLAIN;
+}
+
 /**
  * The same layout under one of the 8 rotations/reflections of the square,
  * with pens renumbered in reading order. Used to spot duplicates.
  */
-export function canonicalKey(regions: readonly number[], size: number): string {
+export function canonicalKey(regions: readonly number[], size: number, encode = encodeRegions): string {
   let best: string | null = null;
   for (let t = 0; t < 8; t++) {
     const transformed = new Array<number>(size * size);
@@ -105,7 +166,7 @@ export function canonicalKey(regions: readonly number[], size: number): string {
         transformed[r * size + c] = regions[row * size + col];
       }
     }
-    const key = encodeRegions(transformed, size);
+    const key = encode(transformed, size);
     if (best === null || key < best) best = key;
   }
   return best!;

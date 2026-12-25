@@ -5,6 +5,7 @@
  *   npm run generate-pool                      fill every list to 1000, then write
  *   npm run generate-pool -- --cap twins-10-easy=300,twins-10-medium=300
  *                                              stop those lists at 300 for now
+ *   npm run generate-pool -- --only burrows    just this mode; the other files stay as they are
  *   npm run generate-pool -- combine           only write what is already generated
  *
  * Lists are append-only: levels already in src/core/pool/ keep their position
@@ -26,7 +27,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { cpus } from 'node:os';
 import { join } from 'node:path';
 
-import { canonicalKey, decodeRegions, encodedLength, encodeRegions } from '../src/core/codec';
+import { generateBurrowLevel } from '../src/core/burrowGenerator';
+import { canonicalKey, codecOf } from '../src/core/codec';
 import { generateLevel } from '../src/core/generator';
 import { analysePuzzle, difficultyOf } from '../src/core/grader';
 import { LEGACY_PACK_DATA } from '../src/core/legacyPackData';
@@ -48,7 +50,9 @@ interface Bucket {
   readonly difficulty: Difficulty;
 }
 const bucketName = (b: Bucket) => `${b.mode}-${b.size}-${b.difficulty}`;
-const BUCKETS: Bucket[] = MODE_LIST.flatMap((mode) =>
+const onlyMode = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : null;
+if (onlyMode && !MODE_LIST.some((mode) => mode === onlyMode)) throw new Error(`bad --only ${onlyMode}`);
+const BUCKETS: Bucket[] = MODE_LIST.filter((mode) => !onlyMode || mode === onlyMode).flatMap((mode) =>
   [...MODES[mode].retiredSizes, ...MODES[mode].packSizes].flatMap((size) => DIFFICULTIES.map((difficulty) => ({ mode, size, difficulty }))),
 );
 
@@ -73,16 +77,11 @@ function runBatch(name: string, from: number, to: number): void {
   const quota = MODES[mode].quota;
   const lines: string[] = [];
   for (let k = from; k < to; k++) {
-    const level = generateLevel({
-      size,
-      quota,
-      difficulty,
-      seed: seedFromString(`pool:${name}:${k}`),
-      maxAttempts: 400,
-    });
+    const options = { size, difficulty, seed: seedFromString(`pool:${name}:${k}`), maxAttempts: 400 };
+    const level = mode === 'burrows' ? generateBurrowLevel(options) : generateLevel({ ...options, quota });
     // Only exact difficulty matches; the generator's "closest" fallback is dropped.
     if (!level || level.difficulty !== difficulty) continue;
-    const candidate: Candidate = { k, code: encodeRegions(level.regions, size), effort: effortOf(level) };
+    const candidate: Candidate = { k, code: codecOf(mode).encode(level.regions, size), effort: effortOf(level) };
     lines.push(JSON.stringify(candidate));
   }
   const dir = join(WORK, name);
@@ -92,15 +91,15 @@ function runBatch(name: string, from: number, to: number): void {
 
 // ------------------------------------------------------------ validation ---
 
-function check(code: string, size: number, quota: Quota, difficulty: Difficulty): string | null {
-  const regions = decodeRegions(code, size);
+function check(code: string, mode: Mode, size: number, quota: Quota, difficulty: Difficulty): string | null {
+  const regions = codecOf(mode).decode(code, size);
   if (!regions) return 'does not decode';
   if (new Set(regions).size !== size) return `has ${new Set(regions).size} pens`;
   const puzzle = createPuzzle({ id: 'check', name: '', size, quota, regions });
   if (solve(puzzle, 2).count !== 1) return 'not exactly one solution';
   const grade = difficultyOf(analysePuzzle(puzzle), quota);
   if (grade !== difficulty) return `graded ${grade}, expected ${difficulty}`;
-  return null; // decodeRegions numbers connected areas, so pen count == size means connected pens
+  return null; // Decoding numbers connected areas, so pen count == size means connected (or joined) pens
 }
 
 // ---------------------------------------------------------------- combine ---
@@ -114,7 +113,7 @@ function shippedLevels(mode: Mode, size: number, difficulty: Difficulty): string
   if (!existsSync(file)) return null;
   const match = new RegExp(`${difficulty}:\\s*'([^']*)'`).exec(readFileSync(file, 'utf8'));
   if (!match) throw new Error(`${file}: no ${difficulty} list`);
-  const width = encodedLength(size);
+  const width = codecOf(mode).length(size);
   const codes: string[] = [];
   for (let i = 0; i < match[1].length; i += width) codes.push(match[1].slice(i, i + width));
   return codes;
@@ -129,6 +128,8 @@ function combine(write: boolean, partial = false): Map<string, number> {
     const name = bucketName(bucket);
     const { mode, size, difficulty } = bucket;
     const quota = MODES[mode].quota;
+    const { encode, decode } = codecOf(mode);
+    const keyOf = (code: string) => canonicalKey(decode(code, size)!, size, encode);
     const seen = new Set<string>();
     const chosen: string[] = [];
 
@@ -138,10 +139,10 @@ function combine(write: boolean, partial = false): Map<string, number> {
     if (shipped) chosen.push(...shipped);
     else {
       for (const [digits, code] of LEGACY_PACK_DATA[`${mode}-${size}`] ?? []) {
-        if (code === difficulty[0]) chosen.push(encodeRegions([...digits].map(Number), size));
+        if (code === difficulty[0]) chosen.push(encode([...digits].map(Number), size));
       }
     }
-    for (const code of chosen) seen.add(canonicalKey(decodeRegions(code, size)!, size));
+    for (const code of chosen) seen.add(keyOf(code));
     const fixed = chosen.length;
     const target = Math.max(fixed, caps.get(name) ?? LEVELS_PER_LIST);
 
@@ -160,8 +161,7 @@ function combine(write: boolean, partial = false): Map<string, number> {
     const fresh: Candidate[] = [];
     for (const candidate of candidates) {
       if (fixed + fresh.length >= target) break;
-      const regions = decodeRegions(candidate.code, size)!;
-      const key = canonicalKey(regions, size);
+      const key = keyOf(candidate.code);
       if (seen.has(key)) continue;
       seen.add(key);
       fresh.push(candidate);
@@ -179,7 +179,7 @@ function combine(write: boolean, partial = false): Map<string, number> {
 
     if (write) {
       for (const [i, code] of chosen.entries()) {
-        const problem = check(code, size, quota, difficulty);
+        const problem = check(code, mode, size, quota, difficulty);
         if (problem) throw new Error(`${name} #${i + 1}: ${problem}`);
       }
       const entry = files.get(`${mode}-${size}`) ?? ({} as Record<Difficulty, string>);
@@ -191,27 +191,29 @@ function combine(write: boolean, partial = false): Map<string, number> {
 
   if (write && (partial || short.size === 0)) {
     mkdirSync(OUT, { recursive: true });
-    const modules: string[] = [];
     for (const [key, lists] of files) {
-      const size = Number(key.split('-')[1]);
+      const [mode, size] = [key.split('-')[0] as Mode, Number(key.split('-')[1])];
       const ident = key.replace('-', '');
-      modules.push(ident);
       writeFileSync(
         join(OUT, `${key}.ts`),
         `// Generated by scripts/generate-pool.ts. Do not edit by hand.\n` +
-          `// ${LEVELS_PER_LIST} levels per difficulty, ${encodedLength(size)} characters each (see core/codec.ts).\n\n` +
+          `// ${LEVELS_PER_LIST} levels per difficulty, ${codecOf(mode).length(size)} characters each (see core/codec.ts).\n\n` +
           `export const ${ident} = {\n` +
           DIFFICULTIES.map((d) => `  ${d}:\n    '${lists[d]}',`).join('\n') +
           `\n} as const;\n`,
       );
     }
+    // Every list, also those that --only left out.
+    const keys = MODE_LIST.flatMap((mode) =>
+      [...MODES[mode].retiredSizes, ...MODES[mode].packSizes].map((size) => `${mode}-${size}`),
+    );
     writeFileSync(
       join(OUT, 'index.ts'),
       `// Generated by scripts/generate-pool.ts. Do not edit by hand.\n` +
-        modules.map((m) => `import { ${m} } from './${m.replace(/^(classic|twins)/, '$1-')}';`).join('\n') +
+        keys.map((key) => `import { ${key.replace('-', '')} } from './${key}';`).join('\n') +
         `\n\n/** Encoded level lists by "<mode>-<size>", then difficulty. */\n` +
         `export const POOL: Readonly<Record<string, Readonly<Record<'easy' | 'medium' | 'hard', string>>>> = {\n` +
-        [...files.keys()].map((key) => `  '${key}': ${key.replace('-', '')},`).join('\n') +
+        keys.map((key) => `  '${key}': ${key.replace('-', '')},`).join('\n') +
         `\n};\n\nexport const LEVELS_PER_LIST = ${LEVELS_PER_LIST};\n`,
     );
     console.log(`Wrote ${files.size} files to src/core/pool/`);

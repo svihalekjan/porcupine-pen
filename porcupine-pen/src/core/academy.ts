@@ -17,7 +17,7 @@ export interface LessonStep {
   readonly porcupines: readonly CellIndex[];
   /** Cells crossed out already. */
   readonly marks?: readonly CellIndex[];
-  /** Don't show what the porcupines rule out, because that is the question. */
+  /** Don't show what the porcupines rule out, because that is the question (or the next one). */
   readonly hideMarks?: true;
   /** Rows, columns or pens to spotlight and outline. */
   readonly focus: readonly GroupRef[];
@@ -65,6 +65,8 @@ export const LESSONS: readonly Lesson[] = [
         porcupines: [],
         focus: [pen(3)],
         showAnswer: true,
+        // The next two steps are about crossing these out by hand.
+        hideMarks: true,
         action: 'place',
         targets: [17],
         prompt: 'Each coloured area is a garden, and every garden needs one hedgehog. The highlighted garden has just one cell. Tap it!',

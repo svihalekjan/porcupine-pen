@@ -8,6 +8,9 @@ const MAX_STEP_MS = 110;
 /** Short pause after the last hop before the win card covers the board. */
 const REST_MS = 200;
 
+/** With a celebration, the board stays in view this much longer. */
+export const CELEBRATION_MS = 700;
+
 /** Delay before the `order`-th porcupine (from 0) of `count` hops. */
 export function hopDelay(order: number, count: number): number {
   return count < 2 ? 0 : Math.round(order * Math.min(MAX_STEP_MS, MAX_SPREAD_MS / (count - 1)));

@@ -19,6 +19,8 @@ const WEAR = {
 const PARTY = {
   leaves: ['#C8502A', '#E08A2E', '#D9B02F', '#8A9A3B', '#A8442F'],
   confetti: ['#D8433F', '#F5BC35', '#3F78A8', '#7A5AB8', '#4F9A5B', '#E77FA8'],
+  ball: ['#7F8AA3', '#C9D3E6', '#9AA7C2', '#F0F4FB', '#E7A8D8', '#9ED8F0', '#B3BED4'],
+  lights: ['#FF5FA8', '#4FB8FF', '#FFD23F', '#8A6BFF', '#4FDC9A', '#FF8A3D'],
   firefly: '#FFC21A',
   glow: 'rgba(255, 190, 40, 0.35)',
 };

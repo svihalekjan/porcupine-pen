@@ -24,13 +24,19 @@ export function RewardPicture({ reward, size }: { readonly reward: Reward; reado
   return <PorcupineIcon size={size} mood="happy" {...{ [reward.kind]: reward.id }} />;
 }
 
+interface UseRewardButtonProps {
+  readonly reward: Reward;
+  readonly onUse?: () => void;
+}
+
 /** Puts on an earned outfit, coat, theme or celebration, or takes it off again. */
-export function UseRewardButton({ reward }: { readonly reward: Reward }) {
+export function UseRewardButton({ reward, onUse }: UseRewardButtonProps) {
   const styles = useStyles();
   const { progress, updateSettings } = useProgress();
   const { settings } = progress;
   const inUse = settings[reward.kind] === reward.id;
   const onPress = () => {
+    onUse?.();
     switch (reward.kind) {
       case 'outfit':
         return updateSettings({ outfit: inUse ? DEFAULT_SETTINGS.outfit : reward.id });

@@ -4,6 +4,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { Grid } from '@/components/Board/Grid';
 import { ActionBar } from '@/components/Controls/ActionBar';
+import { Celebration, useCelebrationClock } from '@/components/UI/Celebration';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
@@ -45,6 +46,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const { progress, news } = useProgress();
   const navigation = useLevelNavigation();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const clock = useCelebrationClock(settings.celebration, session.celebrating);
 
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
@@ -240,6 +242,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         </ScrollView>
       </View>
 
+      <Celebration id={settings.celebration} clock={clock} />
       <WinModal
         visible={session.showWin}
         levelName={level.name}
@@ -256,6 +259,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             : null
         }
         rewards={rewards}
+        celebration={<Celebration id={settings.celebration} clock={clock} />}
         onShare={day ? shareDaily : null}
         onMenu={leaving({ label: '', onPress: navigation.home }).onPress}
         note={note}

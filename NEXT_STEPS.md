@@ -132,7 +132,7 @@ support before they can produce levels.
       Can be built one kind at a time, suggested order:
   - [x] **Hedgehog coats** (S): brown, white, midnight blue, gold; combine with every outfit.
   - [x] **More themes** (M): Autumn (250 puzzles) and Winter (30 dailies). Idea for later: Candy.
-  - [x] **Win celebrations** (M): confetti (150 puzzles), falling leaves (75 Endless), fireflies (100 Twins).
+  - [x] **Win celebrations** (M): confetti (150 puzzles), disco (200), falling leaves (75 Endless), fireflies (100 Twins).
   - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.
   - [ ] **Sound sets** (M): e.g. wooden, bells, forest.
 

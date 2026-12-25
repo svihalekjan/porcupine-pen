@@ -36,7 +36,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 | Command | What it does |
 |---|---|
 | `npm ci` | install exact dependencies |
-| `npm run check` | type check, lint and tests; run before every PR |
+| `npm run check` | type check (app, then tests and scripts with `tsconfig.node.json`), lint and tests; run before every PR |
 | `npm test` | unit tests (`tests/*.test.ts`, Node's test runner + tsx); includes a sampled check of the level pool |
 | `npm run validate-pool` | fully re-check every bundled level (~1 min) |
 | `npm run generate-pool` | fill the level lists up to 1000 (append-only; hours of CPU for Twins 10×10; parallel, resumable). `-- --cap twins-10-easy=300,…` stops lists early |
@@ -76,7 +76,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `resume.ts`: "Continue" on Home: the last played puzzle if unfinished, else the next of the same kind. Uses `progress.recent`
     (last played ids, newest first, one per list), updated when a board has a move on it or is won.
   - `unlock.ts`: what is open. Levels of a list open in order; Endless opens per mode, size and difficulty after
-    100 levels of that list. Derived from the solved levels, never stored.
+    100 levels of that list. Derived from the solved levels, never stored. `solvedCount` counts a list's solved levels.
+  - `afterWin.ts`: what the win card offers next (next level, new endless puzzle, the other daily) and its note.
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
@@ -93,16 +94,18 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `stats.ts`: numbers for the statistics screen, computed from the saved progress.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
-- `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win),
-  `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress, debounced saves).
+- `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win; a run counts as won once, Clear after a win starts a new run),
+  `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress; saves are debounced, wins and lessons are saved at once),
+  `progressUpdates.ts` (how a win, move or lesson changes the progress; pure).
 - `services/`: `storage.ts` (progress model, validation of saved JSON, id migration; pure),
   `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`, `sounds.ts` (expo-audio; clips in `assets/sounds/` come
   from `scripts/generate-sounds.ts`), `feedback.ts` (both together: use this for moves).
+- `hooks/`: `useToday` (the date in components, see below), `useLevelNavigation`, `usePointerDrag` (taps and drags on the board).
 - `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter** (`REWARD_THEME_IDS`). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
-  under the cells; `winWave.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
-  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
+  under the cells; `constants/winTiming.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
+  cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip, level tiles, Endless, links), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
@@ -120,6 +123,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
   the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
   Open changed screens in a browser (`npx expo start --web`) before a PR.
+- **Today's date.** In components use `useToday()`, never `new Date()`: the compiler remembers the value, so Home stayed on
+  yesterday's dailies until the app was restarted.
 - **Dailies.** `src/core/pool/dailies.ts` holds 18 months of dailies (2026-12-22 to 2028-06-21); after that they repeat
   (Twins from the first 9×9 day). Never change published days. To add more, move `LAST_DAY` in
   `scripts/generate-dailies.ts` before the repeats start, as a longer list changes the repeated days.
@@ -138,7 +143,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   so it is pack-only; Endless offers Classic 5–9 and Twins 9. The play screen shows a
   spinner while generating. Keep it that way.
 - **Saved data.** `services/storage.ts` parses stored JSON defensively and migrates old ids.
-  Add new fields with defaults; never assume the old shape.
+  Add new fields with defaults; never assume the old shape. After a failed read nothing is saved, so stored progress is never
+  replaced by an empty one; data that can't be parsed is copied to a second key first.
 - **Typed routes.** After adding a route, `tsc` may complain until `npx expo start` regenerates
   `.expo/types` (git-ignored). CI has no generated types and still passes.
 

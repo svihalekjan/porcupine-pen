@@ -12,6 +12,26 @@ export const LEVELS_TO_UNLOCK_ENDLESS = 100;
 
 type Completed = Readonly<Record<string, unknown>>;
 
+// Saved progress is never changed in place, so the counts belong to that one object.
+const countsOf = new WeakMap<Completed, ReadonlyMap<string, number>>();
+
+/** How many bundled levels of a list are solved. All lists are counted at once and remembered. */
+export function solvedCount(completed: Completed, mode: Mode, size: number, difficulty: Difficulty): number {
+  let counts = countsOf.get(completed);
+  if (!counts) {
+    const fresh = new Map<string, number>();
+    for (const id of Object.keys(completed)) {
+      const info = levelInfo(id);
+      if (info?.kind !== 'pack') continue;
+      const list = listId(info.mode, info.size, info.difficulty);
+      fresh.set(list, (fresh.get(list) ?? 0) + 1);
+    }
+    counts = fresh;
+    countsOf.set(completed, counts);
+  }
+  return counts.get(listId(mode, size, difficulty)) ?? 0;
+}
+
 export function isLevelUnlocked(
   completed: Completed,
   mode: Mode,
@@ -32,11 +52,7 @@ export interface EndlessUnlock {
 
 export function endlessUnlock(completed: Completed, mode: Mode, size: number, difficulty: Difficulty): EndlessUnlock {
   const needed = Math.min(LEVELS_TO_UNLOCK_ENDLESS, levelCount(mode, size, difficulty));
-  const prefix = `${listId(mode, size, difficulty)}-`;
-  let solved = 0;
-  for (const id of Object.keys(completed)) {
-    if (id.startsWith(prefix) && levelInfo(id)?.kind === 'pack') solved++;
-  }
+  const solved = solvedCount(completed, mode, size, difficulty);
   return { unlocked: solved >= needed, solved: Math.min(solved, needed), needed };
 }
 

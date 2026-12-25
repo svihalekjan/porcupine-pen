@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { dailyLevelId, levelInfo, resolveLevel } from '@/core/levelRegistry';
-import { LEVELS } from '@/core/levels';
+import { LEVELS } from './starterLevels';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { completePens } from '@/core/pens';
@@ -20,7 +20,7 @@ import { computeStats } from '@/core/stats';
 import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak';
 import { conflictCells, validate } from '@/core/validator';
 import { techniqueName } from '@/components/Game/hintText';
-import { hopDelay, winWaveMs } from '@/components/Board/winWave';
+import { hopDelay, winWaveMs } from '@/constants/winTiming';
 import { boardPattern, PATTERN_COUNT } from '@/components/Board/penPatterns';
 import { createProgressRepository } from '@/services/storage';
 import { elapsedAt, gameReducer, initialGameState, toSavedGame, type GameState } from '@/store/gameStore';

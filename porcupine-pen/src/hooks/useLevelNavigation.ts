@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { useMemo } from 'react';
 
 import { endlessKey, endlessLevelId } from '@/core/levelRegistry';
@@ -22,7 +22,7 @@ export function useLevelNavigation() {
   const { progress, startEndless } = useProgress();
 
   return useMemo(() => {
-    const go = (href: `/play/${string}` | `/levels/${string}` | '/calendar' | '/stats' | '/achievements' | '/burrows' | '/academy' | `/academy/${string}`, replace = false) => {
+    const go = (href: Href, replace = false) => {
       if (replace) router.replace(href);
       else router.push(href);
     };

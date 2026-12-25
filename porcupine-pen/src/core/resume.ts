@@ -2,7 +2,7 @@ import { firstUnsolvedNumber, nextChallenge, type Challenge } from './challenge'
 import { burrowLevelId, dailyDateOf, endlessKey, formatDayLabel, levelInfo, resolveLevel, type LevelInfo } from './levelRegistry';
 import { DIFFICULTY_LABEL, MODES, packLevelId, type Mode } from './packs';
 import { BURROW_LEVELS } from './pool/burrows';
-import { createPuzzle } from './puzzle';
+import { createPuzzle, hasMoves } from './puzzle';
 import type { Board, Difficulty } from './types';
 import { isSolved } from './validator';
 
@@ -26,9 +26,9 @@ export type Resume = { readonly label: string } & (
 );
 
 /** Levels with the same key belong together: a list, an endless slot, Burrows, or the dailies. */
-function listKey({ kind, mode, size, difficulty, endlessDifficulty }: LevelInfo): string {
+function listKey({ kind, mode, size, difficulty }: LevelInfo): string {
   if (kind === 'daily' || kind === 'burrows') return kind;
-  return `${kind}-${endlessKey(mode, size, difficulty ?? endlessDifficulty ?? 'medium')}`;
+  return `${kind}-${endlessKey(mode, size, difficulty)}`;
 }
 
 /** `recent` with `id` in front, in place of an earlier level of the same list. */
@@ -47,9 +47,9 @@ function labelOf(id: string, info: LevelInfo): string {
   const board = `${MODES[info.mode].label} ${info.size}×${info.size}`;
   switch (info.kind) {
     case 'pack':
-      return `${board} · ${DIFFICULTY_LABEL[info.difficulty ?? 'medium']} · #${info.number}`;
+      return `${board} · ${DIFFICULTY_LABEL[info.difficulty]} · #${info.number}`;
     case 'endless':
-      return `Endless · ${board} · ${DIFFICULTY_LABEL[info.endlessDifficulty ?? 'medium']}`;
+      return `Endless · ${board} · ${DIFFICULTY_LABEL[info.difficulty]}`;
     case 'burrows':
       return `Burrows · #${info.number}`;
     case 'daily':
@@ -60,7 +60,7 @@ function labelOf(id: string, info: LevelInfo): string {
 /** Level `id` if its board was started but isn't solved. */
 function unfinished(id: string, info: LevelInfo, games: ResumeInput['games']): Resume | null {
   const game = games[id];
-  if (!game || game.board.every((cell) => cell === 'empty')) return null;
+  if (!game || !hasMoves(game.board)) return null;
   // Solved endless boards aren't kept, and rebuilding one just to check would be slow.
   if (info.kind !== 'endless') {
     const level = resolveLevel(id);
@@ -74,7 +74,7 @@ function nextLevelId({ kind, mode, size, difficulty }: LevelInfo, completed: Res
   if (kind === 'burrows') {
     return BURROW_LEVELS.map((_, i) => burrowLevelId(i + 1)).find((id) => !completed[id]) ?? null;
   }
-  if (kind !== 'pack' || !difficulty) return null;
+  if (kind !== 'pack') return null;
   let list: Challenge | null = { mode, size, difficulty };
   // Lists of a retired size aren't offered any more: go straight to the next one.
   if (!MODES[mode].packSizes.includes(size)) list = nextChallenge(list);
@@ -95,8 +95,7 @@ export function findResume({ recent, games, completed, endless }: ResumeInput): 
     const info = levelInfo(id);
     if (!info) continue;
     if (info.kind === 'endless') {
-      const { mode, size } = info;
-      const difficulty = info.endlessDifficulty ?? 'medium';
+      const { mode, size, difficulty } = info;
       if (!MODES[mode].endlessSizes.includes(size)) continue;
       // The slot's current puzzle; an older one may have been replaced.
       const current = endless[endlessKey(mode, size, difficulty)]?.currentId;

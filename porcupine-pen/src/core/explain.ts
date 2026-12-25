@@ -140,7 +140,7 @@ export function explainNextStep(puzzle: Puzzle, board: Board): Explanation {
   propagate(ctx, status, false);
 
   return (
-    findForced(puzzle, ctx, status) ??
+    findForced(ctx, status) ??
     findWouldBlock(puzzle, ctx, status) ??
     findPigeonhole(puzzle, ctx, status) ??
     findChain(ctx, status) ?? { kind: 'reveal', cell: solution.find((cell) => board[cell] !== 'porcupine')! }
@@ -165,7 +165,7 @@ function groupState(cells: readonly CellIndex[], status: Uint8Array): GroupState
 }
 
 /** A group whose remaining usable cells are exactly the ones it needs. Pens first, then rows, then columns. */
-function findForced(puzzle: Puzzle, ctx: GradingContext, status: Uint8Array): Explanation | null {
+function findForced(ctx: GradingContext, status: Uint8Array): Explanation | null {
   const order: GroupRef['kind'][] = ['pen', 'row', 'column'];
   let best: { group: GroupRef; targets: CellIndex[] } | null = null;
   for (const kind of order) {

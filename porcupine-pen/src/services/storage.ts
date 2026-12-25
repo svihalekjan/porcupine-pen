@@ -1,5 +1,14 @@
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
-import { CELEBRATION_IDS, COAT_IDS, OUTFIT_IDS, REWARD_THEME_IDS, type CelebrationId, type CoatId, type OutfitId, type RewardThemeId } from '@/core/rewards';
+import {
+  CELEBRATION_IDS,
+  COAT_IDS,
+  OUTFIT_IDS,
+  REWARD_THEME_IDS,
+  type CelebrationId,
+  type CoatId,
+  type OutfitId,
+  type RewardThemeId,
+} from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -104,6 +113,9 @@ export const EMPTY_PROGRESS: Progress = {
 };
 
 const STORAGE_KEY = 'porcupine-pen/progress/v1';
+/** Where data that can't be understood is put aside before new progress takes its place. */
+const BACKUP_KEY = `${STORAGE_KEY}/unreadable`;
+const READ_ATTEMPTS = 3;
 
 export interface ProgressRepository {
   load(): Promise<Progress>;
@@ -111,17 +123,40 @@ export interface ProgressRepository {
 }
 
 export function createProgressRepository(store: KeyValueStore): ProgressRepository {
+  // After a failed read, saving would replace the stored progress with an empty one.
+  let canSave = true;
+
+  const read = async (): Promise<string | null> => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await store.getItem(STORAGE_KEY);
+      } catch (error) {
+        if (attempt === READ_ATTEMPTS) throw error;
+      }
+    }
+  };
+
+  // Whatever goes wrong here must never stop the game from starting.
   return {
     async load() {
+      let raw: string | null;
       try {
-        const raw = await store.getItem(STORAGE_KEY);
-        return raw ? parseProgress(JSON.parse(raw)) : EMPTY_PROGRESS;
+        raw = await read();
       } catch {
-        // Unreadable or corrupt data must never stop the game from starting.
+        canSave = false;
+        // The progress is probably still there: play without saving, and find it at the next start.
+        return EMPTY_PROGRESS;
+      }
+      if (!raw) return EMPTY_PROGRESS;
+      try {
+        return parseProgress(JSON.parse(raw));
+      } catch {
+        await store.setItem(BACKUP_KEY, raw).catch(() => {});
         return EMPTY_PROGRESS;
       }
     },
     async save(progress) {
+      if (!canSave) return;
       try {
         await store.setItem(STORAGE_KEY, JSON.stringify(progress));
       } catch {
@@ -202,9 +237,29 @@ function parseRecent(value: unknown, completed: Progress['completed']): readonly
   return solved.slice(0, 1);
 }
 
+function parseSettings(value: unknown): Settings {
+  const saved = isRecord(value) ? value : {};
+  const toggle = (key: 'autoX' | 'haptics' | 'sounds' | 'doubleTap' | 'penPatterns'): boolean => {
+    const on = saved[key];
+    return typeof on === 'boolean' ? on : DEFAULT_SETTINGS[key];
+  };
+  const choice = <T extends string>(options: readonly T[], chosen: unknown, fallback: T): T =>
+    options.find((option) => option === chosen) ?? fallback;
+  return {
+    autoX: toggle('autoX'),
+    haptics: toggle('haptics'),
+    sounds: toggle('sounds'),
+    doubleTap: toggle('doubleTap'),
+    penPatterns: toggle('penPatterns'),
+    theme: choice(THEME_IDS, saved.theme, DEFAULT_SETTINGS.theme),
+    outfit: choice(OUTFIT_IDS, saved.outfit, DEFAULT_SETTINGS.outfit),
+    coat: choice(COAT_IDS, saved.coat, DEFAULT_SETTINGS.coat),
+    celebration: choice(CELEBRATION_IDS, saved.celebration, DEFAULT_SETTINGS.celebration),
+  };
+}
+
 function parseProgress(value: unknown): Progress {
   if (!isRecord(value)) return EMPTY_PROGRESS;
-  const settings = isRecord(value.settings) ? value.settings : {};
   const completed = parseMap(value.completed, parseLevelRecord, migrateLevelId);
   return {
     // Level ids from older versions (e.g. starter-5) are renamed on load.
@@ -216,23 +271,6 @@ function parseProgress(value: unknown): Progress {
     lessonsDone: Array.isArray(value.lessonsDone)
       ? value.lessonsDone.filter((id): id is string => typeof id === 'string')
       : [],
-    settings: {
-      autoX: typeof settings.autoX === 'boolean' ? settings.autoX : DEFAULT_SETTINGS.autoX,
-      haptics: typeof settings.haptics === 'boolean' ? settings.haptics : DEFAULT_SETTINGS.haptics,
-      sounds: typeof settings.sounds === 'boolean' ? settings.sounds : DEFAULT_SETTINGS.sounds,
-      theme: THEME_IDS.includes(settings.theme as ThemeId)
-        ? (settings.theme as ThemeId)
-        : DEFAULT_SETTINGS.theme,
-      doubleTap: typeof settings.doubleTap === 'boolean' ? settings.doubleTap : DEFAULT_SETTINGS.doubleTap,
-      penPatterns:
-        typeof settings.penPatterns === 'boolean' ? settings.penPatterns : DEFAULT_SETTINGS.penPatterns,
-      outfit: OUTFIT_IDS.includes(settings.outfit as OutfitId)
-        ? (settings.outfit as OutfitId)
-        : DEFAULT_SETTINGS.outfit,
-      coat: COAT_IDS.includes(settings.coat as CoatId) ? (settings.coat as CoatId) : DEFAULT_SETTINGS.coat,
-      celebration: CELEBRATION_IDS.includes(settings.celebration as CelebrationId)
-        ? (settings.celebration as CelebrationId)
-        : DEFAULT_SETTINGS.celebration,
-    },
+    settings: parseSettings(value.settings),
   };
 }

@@ -7,7 +7,7 @@ import { describe, test } from 'node:test';
 import { excludedCells } from '@/core/assist';
 import { applyExplanation, explainNextStep, focusGroups, groupCells, targetCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
-import { LEVELS } from '@/core/levels';
+import { LEVELS } from './starterLevels';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
 import { isSolved, validate } from '@/core/validator';

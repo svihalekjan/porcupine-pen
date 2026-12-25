@@ -1,10 +1,9 @@
-import { regionsFromRows } from './puzzle';
-import type { LevelDefinition } from './types';
+import { regionsFromRows } from '@/core/puzzle';
+import type { LevelDefinition } from '@/core/types';
 
 /**
  * The original hand-picked starter levels. They are now level 1 of the Classic
- * 5×5, 6×6 and 7×7 packs (see scripts/generate-packs.ts); old saves that use
- * their `starter-N` ids are migrated by `migrateLevelId`.
+ * 5×5, 6×6 and 7×7 easy lists; the tests keep them as small, readable boards.
  *
  * Each letter is one pen (region).
  *

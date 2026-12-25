@@ -52,6 +52,12 @@ These couldn't be tested in the browser:
 - [ ] **Pen patterns** (softened after feedback): clear but not distracting on small 10×10 cells?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
+## Code health (from the review on Dec 25, 2026)
+
+- [ ] **Smaller save file** [Go, S]. Every solved board stays saved cell by cell, all in one entry, up to about 1 kB each. Android can't
+      read an entry over about 2 MB, so shorten the boards (or drop solved ones) well before anyone has ~2000 solved levels.
+- [ ] **Friendly crash screen** [Go, S]. Expo Router's `ErrorBoundary`, so an error on one screen offers a way back to Home.
+
 ## Roadmap (not started)
 
 Goal: be the puzzle app that **teaches the logic**, **feels great to play** and is **fun to

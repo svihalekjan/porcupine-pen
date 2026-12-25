@@ -6,6 +6,7 @@ import { formatDuration } from '@/core/format';
 import { burrowLevelId } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL } from '@/core/packs';
 import { BURROW_LEVELS } from '@/core/pool/burrows';
+import { hasMoves } from '@/core/puzzle';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -29,7 +30,7 @@ export default function BurrowsScreen() {
           {BURROW_LEVELS.map(({ size, difficulty }, i) => {
             const id = burrowLevelId(i + 1);
             const best = completed[id]?.bestMs;
-            const started = games[id]?.board.some((cell) => cell !== 'empty') ?? false;
+            const started = hasMoves(games[id]?.board ?? []);
             const status = best !== undefined ? `✓ ${formatDuration(best)}` : started ? 'Continue' : 'Play';
             return (
               <Pressable

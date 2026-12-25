@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { CELEBRATION_MS, winWaveMs } from '@/components/Board/winWave';
+import { CELEBRATION_MS, winWaveMs } from '@/constants/winTiming';
 import { excludedCells } from '@/core/assist';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { completePens } from '@/core/pens';
@@ -89,19 +89,16 @@ export function useGameSession(level: LevelDefinition): GameSession {
   );
   const [dismissedWin, setDismissedWin] = useState<string | null>(null);
   const info = levelInfo(level.id);
-  const isEndless = info?.kind === 'endless';
 
-  const latest = useRef({ state, progressApi, isEndless });
+  const latest = useRef({ state, progressApi });
   useEffect(() => {
-    latest.current = { state, progressApi, isEndless };
-  }, [state, progressApi, isEndless]);
+    latest.current = { state, progressApi };
+  }, [state, progressApi]);
 
   // --- Saving: debounced after moves, immediately on background and on leave. ---
   useEffect(() => {
     const save = () => {
-      const { state: current, progressApi: api, isEndless: endless } = latest.current;
-      // Finished endless boards are dropped (see recordWin), so don't write them back.
-      if (endless && current.solved) return;
+      const { state: current, progressApi: api } = latest.current;
       api.saveGame(current.level.id, toSavedGame(current, Date.now()));
     };
     const timer = setTimeout(save, SAVE_DELAY_MS);
@@ -110,8 +107,8 @@ export function useGameSession(level: LevelDefinition): GameSession {
 
   useEffect(() => {
     const persistNow = () => {
-      const { state: current, progressApi: api, isEndless: endless } = latest.current;
-      if (!(endless && current.solved)) api.saveGame(current.level.id, toSavedGame(current, Date.now()));
+      const { state: current, progressApi: api } = latest.current;
+      api.saveGame(current.level.id, toSavedGame(current, Date.now()));
       api.flush();
     };
     // Time spent outside the app doesn't count. A clock that wasn't running
@@ -147,7 +144,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     handledWin.current = winKey;
     const { state: current, progressApi: api } = latest.current;
     feedback.success(api.progress.settings);
-    api.recordWin(current.level, current.elapsedMs, current.hintsUsed);
+    api.recordWin(current.level.id, current.elapsedMs, current.hintsUsed);
   }, [winKey]);
 
   // --- Let the porcupines hop before the win card covers the board. ---
@@ -184,7 +181,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
   const porcupineCount = state.board.filter((cell) => cell === 'porcupine').length;
   const bestMs =
     info?.kind === 'endless'
-      ? (progress.endless[endlessKey(info.mode, info.size, info.endlessDifficulty ?? 'medium')]?.bestMs ?? null)
+      ? (progress.endless[endlessKey(info.mode, info.size, info.difficulty)]?.bestMs ?? null)
       : (progress.completed[level.id]?.bestMs ?? null);
 
   // --- Actions. Stable identities so memoized cells don't re-render needlessly. ---

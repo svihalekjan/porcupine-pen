@@ -21,7 +21,12 @@ export function RewardPicture({ reward, size }: { readonly reward: Reward; reado
     );
   }
   if (reward.kind === 'celebration') return <CelebrationPicture id={reward.id} size={size} />;
-  return <PorcupineIcon size={size} mood="happy" {...{ [reward.kind]: reward.id }} />;
+  // A coat is shown without the outfit, which can hide it.
+  return reward.kind === 'coat' ? (
+    <PorcupineIcon size={size} mood="happy" coat={reward.id} outfit="none" />
+  ) : (
+    <PorcupineIcon size={size} mood="happy" outfit={reward.id} />
+  );
 }
 
 interface UseRewardButtonProps {

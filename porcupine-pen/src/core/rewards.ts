@@ -1,5 +1,6 @@
 import { LESSONS, LESSONS_TO_GRADUATE } from './academy';
-import { levelInfo } from './levelRegistry';
+import { dailyDateOf, dailyIdForDay, levelInfo } from './levelRegistry';
+import { DAILY_MODES } from './packs';
 import { computeStreak, onTimeIds } from './streak';
 
 /** What the porcupine wears. */
@@ -16,6 +17,12 @@ export const OUTFIT_IDS = [
   'scarf',
   'crown',
   'headlamp',
+  'sunglasses',
+  'headphones',
+  'pirate',
+  'viking',
+  'hero',
+  'astronaut',
 ] as const;
 export type OutfitId = (typeof OUTFIT_IDS)[number];
 export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
@@ -31,10 +38,16 @@ export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
   scarf: 'Cosy scarf',
   crown: 'Golden crown',
   headlamp: 'Head lamp',
+  sunglasses: 'Sunglasses',
+  headphones: 'Headphones',
+  pirate: 'Pirate captain',
+  viking: 'Viking helmet',
+  hero: 'Superhero cape',
+  astronaut: 'Space helmet',
 };
 
 /** The colour of its quills. */
-export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay'] as const;
+export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay', 'zebra', 'rainbow', 'flame', 'galaxy'] as const;
 export type CoatId = (typeof COAT_IDS)[number];
 export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   green: 'Garden green',
@@ -43,6 +56,10 @@ export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   midnight: 'Midnight blue',
   gold: 'Pure gold',
   clay: 'Red clay',
+  zebra: 'Zebra stripes',
+  rainbow: 'Rainbow',
+  flame: 'Flames',
+  galaxy: 'Galaxy',
 };
 
 /** The themes that have to be earned. */
@@ -64,7 +81,7 @@ export const CELEBRATION_LABEL: Readonly<Record<CelebrationId, string>> = {
 /** The parts of the saved progress that achievements are made from. */
 export interface RewardInput {
   readonly completed: Readonly<
-    Record<string, { readonly hintsUsed?: number; readonly noHints?: true; readonly late?: boolean }>
+    Record<string, { readonly bestMs?: number; readonly hintsUsed?: number; readonly noHints?: true; readonly late?: boolean }>
   >;
   readonly endless: Readonly<Record<string, { readonly solved: number }>>;
   readonly lessonsDone: readonly string[];
@@ -80,7 +97,11 @@ interface Tally {
   readonly hard: number;
   readonly big: number;
   readonly noHints: number;
+  /** Levels and dailies with a best time under FAST_MS. */
+  readonly fast: number;
   readonly dailies: number;
+  /** Days with every daily puzzle solved, on time or later. */
+  readonly fullDays: number;
   readonly endless: number;
   readonly lessons: number;
   readonly bestStreak: number;
@@ -100,6 +121,8 @@ export type Reward = {
   | { readonly kind: 'theme'; readonly id: RewardThemeId }
   | { readonly kind: 'celebration'; readonly id: Exclude<CelebrationId, 'hop'> }
 );
+
+const FAST_MS = 60_000;
 
 const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
   kind: 'outfit',
@@ -150,6 +173,7 @@ const party = (
 export const REWARDS: readonly Reward[] = [
   wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
   wear('gradcap', 'Graduate', 'Finish seven Academy lessons', LESSONS_TO_GRADUATE, 'lessons'),
+  wear('sunglasses', 'Too cool', 'Solve 25 levels or dailies in under a minute', 25, 'fast'),
   wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
   coat('brown', 'Daily walk', 'Solve 10 daily puzzles', 10, 'dailies'),
   wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
@@ -162,19 +186,30 @@ export const REWARDS: readonly Reward[] = [
   theme('winter', 'Frosty mornings', 'Solve 30 daily puzzles', 30, 'dailies'),
   party('confetti', 'Party time', 'Solve 150 puzzles', 150, 'solved'),
   party('disco', 'Dance floor', 'Solve 200 puzzles', 200, 'solved'),
+  wear('headphones', 'In the zone', 'Solve 50 Endless puzzles', 50, 'endless'),
+  wear('pirate', 'Treasure hunt', 'Solve 50 puzzles on 10×10', 50, 'big'),
+  wear('hero', 'Double duty', 'Solve both daily puzzles on 14 days', 14, 'fullDays'),
   party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
   party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
   coat('clay', 'Down to earth', 'Solve 100 Burrows puzzles', 100, 'burrows'),
   theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
+  wear('viking', 'Conqueror', 'Solve 100 hard puzzles', 100, 'hard'),
+  coat('zebra', 'Seeing double', 'Solve 150 Twins puzzles', 150, 'twins'),
   theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
   coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
   wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
   coat('gold', 'Solid gold', 'Solve 200 hard puzzles', 200, 'hard'),
+  coat('rainbow', 'After the rain', 'Solve 100 daily puzzles', 100, 'dailies'),
+  wear('astronaut', 'Out of this world', 'Solve 750 puzzles', 750, 'solved'),
+  coat('flame', 'On fire', 'Reach a 60-day streak', 60, 'bestStreak'),
   wear('crown', 'Garden royalty', 'Reach a 100-day streak', 100, 'bestStreak'),
+  coat('galaxy', 'Reach for the stars', 'Solve 1000 puzzles', 1000, 'solved'),
 ];
 
 function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Tally {
-  let [solved, twins, burrows, hard, big, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0, 0];
+  let [solved, twins, burrows, hard, big, noHints, fast, dailies, fullDays, endlessSolved] = [
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  ];
   const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
     solved += count;
     if (mode === 'twins') twins += count;
@@ -187,7 +222,13 @@ function tally({ completed, endless, lessonsDone, graduated }: RewardInput, toda
     if (!info) continue;
     add(1, info.mode, info.size, info.difficulty);
     if (win.noHints || win.hintsUsed === 0) noHints++;
-    if (info.kind === 'daily') dailies++;
+    if (win.bestMs !== undefined && win.bestMs < FAST_MS) fast++;
+    const day = dailyDateOf(id);
+    if (day) {
+      dailies++;
+      // Each day once, whichever of its puzzles comes first.
+      if (info.mode === DAILY_MODES[0] && DAILY_MODES.every((mode) => completed[dailyIdForDay(mode, day)])) fullDays++;
+    }
   }
   for (const [key, record] of Object.entries(endless)) {
     const [mode, size, difficulty] = key.split('-');
@@ -201,7 +242,9 @@ function tally({ completed, endless, lessonsDone, graduated }: RewardInput, toda
     hard,
     big,
     noHints,
+    fast,
     dailies,
+    fullDays,
     endless: endlessSolved,
     lessons: graduated ? LESSONS.length : LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
     bestStreak: computeStreak(onTimeIds(completed), today).best,

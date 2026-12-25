@@ -1,11 +1,11 @@
 import { createContext, memo, use } from 'react';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Path, RadialGradient, Stop } from 'react-native-svg';
 
 import type { CoatId, OutfitId } from '@/core/rewards';
-import { useTheme } from '@/constants/theme';
+import { useTheme, type Coat } from '@/constants/theme';
 
 import { ICON_PATHS } from './logoArt';
-import { Outfit } from './Outfit';
+import { Outfit, OutfitBehind } from './Outfit';
 
 /** What every porcupine in the app wears (the player's choice in Settings). */
 export const OutfitContext = createContext<OutfitId>('none');
@@ -43,7 +43,25 @@ const BABY: Shape = {
 };
 
 const EYE = { x: 322, y: 290 };
+/** Coats with rings: their middle, and how far they reach. */
+const RINGS = { x: 300, y: 330, r: 235 };
+/** Four-pointed stars on the quills, inside the outline in every mood. */
+const STARS = [
+  [168, 262, 17],
+  [222, 226, 11],
+  [142, 336, 12],
+  [178, 388, 15],
+  [186, 320, 8],
+] as const;
+const star = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 const NOSE = { x: 414, y: 320, r: 21 };
+
+/** Gradient stops: rings that don't blend also end where the next one starts. */
+function ringStops(rings: NonNullable<Coat['rings']>, blend?: boolean): NonNullable<Coat['rings']> {
+  if (blend) return rings;
+  return rings.flatMap((ring, i) => (i === 0 ? [ring] : [[ring[0] - 0.004, rings[i - 1][1]] as const, ring]));
+}
 
 interface PorcupineIconProps {
   readonly size: number;
@@ -59,20 +77,31 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit, coat }: 
   const chosen = use(OutfitContext);
   const wears = outfit ?? chosen;
   const chosenCoat = use(CoatContext);
-  const { porcupine, coats } = useTheme();
+  const { porcupine, coats, wear } = useTheme();
   const coatId = coat ?? chosenCoat;
-  const { body, edge, ink } =
+  const { body, edge, ink, rings, blend, stars }: Coat =
     coatId === 'green' ? { body: porcupine.body, edge: porcupine.body, ink: porcupine.eye } : coats[coatId];
   const { quills, puffed, eye } = baby ? BABY : ADULT;
-  // A scarf goes behind the eyes and mouth, everything else on top.
-  const under = wears === 'scarf';
+  // A scarf or mask goes behind the eyes and mouth, everything else on top.
+  const under = wears === 'scarf' || wears === 'hero';
   const side = baby ? size * 0.8 : size;
   const line = { stroke: ink, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
     <Svg width={side} height={side} viewBox="72 104 376 376">
-      <Path d={mood === 'puffed' ? puffed : quills} fill={body} {...(edge !== body && { stroke: edge, strokeWidth: 8, strokeLinejoin: 'round' as const })} />
+      {rings && (
+        <Defs>
+          <RadialGradient id={`coat-${coatId}`} gradientUnits="userSpaceOnUse" cx={RINGS.x} cy={RINGS.y} r={RINGS.r}>
+            {ringStops(rings, blend).map(([at, color], i) => (
+              <Stop key={i} offset={at} stopColor={color} />
+            ))}
+          </RadialGradient>
+        </Defs>
+      )}
+      <Path d={mood === 'puffed' ? puffed : quills} fill={rings ? `url(#coat-${coatId})` : body} {...(edge !== body && { stroke: edge, strokeWidth: 8, strokeLinejoin: 'round' as const })} />
+      {stars && STARS.map(([x, y, r]) => <Path key={x} d={star(x, y, r)} fill={wear.white} />)}
+      <OutfitBehind id={wears} ink={ink} />
       <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={edge} strokeWidth={8} strokeLinejoin="round" />
-      {under && <Outfit id={wears} ink={ink} />}
+      {under && <Outfit id={wears} ink={ink} mood={mood} />}
       {mood === 'calm' && <Circle cx={EYE.x} cy={EYE.y} r={eye} fill={ink} />}
       {mood === 'puffed' && (
         <>
@@ -93,7 +122,7 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit, coat }: 
           <Path d="M340 350q18 16 36 0" {...line} strokeWidth={10} />
         </>
       )}
-      {!under && <Outfit id={wears} ink={ink} />}
+      {!under && <Outfit id={wears} ink={ink} mood={mood} />}
       <Circle cx={NOSE.x} cy={NOSE.y} r={NOSE.r} fill={ink} />
     </Svg>
   );

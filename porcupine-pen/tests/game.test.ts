@@ -619,6 +619,16 @@ describe('achievements', () => {
     check('bow', easy(60), input(levels('twins-9-easy', 50)));
     check('headlamp', easy(60), input(levels('burrows-6-easy', 25)));
     check('clay', easy(120), input(levels('burrows-7-medium', 100)));
+    check('viking', input(levels('classic-6-hard', 99)), input(levels('classic-6-hard', 100)));
+    check('zebra', easy(200), input(levels('twins-9-easy', 150)));
+    check('pirate', easy(60), input(levels('classic-10-easy', 50)));
+    check('sunglasses', easy(30, { bestMs: 60_000 }), easy(25, { bestMs: 59_999 }));
+    check('astronaut', easy(749), easy(750));
+    check('galaxy', easy(999), easy(1000));
+    check('rainbow', input(dailies(1, 99)), input(dailies(1, 100)));
+    const both = (days: number) =>
+      input({ ...dailies(1, 20), ...Object.fromEntries(Array.from({ length: days }, (_, i) => [dailyLevelId('twins', day(i + 1)), {}])) });
+    check('hero', both(13), both(14));
     check('hardhat', easy(60), input(levels('classic-6-hard', 50)));
     check('strawhat', easy(60), input(levels('classic-10-easy', 25)));
     check('midnight', easy(100, { hintsUsed: 1 }), easy(100, { hintsUsed: 0 }));
@@ -631,6 +641,7 @@ describe('achievements', () => {
     check('autumn', easy(249), easy(250));
     const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
     check('snow', slot(24), slot(25));
+    check('headphones', slot(49), slot(50));
     check('leaves', slot(74), slot(75));
     const lessons = LESSONS.map((lesson) => lesson.id);
     assert.ok(earned(input({}, { graduated: true })).includes('gradcap'), 'kept when the lessons are started over');
@@ -639,7 +650,7 @@ describe('achievements', () => {
 
   test('Endless counts', () => {
     const endless = (key: string, solved: number) => input({}, { endless: { [key]: { solved } } });
-    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat', 'snow']);
+    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat', 'snow', 'headphones']);
   });
 
   test('a run without hints still counts when a faster run used one', () => {
@@ -653,7 +664,7 @@ describe('achievements', () => {
         if (reward.of === 'bestStreak') announced.push([n, reward.id]);
       }
     }
-    assert.deepEqual(announced, [[7, 'scarf'], [30, 'blossom'], [100, 'crown']]);
+    assert.deepEqual(announced, [[7, 'scarf'], [30, 'blossom'], [60, 'flame'], [100, 'crown']]);
     assert.ok(earned(input(dailies(1, 7)), day(60)).includes('scarf'), 'kept when the streak breaks');
     const late = { ...dailies(1, 6), [dailyLevelId('classic', day(7))]: { late: true } };
     assert.ok(!earned(input(late), day(8)).includes('scarf'), 'a late daily is not part of a streak');

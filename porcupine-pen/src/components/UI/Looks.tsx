@@ -40,7 +40,8 @@ export function Looks({ settings, onChange }: LooksProps) {
           <View style={styles.outfits} accessibilityRole="radiogroup">
             {(['green', ...coats] as const).map((id) => (
               <LookOption key={id} label={COAT_LABEL[id]} selected={settings.coat === id} onSelect={() => onChange({ coat: id })}>
-                <PorcupineIcon size={48} coat={id} />
+                {/* Without the outfit, which can hide it. */}
+                <PorcupineIcon size={48} coat={id} outfit="none" />
               </LookOption>
             ))}
           </View>

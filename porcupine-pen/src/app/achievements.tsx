@@ -35,10 +35,8 @@ function Row({ item: { reward, done, earned } }: { readonly item: Achievement })
       <View style={[styles.picture, earned && styles.pictureEarned]}>
         {!earned ? (
           <Icon name="lock" color={theme.textMuted} />
-        ) : reward.kind !== 'theme' ? (
-          <RewardPicture reward={reward} size={48} />
         ) : (
-          <Icon name="check" color={theme.success} />
+          <RewardPicture reward={reward} size={48} />
         )}
       </View>
       <View

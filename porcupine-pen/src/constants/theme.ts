@@ -167,7 +167,7 @@ export interface Theme {
   readonly hintText: string;
   readonly backdrop: string;
   /**
-   * One fill per pen (up to 10). Neighbouring pens are also separated by thick
+   * One fill per pen (up to 11). Neighbouring pens are also separated by thick
    * borders, so the puzzle stays readable without relying on colour alone.
    */
   readonly regions: readonly string[];
@@ -235,6 +235,7 @@ const MEADOW: Theme = {
     '#F2C6E0', // pink
     '#E6C3A8', // clay
     '#DDEB9F', // lime
+    '#C4C2B4', // stone
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -282,6 +283,7 @@ const OCEAN: Theme = {
     '#C5D3F0', // mist
     '#E9E2C0', // driftwood
     '#C3D9A0', // kelp
+    '#E8B088', // clay pot
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -329,6 +331,7 @@ const NIGHT: Theme = {
     '#86537A', // plum
     '#6B5E52', // taupe
     '#5E7A2E', // moss
+    '#984A31', // rust
   ],
   // Light porcupine so it stands out on dark cells and the dark background.
   penGlow: '#FFE3B8',
@@ -378,6 +381,7 @@ const CONTRAST: Theme = {
     '#FF8AD8', // pink
     '#D2A06A', // brown
     '#E3E3E3', // grey
+    '#A8A838', // olive
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -426,6 +430,7 @@ const BLOSSOM: Theme = {
     '#A0DEDB', // aqua
     '#EBA6E4', // orchid
     '#D3DB9A', // sage
+    '#B6B6AC', // pebble
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.4,
@@ -474,6 +479,7 @@ const AUTUMN: Theme = {
     '#EFE0C4', // oat
     '#EB9AA2', // berry
     '#A9C7A9', // fir
+    '#A3A3E3', // dusk
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -522,6 +528,7 @@ const WINTER: Theme = {
     '#FAE8B4', // candle
     '#C3A4DF', // northern lights
     '#E9B9A4', // robin
+    '#B3AA90', // bark
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,

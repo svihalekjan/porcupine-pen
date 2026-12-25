@@ -87,6 +87,10 @@ const PATTERNS: readonly PatternFn[] = [
       line(x, y, x, y + s / 4) +
       line(x, y + (3 * s) / 4, x, y + s),
   }),
+  // Rain: short upright dashes, every other one lower
+  (x, y, s) => ({
+    stroke: HALVES.map((t) => line(x + t * s, y + (t - 0.17) * s, x + t * s, y + (t + 0.17) * s)).join(''),
+  }),
 ];
 
 export const PATTERN_COUNT = PATTERNS.length;

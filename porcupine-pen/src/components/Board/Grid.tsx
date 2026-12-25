@@ -16,7 +16,7 @@ import { LineMarkers } from './LineMarkers';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from '@/constants/winTiming';
 
-const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh'];
 /** How much finer the drawings are on a zoomed board. */
 const ZOOM_DETAIL = 2;
 const THIN = StyleSheet.hairlineWidth;

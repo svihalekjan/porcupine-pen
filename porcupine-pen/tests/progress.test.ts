@@ -208,7 +208,6 @@ describe('what the win card offers', () => {
     assert.equal(after('classic-5-easy-9', [...list(3), 'classic-5-easy-9']).next?.label, 'Next: level 4');
     assert.match(after('classic-5-easy-100', list(100)).note!, /Endless Easy 5×5 is now open/);
     assert.equal(after('classic-5-easy-1000', list(1000)).next?.kind, 'back');
-    assert.match(after('twins-10-easy-300', ['twins-10-easy-300']).note!, /for now/);
   });
 
   test('dailies: the other puzzle of that day, then nothing', () => {

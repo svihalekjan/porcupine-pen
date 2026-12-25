@@ -76,7 +76,7 @@ export function generateLevel(options: GenerateOptions): LevelDefinition | null 
  * Random intended solution as flat cell indices: `quota` per row and per
  * column, none touching (not even within a row).
  */
-function randomPlacement(random: Random, size: number, quota: Quota): number[] | null {
+export function randomPlacement(random: Random, size: number, quota: Quota): number[] | null {
   if (quota === 1) {
     const columns = randomColumns(random, size);
     return columns ? columns.map((col, row) => row * size + col) : null;
@@ -140,7 +140,7 @@ function randomColumns(random: Random, size: number): number[] | null {
  * neighbouring areas are paired up and merged, two per pen. Returns null if no
  * complete pairing exists (the caller simply tries a new layout).
  */
-function buildRegions(
+export function buildRegions(
   random: Random,
   size: number,
   quota: Quota,
@@ -253,7 +253,7 @@ function repair(
 }
 
 /** True if `cell`'s region is still one connected area once `cell` is removed. */
-function staysConnectedWithout(size: number, regions: readonly number[], cell: number): boolean {
+export function staysConnectedWithout(size: number, regions: readonly number[], cell: number): boolean {
   const region = regions[cell];
   const members = regions.flatMap((r, i) => (r === region && i !== cell ? [i] : []));
   if (members.length === 0) return false;
@@ -271,7 +271,7 @@ function staysConnectedWithout(size: number, regions: readonly number[], cell: n
   return seen.size === members.length;
 }
 
-function orthogonalNeighbours(index: number, size: number): number[] {
+export function orthogonalNeighbours(index: number, size: number): number[] {
   const row = Math.floor(index / size);
   const col = index % size;
   const result: number[] = [];

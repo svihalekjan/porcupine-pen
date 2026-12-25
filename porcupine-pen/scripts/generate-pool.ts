@@ -137,7 +137,7 @@ function shippedLevels(mode: Mode, size: number, difficulty: Difficulty): string
   return codes;
 }
 
-/** Builds the final lists. Returns the sources that must make more candidates, with how many levels are missing. */
+/** Builds the final lists. Returns the sources that must make more candidates, with roughly how many. */
 function combine(write: boolean, partial = false): Map<string, number> {
   const short = new Map<string, number>();
   const files = new Map<string, Record<Difficulty, string>>();
@@ -187,7 +187,10 @@ function combine(write: boolean, partial = false): Map<string, number> {
     }
     const missing = target - fixed - fresh.length;
     if (missing > 0) {
-      short.set(sourceOf(bucket), Math.max(missing, short.get(sourceOf(bucket)) ?? 0));
+      // ~15% extra covers duplicates and off-target puzzles. In a shared source about 7% are hard.
+      const wanted = missing * (!isShared(mode, size) ? 1.15 : difficulty === 'hard' ? 15 : 3);
+      const source = sourceOf(bucket);
+      short.set(source, Math.max(wanted, short.get(source) ?? 0));
       console.log(`${name}: ${fixed + fresh.length}/${target} (${candidates.length} candidates)`);
       if (!partial) continue;
     }
@@ -295,13 +298,11 @@ async function main() {
   let short = combine(false);
   for (let round = 0; short.size > 0 && round < 20; round++) {
     const jobs: [string, number, number][] = [];
-    for (const [name, missing] of short) {
+    for (const [name, candidates] of short) {
       const dir = join(WORK, name);
       const done = new Set(existsSync(dir) ? readdirSync(dir).map((file) => Number.parseInt(file, 10)) : []);
-      // Ask for ~15% more than missing to cover duplicates and off-target puzzles.
       // Fills gaps first (batches interrupted earlier), then continues after the last one.
-      // In a shared source only some candidates have the missing difficulty (about 7% are hard).
-      let wanted = Math.ceil((missing * (name.endsWith('-any') ? 15 : 1.15)) / BATCH);
+      let wanted = Math.ceil(candidates / BATCH);
       for (let from = 0; wanted > 0; from += BATCH) {
         if (done.has(from)) continue;
         jobs.push([name, from, from + BATCH]);

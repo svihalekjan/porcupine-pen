@@ -23,6 +23,10 @@ export const OUTFIT_IDS = [
   'viking',
   'hero',
   'astronaut',
+  'ninja',
+  'detective',
+  'knight',
+  'wings',
 ] as const;
 export type OutfitId = (typeof OUTFIT_IDS)[number];
 export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
@@ -44,10 +48,14 @@ export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
   viking: 'Viking helmet',
   hero: 'Superhero cape',
   astronaut: 'Space helmet',
+  ninja: 'Ninja mask',
+  detective: 'Detective kit',
+  knight: 'Knight’s helmet',
+  wings: 'Butterfly wings',
 };
 
 /** The colour of its quills. */
-export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay', 'zebra', 'rainbow', 'flame', 'galaxy'] as const;
+export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay', 'zebra', 'rainbow', 'flame', 'galaxy', 'candy', 'glow', 'cactus'] as const;
 export type CoatId = (typeof COAT_IDS)[number];
 export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   green: 'Garden green',
@@ -60,6 +68,9 @@ export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   rainbow: 'Rainbow',
   flame: 'Flames',
   galaxy: 'Galaxy',
+  candy: 'Mint and pink',
+  glow: 'Glow in the dark',
+  cactus: 'Cactus',
 };
 
 /** The themes that have to be earned. */
@@ -175,6 +186,7 @@ export const REWARDS: readonly Reward[] = [
   wear('gradcap', 'Graduate', 'Finish seven Academy lessons', LESSONS_TO_GRADUATE, 'lessons'),
   wear('sunglasses', 'Too cool', 'Solve 25 levels or dailies in under a minute', 25, 'fast'),
   wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
+  wear('wings', 'Spread your wings', 'Reach a 14-day streak', 14, 'bestStreak'),
   coat('brown', 'Daily walk', 'Solve 10 daily puzzles', 10, 'dailies'),
   wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
   wear('glasses', 'Sharp eyes', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
@@ -191,12 +203,18 @@ export const REWARDS: readonly Reward[] = [
   wear('hero', 'Double duty', 'Solve both daily puzzles on 14 days', 14, 'fullDays'),
   party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
   party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
+  coat('cactus', 'Prickly habit', 'Solve 60 daily puzzles', 60, 'dailies'),
+  wear('ninja', 'Swift and silent', 'Solve 100 levels or dailies in under a minute', 100, 'fast'),
   coat('clay', 'Down to earth', 'Solve 100 Burrows puzzles', 100, 'burrows'),
   theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
+  wear('knight', 'King of the castle', 'Solve 100 puzzles on 10×10', 100, 'big'),
+  coat('candy', 'Sweet tooth', 'Solve 150 Endless puzzles', 150, 'endless'),
   wear('viking', 'Conqueror', 'Solve 100 hard puzzles', 100, 'hard'),
   coat('zebra', 'Seeing double', 'Solve 150 Twins puzzles', 150, 'twins'),
   theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
   coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
+  wear('detective', 'Case closed', 'Solve 200 levels or dailies without hints', 200, 'noHints'),
+  coat('glow', 'Light in the tunnel', 'Solve 200 Burrows puzzles', 200, 'burrows'),
   wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
   coat('gold', 'Solid gold', 'Solve 200 hard puzzles', 200, 'hard'),
   coat('rainbow', 'After the rain', 'Solve 100 daily puzzles', 100, 'dailies'),

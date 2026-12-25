@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { tunnelsOf } from '@/core/burrows';
 import { groupCells, type GroupRef } from '@/core/explain';
@@ -7,6 +8,7 @@ import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
 import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
 import { makeStyles, useTheme } from '@/constants/theme';
+import type { BoardZoom } from '@/hooks/useBoardZoom';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
@@ -15,6 +17,8 @@ import { PenLayer } from './PenLayer';
 import { hopDelay } from '@/constants/winTiming';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+/** How much finer the drawings are on a zoomed board. */
+const ZOOM_DETAIL = 2;
 const THIN = StyleSheet.hairlineWidth;
 
 interface GridProps {
@@ -36,6 +40,8 @@ interface GridProps {
   readonly mood: PorcupineMood;
   /** Side length of the whole board in points. */
   readonly boardSize: number;
+  /** Pinch-to-zoom, or null where the board can't be zoomed. */
+  readonly zoom?: BoardZoom | null;
   readonly onTap: (cell: CellIndex) => void;
   /** Activation by a screen reader, which can't double-tap quickly on one cell. */
   readonly onAccessibilityTap: (cell: CellIndex) => void;
@@ -101,6 +107,7 @@ export function Grid({
   celebrating,
   mood,
   boardSize,
+  zoom = null,
   onTap,
   onAccessibilityTap,
   onDragMark,
@@ -148,7 +155,8 @@ export function Grid({
   const focusSet = useMemo(() => new Set(hintFocus.flatMap((group) => groupCells(puzzle, group))), [puzzle, hintFocus]);
   const fadeOthers = hintFocus.some(({ kind }) => kind === 'pen');
   const targetSet = useMemo(() => new Set(hintTargets), [hintTargets]);
-  const handlers = usePointerDrag({ size, cellSize, onTap, onDrag: onDragMark });
+  const handlers = usePointerDrag({ size, cellSize, onTap, onDrag: onDragMark, zoom });
+  const detail = zoom?.zoomed ? ZOOM_DETAIL : 1;
 
   return (
     <View>
@@ -156,59 +164,68 @@ export function Grid({
         style={[styles.grid, { width: side, height: side }]}
         accessibilityLabel="Puzzle board"
         {...handlers}>
-        <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} />
-        {board.map((state, i) => (
-          <Cell
-            key={i}
-            index={i}
-            state={state}
-            conflict={conflicts.has(i)}
-            autoMarked={autoMarks.has(i)}
-            hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : null}
-            faded={fadeOthers && !focusSet.has(i)}
-            baby={babies.has(i)}
-            mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
-            size={cellSize}
-            hopAfter={hopAfter(i)}
-            accessibilityLabel={labels[i]}
-            onAccessibilityTap={onAccessibilityTap}
-          />
-        ))}
+        {/* No touch may land on it, as positions are measured from the grid; screen readers still reach the cells. */}
+        <Animated.View pointerEvents="box-none" style={[styles.surface, zoom?.style]}>
+          <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} detail={detail} />
+          {board.map((state, i) => (
+            <Cell
+              key={i}
+              index={i}
+              state={state}
+              conflict={conflicts.has(i)}
+              autoMarked={autoMarks.has(i)}
+              hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : null}
+              faded={fadeOthers && !focusSet.has(i)}
+              baby={babies.has(i)}
+              mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
+              size={cellSize}
+              detail={detail}
+              hopAfter={hopAfter(i)}
+              accessibilityLabel={labels[i]}
+              onAccessibilityTap={onAccessibilityTap}
+            />
+          ))}
 
-        {/* Lines layer: thin cell lines, then thick pen borders, then the frame. */}
-        <View style={styles.overlay}>
-          {gridLines.map((offset) => (
-            <View
-              key={`x${offset}`}
-              style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
-            />
-          ))}
-          {gridLines.map((offset) => (
-            <View
-              key={`y${offset}`}
-              style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
-            />
-          ))}
-          {segments.map(({ key, ...rect }) => (
-            <View key={key} style={[styles.thick, rect]} />
-          ))}
-          <View style={styles.frame} />
-        </View>
+          {/* Lines layer: thin cell lines, then thick pen borders. */}
+          <View style={styles.overlay}>
+            {gridLines.map((offset) => (
+              <View
+                key={`x${offset}`}
+                style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
+              />
+            ))}
+            {gridLines.map((offset) => (
+              <View
+                key={`y${offset}`}
+                style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
+              />
+            ))}
+            {segments.map(({ key, ...rect }) => (
+              <View key={key} style={[styles.thick, rect]} />
+            ))}
+          </View>
+        </Animated.View>
+        <View style={styles.frame} />
       </View>
-      <LineMarkers groups={hintFocus} cellSize={cellSize} />
+      {/* Beside the board, so they only line up with all of it in view. */}
+      {!zoom?.zoomed && <LineMarkers groups={hintFocus} cellSize={cellSize} />}
     </View>
   );
 }
 
 const useStyles = makeStyles((theme) => ({
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     // The grid claims every touch (see usePointerDrag) and the screen does not
     // scroll, so drags never move the page. This stops long-press text selection.
     userSelect: 'none',
     borderRadius: 6,
     overflow: 'hidden',
+  },
+  surface: {
+    ...StyleSheet.absoluteFill,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    transformOrigin: 'top left',
   },
   overlay: {
     ...StyleSheet.absoluteFill,
@@ -227,5 +244,6 @@ const useStyles = makeStyles((theme) => ({
     borderWidth: theme.penBorderWidth,
     borderColor: theme.penBorder,
     borderRadius: 6,
+    pointerEvents: 'none',
   },
 }));

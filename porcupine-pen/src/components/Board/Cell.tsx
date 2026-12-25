@@ -34,6 +34,8 @@ interface CellProps {
   /** The porcupine's expression (ignored for cells without one). */
   readonly mood: PorcupineMood;
   readonly size: number;
+  /** Draws the hedgehog and × this many times bigger and shrinks them, so they stay sharp on a zoomed board. */
+  readonly detail: number;
   /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
   readonly hopAfter: number | null;
   readonly accessibilityLabel: string;
@@ -62,11 +64,14 @@ function CellView({
   baby,
   mood,
   size,
+  detail,
   hopAfter,
   accessibilityLabel,
   onAccessibilityTap,
 }: CellProps) {
   const styles = useStyles();
+  const drawn = size * detail;
+  const shrink = { transform: [{ scale: 1 / detail }] };
   const label = [
     accessibilityLabel,
     state === 'porcupine' && baby ? 'hoglet' : STATE_LABEL[state],
@@ -90,19 +95,25 @@ function CellView({
           <View
             style={[
               styles.token,
-              { width: size * 0.82, height: size * 0.82, borderRadius: size },
-              conflict && styles.tokenConflict,
+              shrink,
+              { width: drawn * 0.82, height: drawn * 0.82, borderRadius: drawn },
+              conflict && [styles.tokenConflict, { borderWidth: 2 * detail }],
             ]}>
-            <PorcupineIcon size={size * 0.72} baby={baby} mood={mood} />
+            <PorcupineIcon size={drawn * 0.72} baby={baby} mood={mood} />
           </View>
         </Hop>
       )}
       {!faded && (state === 'marked' || (state === 'empty' && autoMarked)) && <View style={styles.markShade} />}
       {state === 'marked' && (
-        <Text style={[styles.mark, faded && styles.markFaded, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
+        <Text style={[styles.mark, faded && styles.markFaded, shrink, { fontSize: drawn * 0.54, lineHeight: drawn * 0.62 }]}>
+          ×
+        </Text>
       )}
       {state === 'empty' && autoMarked && (
-        <Text style={[styles.autoMark, faded && styles.markFaded, { fontSize: size * 0.46, lineHeight: size * 0.54 }]}>×</Text>
+        <Text
+          style={[styles.autoMark, faded && styles.markFaded, shrink, { fontSize: drawn * 0.46, lineHeight: drawn * 0.54 }]}>
+          ×
+        </Text>
       )}
       {hint === 'target' && <View style={styles.hintRing} />}
     </View>
@@ -169,7 +180,6 @@ const useStyles = makeStyles((theme) => ({
   },
   tokenConflict: {
     backgroundColor: theme.conflict,
-    borderWidth: 2,
     borderColor: theme.conflictRing,
   },
   markShade: {

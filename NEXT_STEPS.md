@@ -66,7 +66,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 4.3 Pinch-to-zoom on 10×10, 4.4 Screen-reader pass, or 5.4 Fill Twins 10×10.
+**Suggested next:** 5.6 Bigger Twins boards, 4.4 Screen-reader pass, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -113,7 +113,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **4.1 Pen patterns** [Go, M]. Optional texture/pattern per pen (dots, stripes…) so pens
       don't rely on colour alone. Big win for colourblind players; competitors lack it.
 - [x] **4.2 High-contrast theme** [Go, S]. Thicker pen borders, strong colours.
-- [ ] **4.3 Pinch-to-zoom on 10×10** [Go, M]. Bigger touch targets on small phones.
+- [x] **4.3 Pinch-to-zoom** [Go, M]. Two fingers zoom and move the board (all sizes), one finger still marks.
 - [ ] **4.4 Screen-reader pass** [Go, S]. Cells already have labels; check VoiceOver/TalkBack flow.
 
 ### 5. New content & modes
@@ -123,6 +123,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
       on a computer (a few hours; append-only, existing levels keep their numbers), then
       `npm run validate-pool` and open a PR.
+- [ ] **5.6 Bigger Twins boards (11×11, 12×12, …)** [Go, L]. Owner's wish; more room makes the layouts more varied. First measure
+      how long levels take to generate and grade (10×10 already takes hours per list) and which sizes work. Needs more garden
+      colours, patterns and spoken names (there are ten of each), and testing on a small phone (zoom helps). New lists only; no Endless.
 
 New modes plug into the rule list in `core/validator.ts`; the grader/generator need matching
 support before they can produce levels.

@@ -95,6 +95,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     Endless; as frozen as `generator.ts`). No daily: use `DAILY_MODES` for dailies, `MODE_LIST` for everything else.
     The ids of the ten-level trial (`burrows-1`…`10`) are migrated to the first levels of the new lists.
   - `stats.ts`: numbers for the statistics screen, computed from the saved progress.
+  - `zoom.ts`: pinch-to-zoom maths (`hooks/useBoardZoom` holds the zoom, `usePointerDrag` feeds it). One finger marks, two zoom and move.
+    The board zooms out for a new hint and on a win; `detail` redraws SVGs and × finer while zoomed, as scaled views get blurry.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win; a run counts as won once, Clear after a win starts a new run),

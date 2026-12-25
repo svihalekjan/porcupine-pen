@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,6 +19,7 @@ import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
+import { useBoardZoom } from '@/hooks/useBoardZoom';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useToday } from '@/hooks/useToday';
 import { shareText } from '@/services/share';
@@ -28,6 +29,8 @@ import { useGameSession } from '@/store/useGameSession';
 import { applyLabel, hintMessage, techniqueName } from './hintText';
 
 const MAX_BOARD = 480;
+/** From this size on, squares are small enough to mention zooming. */
+const ZOOM_TIP_SIZE = 9;
 const NO_CELLS: readonly number[] = [];
 const NO_GROUPS: readonly GroupRef[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */
@@ -48,6 +51,19 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const today = useToday();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const clock = useCelebrationClock(settings.celebration, session.celebrating);
+
+  const zoom = useBoardZoom(session.finishing);
+  const { reset: showWholeBoard } = zoom;
+  // The win animation runs across the whole board.
+  useEffect(() => {
+    if (state.solved) showWholeBoard();
+  }, [state.solved, showWholeBoard]);
+
+  function hint() {
+    // The first tap points at places anywhere on the board; the second makes the move.
+    if (!state.hint) showWholeBoard();
+    actions.hint();
+  }
 
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
@@ -80,7 +96,11 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
     : state.solved
       ? 'Solved! Clear the board to play it again.'
-      : rule;
+      : zoom.zoomed
+        ? 'Drag with two fingers to move the board.'
+        : puzzle.size >= ZOOM_TIP_SIZE
+          ? `${rule} Pinch to zoom in.`
+          : rule;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -112,6 +132,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           celebrating={session.celebrating}
           mood={state.solved ? 'happy' : session.dozing ? 'asleep' : 'calm'}
           boardSize={boardSize}
+          zoom={zoom}
           onTap={actions.tap}
           onAccessibilityTap={actions.cycle}
           onDragMark={actions.dragMark}
@@ -127,7 +148,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           onUndo={actions.undo}
           onRedo={actions.redo}
           onClear={actions.reset}
-          onHint={actions.hint}
+          onHint={hint}
           onToggleAutoX={() => actions.updateSettings({ autoX: !settings.autoX })}
         />
 
@@ -140,8 +161,17 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             accessibilityRole="button"
             accessibilityLabel={`${technique}: learn this trick`}
             hitSlop={6}
-            style={({ pressed }) => [styles.learn, pressed && styles.pressed]}>
-            <Text style={styles.learnLabel}>{technique}: learn this trick ›</Text>
+            style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
+            <Text style={styles.pillLabel}>{technique}: learn this trick ›</Text>
+          </Pressable>
+        ) : null}
+        {zoom.zoomed ? (
+          <Pressable
+            onPress={showWholeBoard}
+            accessibilityRole="button"
+            hitSlop={6}
+            style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
+            <Text style={styles.pillLabel}>Show whole board</Text>
           </Pressable>
         ) : null}
         {/* Scrolls when a long hint doesn't fit a small phone. */}
@@ -218,14 +248,14 @@ const useStyles = makeStyles((theme) => ({
     color: theme.hintText,
     fontWeight: '600',
   },
-  learn: {
+  pill: {
     minHeight: 36,
     justifyContent: 'center',
     paddingHorizontal: Spacing.md,
     borderRadius: 18,
     backgroundColor: theme.well,
   },
-  learnLabel: {
+  pillLabel: {
     fontSize: 15,
     fontWeight: '700',
     color: theme.text,

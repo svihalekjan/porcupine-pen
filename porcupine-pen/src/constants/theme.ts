@@ -15,6 +15,14 @@ const WEAR = {
   white: '#FFFFFF',
 };
 
+/** Win celebrations; the same in every theme, as they fall over light and dark alike. */
+const PARTY = {
+  leaves: ['#C8502A', '#E08A2E', '#D9B02F', '#8A9A3B', '#A8442F'],
+  confetti: ['#D8433F', '#F5BC35', '#3F78A8', '#7A5AB8', '#4F9A5B', '#E77FA8'],
+  firefly: '#FFC21A',
+  glow: 'rgba(255, 190, 40, 0.35)',
+};
+
 /** A coat: quills, their outline, and the eye, nose and hat outlines. */
 interface Coat {
   readonly body: string;
@@ -102,6 +110,7 @@ export interface Theme {
   };
   /** Colours of hats and other things the hedgehog wears. */
   readonly wear: typeof WEAR;
+  readonly party: typeof PARTY;
   /** Quill colours it can earn; the normal ones are in `porcupine`. */
   readonly coats: Coats;
 }
@@ -152,6 +161,7 @@ const MEADOW: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: COATS,
 };
 
@@ -198,6 +208,7 @@ const OCEAN: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: COATS,
 };
 
@@ -245,6 +256,7 @@ const NIGHT: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#A3BC99', face: '#FBF3DF', eye: '#1E2B20', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: NIGHT_COATS,
 };
 
@@ -292,6 +304,7 @@ const CONTRAST: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: CONTRAST_COATS,
 };
 
@@ -339,6 +352,7 @@ const BLOSSOM: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: COATS,
 };
 
@@ -386,6 +400,7 @@ const AUTUMN: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F7F86', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: COATS,
 };
 
@@ -433,6 +448,7 @@ const WINTER: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  party: PARTY,
   coats: COATS,
 };
 

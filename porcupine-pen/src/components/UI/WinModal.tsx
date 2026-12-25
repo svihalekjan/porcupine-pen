@@ -3,7 +3,9 @@ import { Modal, Pressable, Text, View } from 'react-native';
 import { formatDuration } from '@/core/format';
 import type { Reward } from '@/core/rewards';
 import { Spacing, makeStyles } from '@/constants/theme';
+import { useProgress } from '@/store/ProgressContext';
 
+import { Celebration } from './Celebration';
 import { Mascot } from './Mascot';
 import { RewardCard } from './RewardCard';
 
@@ -33,6 +35,7 @@ interface WinModalProps {
 
 export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, rewards, onShare, onMenu, onClose }: WinModalProps) {
   const styles = useStyles();
+  const { celebration } = useProgress().progress.settings;
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -91,6 +94,8 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
             </Pressable>
           </View>
         </View>
+        {/* In front of the card, which fills most of a small phone. Touches pass through. */}
+        <Celebration id={celebration} />
       </View>
     </Modal>
   );

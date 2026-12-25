@@ -110,7 +110,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
-  It starts on the board and is drawn again in the win card on the same clock, so it carries over. Picked in Achievements, not in Settings (owner's wish).
+  It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in
   `assets/icon-source.svg` (`assets/expo.icon` is the unused Expo placeholder). Expo Go doesn't show them all.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized
@@ -124,8 +124,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
   the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
   Open changed screens in a browser (`npx expo start --web`) before a PR.
-- **One modal at a time.** iOS never shows a second `Modal` while one is open. From the winning move until the win card opens,
-  `session.finishing` locks all buttons on the game screen; lock anything new there too.
+- **One modal at a time.** iOS never shows a second `Modal` while one is open. That's why `UI/WinCard` is a plain view on the game
+  screen; "View board" docks it at the bottom (`session.win`), with the buttons to go on. From the winning move until it opens,
+  `session.finishing` locks all buttons (owner's wish); lock anything new there too.
 - **Today's date.** In components use `useToday()`, never `new Date()`: the compiler remembers the value, so Home stayed on
   yesterday's dailies until the app was restarted.
 - **Dailies.** `src/core/pool/dailies.ts` holds 18 months of dailies (2026-12-22 to 2028-06-21); after that they repeat

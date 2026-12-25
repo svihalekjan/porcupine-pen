@@ -1,7 +1,7 @@
 import { excludedCells } from './assist';
+import { solveFast } from './fastSolver';
 import { createGradingContext, EMPTY, PORCUPINE, propagate, UNKNOWN, type GradingContext } from './grader';
 import { porcupinesOf } from './puzzle';
-import { solve } from './solver';
 import type { Board, CellIndex, Puzzle } from './types';
 
 /** A row, column or pen, for explaining where to look. */
@@ -120,7 +120,7 @@ export function applyExplanation(board: Board, explanation: Explanation): Board 
  * treated as known so hints don't keep asking to cross out obvious cells.
  */
 export function explainNextStep(puzzle: Puzzle, board: Board): Explanation {
-  const solution = solve(puzzle, 1).firstSolution;
+  const solution = solveFast(puzzle, 1).solutions.at(0);
   if (!solution) return { kind: 'none' };
   const inSolution = new Set(solution);
 

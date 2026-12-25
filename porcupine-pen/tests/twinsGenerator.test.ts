@@ -1,18 +1,19 @@
 /**
- * The generator of the big Twins lists (scripts/twinsGenerator.ts).
+ * The generator of the big Twins lists (scripts/twinsGenerator.ts) and the quick solver.
  */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { solveFast } from '@/core/fastSolver';
 import { gradePuzzle } from '@/core/grader';
 import { generateLevel } from '@/core/generator';
 import { createPuzzle } from '@/core/puzzle';
 import { solve } from '@/core/solver';
-import { generateBigTwins, solveFast } from '../scripts/twinsGenerator';
+import { generateBigTwins } from '../scripts/twinsGenerator';
 import { pensAreConnected } from './helpers';
 
 describe('big Twins generator', () => {
-  test('its solver finds the same solutions as the game', () => {
+  test('the quick solver finds the same solutions as the game', () => {
     const sorted = (solutions: readonly (readonly number[])[]) => solutions.map((s) => s.join()).sort();
     for (let seed = 1; seed <= 20; seed++) {
       // Moving one cell to another pen often adds solutions.

@@ -8,6 +8,8 @@ import { classic10 } from './classic-10';
 import { twins8 } from './twins-8';
 import { twins9 } from './twins-9';
 import { twins10 } from './twins-10';
+import { twins11 } from './twins-11';
+import { twins12 } from './twins-12';
 import { burrows6 } from './burrows-6';
 import { burrows7 } from './burrows-7';
 import { burrows8 } from './burrows-8';
@@ -25,6 +27,8 @@ export const POOL: Readonly<Record<string, Readonly<Record<'easy' | 'medium' | '
   'twins-8': twins8,
   'twins-9': twins9,
   'twins-10': twins10,
+  'twins-11': twins11,
+  'twins-12': twins12,
   'burrows-6': burrows6,
   'burrows-7': burrows7,
   'burrows-8': burrows8,

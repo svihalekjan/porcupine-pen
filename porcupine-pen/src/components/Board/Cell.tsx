@@ -22,11 +22,13 @@ interface CellProps {
   readonly conflict: boolean;
   /** Ruled out by a placed porcupine (Auto-X); drawn as a softer ×. */
   readonly autoMarked: boolean;
+  /** Role in the current hint: where to look (focus) or what it's about (target, gets a ring). */
+  readonly hint: 'focus' | 'target' | null;
   /**
-   * Role in the current hint: where to look (focus), what it's about (target),
-   * or not involved (dim: faded so the rest stands out).
+   * Outside the part to look at: its pen colour is washed out. Never lift this for a
+   * single cell, or its pen shows in two shades and looks like two pens.
    */
-  readonly hint: 'focus' | 'target' | 'dim' | null;
+  readonly faded: boolean;
   /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
   readonly baby: boolean;
   /** The porcupine's expression (ignored for cells without one). */
@@ -56,6 +58,7 @@ function CellView({
   conflict,
   autoMarked,
   hint,
+  faded,
   baby,
   mood,
   size,
@@ -81,6 +84,7 @@ function CellView({
       accessibilityRole="button"
       accessibilityLabel={label}
       onAccessibilityTap={() => onAccessibilityTap(index)}>
+      {faded && <View style={styles.fade} />}
       {state === 'porcupine' && (
         <Hop after={hopAfter} height={size * 0.16} startled={mood === 'puffed'}>
           <View
@@ -93,14 +97,13 @@ function CellView({
           </View>
         </Hop>
       )}
-      {(state === 'marked' || (state === 'empty' && autoMarked)) && <View style={styles.markShade} />}
+      {!faded && (state === 'marked' || (state === 'empty' && autoMarked)) && <View style={styles.markShade} />}
       {state === 'marked' && (
-        <Text style={[styles.mark, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
+        <Text style={[styles.mark, faded && styles.markFaded, { fontSize: size * 0.54, lineHeight: size * 0.62 }]}>×</Text>
       )}
       {state === 'empty' && autoMarked && (
-        <Text style={[styles.autoMark, { fontSize: size * 0.46, lineHeight: size * 0.54 }]}>×</Text>
+        <Text style={[styles.autoMark, faded && styles.markFaded, { fontSize: size * 0.46, lineHeight: size * 0.54 }]}>×</Text>
       )}
-      {hint === 'dim' && <View style={styles.hintDim} />}
       {hint === 'target' && <View style={styles.hintRing} />}
     </View>
   );
@@ -182,7 +185,10 @@ const useStyles = makeStyles((theme) => ({
     opacity: 0.6,
     fontWeight: '500',
   },
-  hintDim: {
+  markFaded: {
+    opacity: 0.45,
+  },
+  fade: {
     ...StyleSheet.absoluteFill,
     backgroundColor: theme.hintDim,
   },
@@ -193,7 +199,7 @@ const useStyles = makeStyles((theme) => ({
     right: 4,
     bottom: 4,
     borderWidth: 3,
-    borderColor: theme.hint,
+    borderColor: theme.hintText,
     borderRadius: 6,
   },
 }));

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { tunnelsOf } from '@/core/burrows';
+import { groupCells, type GroupRef } from '@/core/explain';
 import { porcupinesOf } from '@/core/puzzle';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
 import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
@@ -9,7 +10,7 @@ import { makeStyles, useTheme } from '@/constants/theme';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
 
 import { Cell } from './Cell';
-import { FocusOutline } from './FocusOutline';
+import { LineMarkers } from './LineMarkers';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from './winWave';
 
@@ -21,12 +22,10 @@ interface GridProps {
   readonly board: Board;
   readonly conflicts: ReadonlySet<CellIndex>;
   readonly autoMarks: ReadonlySet<CellIndex>;
-  /** Cells the current hint asks the player to look at (the rest of the board is faded). */
-  readonly hintFocus: readonly CellIndex[];
+  /** What the current hint asks to look at: pens (the others are faded) or rows and columns (marked beside the board). */
+  readonly hintFocus: readonly GroupRef[];
   /** Cells the current hint's conclusion is about (outlined). */
   readonly hintTargets: readonly CellIndex[];
-  /** Groups of cells to draw a thick outline around (Academy lessons). */
-  readonly outlines?: readonly (readonly CellIndex[])[];
   /** Pens holding all their porcupines (they glow). */
   readonly completePens: ReadonlySet<number>;
   /** Draw a texture on every pen, for players who can't rely on colour. */
@@ -97,7 +96,6 @@ export function Grid({
   autoMarks,
   hintFocus,
   hintTargets,
-  outlines,
   completePens,
   penPatterns,
   celebrating,
@@ -147,57 +145,57 @@ export function Grid({
     const order = hopOrder.get(cell);
     return order === undefined ? null : hopDelay(order, hopOrder.size);
   };
-  const focusSet = useMemo(() => new Set(hintFocus), [hintFocus]);
+  const focusSet = useMemo(() => new Set(hintFocus.flatMap((group) => groupCells(puzzle, group))), [puzzle, hintFocus]);
+  const fadeOthers = hintFocus.some(({ kind }) => kind === 'pen');
   const targetSet = useMemo(() => new Set(hintTargets), [hintTargets]);
-  // While a hint is shown, everything it isn't about is faded (a spotlight).
-  const hintActive = focusSet.size + targetSet.size > 0;
   const handlers = usePointerDrag({ size, cellSize, onTap, onDrag: onDragMark });
 
   return (
-    <View
-      style={[styles.grid, { width: side, height: side }]}
-      accessibilityLabel="Puzzle board"
-      {...handlers}>
-      <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} />
-      {board.map((state, i) => (
-        <Cell
-          key={i}
-          index={i}
-          state={state}
-          conflict={conflicts.has(i)}
-          autoMarked={autoMarks.has(i)}
-          hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : hintActive ? 'dim' : null}
-          baby={babies.has(i)}
-          mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
-          size={cellSize}
-          hopAfter={hopAfter(i)}
-          accessibilityLabel={labels[i]}
-          onAccessibilityTap={onAccessibilityTap}
-        />
-      ))}
+    <View>
+      <View
+        style={[styles.grid, { width: side, height: side }]}
+        accessibilityLabel="Puzzle board"
+        {...handlers}>
+        <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} />
+        {board.map((state, i) => (
+          <Cell
+            key={i}
+            index={i}
+            state={state}
+            conflict={conflicts.has(i)}
+            autoMarked={autoMarks.has(i)}
+            hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : null}
+            faded={fadeOthers && !focusSet.has(i)}
+            baby={babies.has(i)}
+            mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
+            size={cellSize}
+            hopAfter={hopAfter(i)}
+            accessibilityLabel={labels[i]}
+            onAccessibilityTap={onAccessibilityTap}
+          />
+        ))}
 
-      {/* Lines layer: thin cell lines, then thick pen borders, then the frame. */}
-      <View style={styles.overlay}>
-        {gridLines.map((offset) => (
-          <View
-            key={`x${offset}`}
-            style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
-          />
-        ))}
-        {gridLines.map((offset) => (
-          <View
-            key={`y${offset}`}
-            style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
-          />
-        ))}
-        {segments.map(({ key, ...rect }) => (
-          <View key={key} style={[styles.thick, rect]} />
-        ))}
-        <View style={styles.frame} />
+        {/* Lines layer: thin cell lines, then thick pen borders, then the frame. */}
+        <View style={styles.overlay}>
+          {gridLines.map((offset) => (
+            <View
+              key={`x${offset}`}
+              style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
+            />
+          ))}
+          {gridLines.map((offset) => (
+            <View
+              key={`y${offset}`}
+              style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
+            />
+          ))}
+          {segments.map(({ key, ...rect }) => (
+            <View key={key} style={[styles.thick, rect]} />
+          ))}
+          <View style={styles.frame} />
+        </View>
       </View>
-      {outlines && outlines.length > 0 ? (
-        <FocusOutline puzzle={puzzle} cellSize={cellSize} groups={outlines} />
-      ) : null}
+      <LineMarkers groups={hintFocus} cellSize={cellSize} />
     </View>
   );
 }

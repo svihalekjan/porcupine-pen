@@ -69,6 +69,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `explain.ts`: explained hints. Finds the simplest next deduction (mistakes first, then forced cells,
     "would leave no room", pigeonhole, chains) using the grader's propagation; texts in
     `components/Game/hintText.ts`. First tap on Hint explains and highlights, second tap applies it.
+    Highlights (hints and lessons) never touch pen borders or show one pen in two shades (owner's feedback): pens to look at keep
+    their colour while the others fade, rows and columns get bars beside the board (`Board/LineMarkers`), answers get a ring.
   - `pens.ts`: which pens are full (drives the glow; full doesn't mean correct).
   - `challenge.ts`: "Challenge me" on the win card (next difficulty, then next size).
   - `resume.ts`: "Continue" on Home: the last played puzzle if unfinished, else the next of the same kind. Uses `progress.recent`

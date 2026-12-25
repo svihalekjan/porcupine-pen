@@ -18,9 +18,8 @@ import {
   type LessonStep,
   type StepState,
 } from '@/core/academy';
-import { groupCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
-import { createPuzzle, porcupinesOf } from '@/core/puzzle';
+import { createPuzzle } from '@/core/puzzle';
 import type { CellIndex } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { feedback } from '@/services/feedback';
@@ -72,9 +71,6 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
   const board = stepBoard(puzzle, step, state);
   const boardSize = Math.min(width - Spacing.md * 2, MAX_BOARD, height - insets.top - insets.bottom - CHROME_HEIGHT);
   const outline = !done && (step.showAnswer || state.misses >= MISSES_BEFORE_HELP);
-  const focus = stepFocus(step, state).map((group) => groupCells(puzzle, group));
-  // Porcupines on the board matter to the question, so they are never faded.
-  const spotlight = focus.length > 0 || outline ? [...focus.flat(), ...porcupinesOf(board)] : [];
   const isLast = stepIndex === lesson.steps.length - 1;
   const missed = state.lastTap === 'wrong' || state.lastTap === 'ruledOut';
 
@@ -111,8 +107,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         board={board}
         conflicts={NO_CELLS}
         autoMarks={stepAutoMarks(puzzle, step, state)}
-        hintFocus={spotlight}
-        outlines={focus}
+        hintFocus={stepFocus(step, state)}
         hintTargets={outline ? step.targets.filter((cell) => !state.found.includes(cell)) : []}
         completePens={NO_CELLS}
         penPatterns={settings.penPatterns}

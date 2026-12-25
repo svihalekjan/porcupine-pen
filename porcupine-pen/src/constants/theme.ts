@@ -13,6 +13,10 @@ const WEAR = {
   purple: '#7A5AB8',
   straw: '#E9CC83',
   white: '#FFFFFF',
+  black: '#35333F',
+  steel: '#B4C0CC',
+  horn: '#F6E7C6',
+  glass: '#BFE6F7',
 };
 
 /** Win celebrations; the same in every theme, as they fall over light and dark alike. */
@@ -26,12 +30,45 @@ const PARTY = {
 };
 
 /** A coat: quills, their outline, and the eye, nose and hat outlines. */
-interface Coat {
+export interface Coat {
   readonly body: string;
   readonly edge: string;
   readonly ink: string;
+  /**
+   * Rings of colour around the face instead of one colour: where each starts,
+   * from 0 (the middle of the face) to 1 (beyond the tips of the quills).
+   */
+  readonly rings?: readonly (readonly [at: number, color: string])[];
+  /** Whether the rings blend into each other. */
+  readonly blend?: true;
+  readonly stars?: true;
 }
 type Coats = Readonly<Record<Exclude<CoatId, 'green'>, Coat>>;
+
+/** The coats with more than one colour look the same in every theme, except for their outline. */
+const RAINBOW = {
+  body: '#4F9A5B',
+  ink: '#2A2440',
+  rings: [[0, '#7A5AB8'], [0.5, '#3F78C8'], [0.58, '#45A85A'], [0.66, '#F5C935'], [0.74, '#F08A2E'], [0.82, '#DB4141']],
+} as const;
+const ZEBRA = {
+  body: '#F7F4EE',
+  ink: '#24222B',
+  rings: [[0, '#2B2932'], [0.5, '#F7F4EE'], [0.585, '#2B2932'], [0.67, '#F7F4EE'], [0.755, '#2B2932'], [0.84, '#F7F4EE']],
+} as const;
+const FLAME = {
+  body: '#E2602A',
+  ink: '#40140C',
+  blend: true,
+  rings: [[0.42, '#7E1F1A'], [0.58, '#D63A22'], [0.72, '#F5852A'], [0.88, '#FFD84A']],
+} as const;
+const GALAXY = {
+  body: '#4A3590',
+  ink: '#1E1740',
+  blend: true,
+  stars: true,
+  rings: [[0.42, '#C04FA8'], [0.6, '#6A3FB0'], [0.8, '#2F2C7A'], [0.95, '#1C1D52']],
+} as const;
 
 const COATS: Coats = {
   brown: { body: '#75492D', edge: '#75492D', ink: '#3A2519' },
@@ -39,6 +76,10 @@ const COATS: Coats = {
   midnight: { body: '#2C3C70', edge: '#2C3C70', ink: '#1D2850' },
   gold: { body: '#E3A523', edge: '#80560A', ink: '#4F3505' },
   clay: { body: '#A8432B', edge: '#A8432B', ink: '#4A1A10' },
+  zebra: { ...ZEBRA, edge: '#2B2932' },
+  rainbow: { ...RAINBOW, edge: '#4B3A6E' },
+  flame: { ...FLAME, edge: '#A8341C' },
+  galaxy: { ...GALAXY, edge: '#2A2560' },
 };
 
 /** Lighter, to stand out on dark cells. */
@@ -48,6 +89,10 @@ const NIGHT_COATS: Coats = {
   midnight: { body: '#8DA4DC', edge: '#8DA4DC', ink: '#141C38' },
   gold: { body: '#F0BC3C', edge: '#F0BC3C', ink: '#33230A' },
   clay: { body: '#E2795C', edge: '#E2795C', ink: '#33120B' },
+  zebra: { ...ZEBRA, edge: '#D9D5CC' },
+  rainbow: { ...RAINBOW, edge: '#EDE6F7' },
+  flame: { ...FLAME, edge: '#FFB45A' },
+  galaxy: { ...GALAXY, edge: '#A99BEA' },
 };
 
 const CONTRAST_COATS: Coats = {
@@ -56,6 +101,10 @@ const CONTRAST_COATS: Coats = {
   midnight: { body: '#1B2F8A', edge: '#000000', ink: '#000000' },
   gold: { body: '#F5BC35', edge: '#000000', ink: '#000000' },
   clay: { body: '#B3321A', edge: '#000000', ink: '#000000' },
+  zebra: { ...ZEBRA, edge: '#000000', ink: '#000000' },
+  rainbow: { ...RAINBOW, edge: '#000000', ink: '#000000' },
+  flame: { ...FLAME, edge: '#000000', ink: '#000000' },
+  galaxy: { ...GALAXY, edge: '#000000', ink: '#000000' },
 };
 
 export interface Theme {

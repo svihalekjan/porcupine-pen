@@ -66,7 +66,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 6.3 More kinds of rewards (× styles next), 6.4 Cooler wearables and coats, or 5.4 Fill Twins 10×10.
+**Suggested next:** 6.3 More kinds of rewards (× styles next), the rest of 6.4 Cooler wearables and coats, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -120,8 +120,6 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 - [x] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel". A full mode: 15,000 levels
       (6×6–10×10), Endless, an Academy lesson, statistics, and two achievements (head lamp, red clay coat).
-- [ ] **5.5 Daily Burrows** [Go, M]. A third daily puzzle. Not decided: Home shows two daily cards now, and the
-      calendar, share text and streak assume two.
 - [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
       on a computer (a few hours; append-only, existing levels keep their numbers), then
       `npm run validate-pool` and open a PR.
@@ -141,11 +139,9 @@ support before they can produce levels.
   - [x] **More themes** (M): Autumn (250 puzzles) and Winter (30 dailies). Idea for later: Candy.
   - [x] **Win celebrations** (M): confetti (150 puzzles), disco (200), falling leaves (75 Endless), fireflies (100 Twins).
   - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.
-- [ ] **6.4 Cooler wearables and coats** [Go, S–M]. Owner's wish; each needs a new achievement. Ideas:
-  - Wearables: pirate hat with eye patch, viking helmet, astronaut helmet, ninja headband, headphones, sunglasses,
-    superhero cape, detective hat, knight's helmet, butterfly wings.
-  - Coats with a pattern or effect instead of one colour: rainbow quills, galaxy with stars, zebra stripes, flame tips,
-    mint-to-pink gradient, glow in the dark (Night theme), cactus.
+- [ ] **6.4 Cooler wearables and coats** [Go, S–M]. Owner's wish; each needs a new achievement.
+  - [x] First batch: sunglasses, headphones, pirate, viking, superhero cape, space helmet; zebra, rainbow, flame and galaxy coats.
+  - [ ] Left: ninja headband, detective hat, knight's helmet, butterfly wings; coats: mint-to-pink, glow in the dark (Night theme), cactus.
 
 ### 7. Launch & business
 

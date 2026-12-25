@@ -3,13 +3,39 @@ import { Circle, Ellipse, G, Path } from 'react-native-svg';
 import type { OutfitId } from '@/core/rewards';
 import { useTheme } from '@/constants/theme';
 
+import type { PorcupineMood } from './PorcupineIcon';
+
 const PETALS = [0, 72, 144, 216, 288].map((degrees) => {
   const angle = ((degrees - 90) * Math.PI) / 180;
   return { x: 250 + 21 * Math.cos(angle), y: 212 + 21 * Math.sin(angle) };
 });
 
+const HELMET = { cx: 320, cy: 306, r: 117 };
+
+interface OutfitProps {
+  readonly id: OutfitId;
+  readonly ink: string;
+}
+
+/** The part of an outfit between the quills and the face. */
+export function OutfitBehind({ id, ink }: OutfitProps) {
+  const { wear } = useTheme();
+  // The glass, tinted only around the face.
+  if (id === 'astronaut') return <Circle {...HELMET} fill={wear.glass} opacity={0.5} />;
+  if (id !== 'hero') return null;
+  return (
+    <Path
+      d="M240 270C196 280 134 318 90 384Q108 390 104 414Q128 412 138 440Q200 424 262 440L320 420Z"
+      fill={wear.red}
+      stroke={ink}
+      strokeWidth={8}
+      strokeLinejoin="round"
+    />
+  );
+}
+
 /** What the hedgehog wears, outlined in `ink`, in the same coordinates as `PorcupineIcon` (its head is about 240 to 370 across, from 217 down). */
-export function Outfit({ id, ink }: { readonly id: OutfitId; readonly ink: string }) {
+export function Outfit({ id, ink, mood }: OutfitProps & { readonly mood: PorcupineMood }) {
   const { porcupine, wear } = useTheme();
   const edge = { stroke: ink, strokeWidth: 8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   switch (id) {
@@ -101,6 +127,76 @@ export function Outfit({ id, ink }: { readonly id: OutfitId; readonly ink: strin
           <Path d="M372 200L406 184V252L376 236Z" fill={wear.gold} opacity={0.45} />
           <Path d="M330 186H366L380 200V238L366 250H330Z" fill={wear.white} {...edge} />
           <Ellipse cx={376} cy={218} rx={12} ry={24} fill={wear.gold} {...edge} />
+        </G>
+      );
+    case 'sunglasses':
+      return (
+        // They slip down when it's startled, so its eyes show.
+        <G transform={mood === 'puffed' ? 'translate(26 52)' : undefined}>
+          <Path d="M286 272L212 256" {...edge} strokeWidth={13} fill="none" />
+          <Path d="M274 262Q330 250 388 262Q392 318 344 322Q288 324 274 262Z" fill={wear.black} {...edge} />
+          <Path d="M304 278L292 298M326 276L306 308" {...edge} stroke={wear.white} strokeWidth={9} />
+        </G>
+      );
+    case 'headphones':
+      return (
+        <G>
+          <Path d="M240 282C222 190 296 158 352 214" {...edge} strokeWidth={34} fill="none" />
+          <Path d="M240 282C222 190 296 158 352 214" {...edge} stroke={wear.purple} strokeWidth={18} fill="none" />
+          <Ellipse cx={246} cy={308} rx={33} ry={43} fill={wear.purple} {...edge} />
+          <Ellipse cx={252} cy={308} rx={16} ry={25} fill={wear.gold} {...edge} strokeWidth={6} />
+        </G>
+      );
+    case 'pirate':
+      return (
+        <G>
+          {/* The patch flips up when it's startled. */}
+          <Path d={mood === 'puffed' ? 'M222 244Q300 214 372 252' : 'M222 244L322 288L376 258'} {...edge} strokeWidth={9} fill="none" />
+          <Path
+            d={mood === 'puffed' ? 'M280 222H336Q336 258 308 258Q280 258 280 222Z' : 'M292 270H352Q354 318 322 318Q290 318 292 270Z'}
+            fill={wear.black}
+            {...edge}
+          />
+          <Path d="M206 226Q182 172 232 184Q250 118 304 118Q358 118 374 184Q424 172 398 226Q302 184 206 226Z" fill={wear.black} {...edge} />
+          <Path d="M214 214Q302 172 390 214" {...edge} stroke={wear.gold} strokeWidth={9} fill="none" />
+          <Path d="M278 178L330 150M278 150L330 178" {...edge} stroke={wear.white} strokeWidth={9} />
+          <Circle cx={304} cy={158} r={18} fill={wear.white} />
+          <Circle cx={298} cy={157} r={4.5} fill={wear.black} />
+          <Circle cx={311} cy={157} r={4.5} fill={wear.black} />
+        </G>
+      );
+    case 'viking':
+      return (
+        <G>
+          <Path d="M254 206C214 212 184 178 190 118C206 150 230 160 262 160Z" fill={wear.horn} {...edge} />
+          <Path d="M350 206C390 212 420 178 414 118C398 150 374 160 342 160Z" fill={wear.horn} {...edge} />
+          <Path d="M242 216C242 160 268 134 302 134C336 134 362 160 362 216Z" fill={wear.steel} {...edge} />
+          <Path d="M302 134V200" {...edge} strokeWidth={8} fill="none" />
+          <Path d="M240 200H364Q374 200 374 210V218Q374 228 364 228H240Q230 228 230 218V210Q230 200 240 200Z" fill={wear.gold} {...edge} />
+          <Circle cx={262} cy={214} r={5} fill={ink} />
+          <Circle cx={302} cy={214} r={5} fill={ink} />
+          <Circle cx={342} cy={214} r={5} fill={ink} />
+        </G>
+      );
+    case 'hero':
+      return (
+        <G>
+          <Path d="M232 262Q290 236 360 262Q388 280 376 304Q350 330 316 322Q280 318 232 290Z" fill={wear.blue} {...edge} />
+          <Ellipse cx={322} cy={290} rx={33} ry={27} fill={wear.white} />
+          <Path d="M210 366Q236 414 292 430" {...edge} strokeWidth={30} fill="none" />
+          <Path d="M210 366Q236 414 292 430" {...edge} stroke={wear.red} strokeWidth={15} fill="none" />
+          <Circle cx={250} cy={410} r={20} fill={wear.gold} {...edge} />
+        </G>
+      );
+    case 'astronaut':
+      return (
+        <G>
+          <Circle {...HELMET} {...edge} strokeWidth={22} fill="none" />
+          <Circle {...HELMET} {...edge} stroke={wear.white} strokeWidth={10} fill="none" />
+          <Path d="M352 214Q392 232 408 270" {...edge} stroke={wear.white} strokeWidth={13} fill="none" />
+          <Path d="M232 404Q316 452 400 404L410 434Q316 484 222 434Z" fill={wear.white} {...edge} />
+          <Circle cx={290} cy={447} r={9} fill={wear.red} />
+          <Circle cx={320} cy={450} r={9} fill={wear.blue} />
         </G>
       );
     case 'crown':

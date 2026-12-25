@@ -111,7 +111,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip, level tiles, Endless, links), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   `UI/CrashScreen` replaces a screen that failed (`screenErrorBoundary` in `app/_layout.tsx`).
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
-  it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
+  it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, or rings of colour around the face with `rings`; `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
+  Outfits have up to two layers (`OutfitBehind` is under the face) and can react to the mood; keep the eye or another sign of the mood visible.
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
   It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

@@ -278,7 +278,7 @@ describe('saved progress', () => {
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
       graduated: true,
-      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf', coat: 'snow', celebration: 'confetti' },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, outfit: 'scarf', coat: 'snow', celebration: 'confetti' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -299,6 +299,7 @@ describe('saved progress', () => {
       theme: 'contrast',
       doubleTap: true,
       penPatterns: true,
+      boldLines: true,
       outfit: 'scarf',
       coat: 'snow',
       celebration: 'confetti',
@@ -344,6 +345,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.celebration, 'hop');
     assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
+    assert.equal(p.settings.boldLines, false);
   });
 
   test('corrupt or invalid data never crashes', async () => {
@@ -362,18 +364,20 @@ describe('saved progress', () => {
 });
 
 describe('challenge me', () => {
-  test('harder first, then bigger, then nothing', () => {
+  test('harder first, then bigger, then the next mode', () => {
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'easy' }), { mode: 'classic', size: 6, difficulty: 'medium' });
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'hard' }), { mode: 'classic', size: 7, difficulty: 'hard' });
-    assert.equal(nextChallenge({ mode: 'twins', size: 12, difficulty: 'hard' }), null);
+    assert.deepEqual(nextChallenge({ mode: 'classic', size: 10, difficulty: 'hard' }), { mode: 'twins', size: 9, difficulty: 'hard' });
+    assert.deepEqual(nextChallenge({ mode: 'twins', size: 12, difficulty: 'hard' }), { mode: 'burrows', size: 6, difficulty: 'hard' });
+    assert.equal(nextChallenge({ mode: 'burrows', size: 10, difficulty: 'hard' }), null);
   });
 
   test('every step from the easiest level leads to a real level', () => {
-    for (const [mode, size] of [['classic', 5], ['twins', 9]] as const) {
+    for (const [mode, size, expected] of [['classic', 5, 16], ['twins', 9, 10], ['burrows', 6, 6]] as const) {
       let step = nextChallenge({ mode, size, difficulty: 'easy' });
       let steps = 0;
       for (; step; step = nextChallenge(step), steps++) assert.ok(levelInfo(firstUnsolvedLevelId(step, {})));
-      assert.equal(steps, mode === 'classic' ? 7 : 3);
+      assert.equal(steps, expected);
     }
     // From the retired 8×8 straight to 9×9.
     assert.deepEqual(nextChallenge({ mode: 'twins', size: 8, difficulty: 'medium' }), { mode: 'twins', size: 9, difficulty: 'medium' });

@@ -47,6 +47,12 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onValueChange={(penPatterns) => onChange({ penPatterns })}
             />
             <SettingRow
+              label="Bolder squares"
+              description="Thicker lines between the squares. Garden borders stay the same."
+              value={settings.boldLines}
+              onValueChange={(boldLines) => onChange({ boldLines })}
+            />
+            <SettingRow
               label="Sounds"
               description="Soft sounds for your moves. Silent mode mutes them."
               value={settings.sounds}

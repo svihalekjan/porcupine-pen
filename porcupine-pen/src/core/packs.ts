@@ -56,6 +56,7 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   },
 };
 
+/** Also the order in which "Challenge me" goes through the modes. */
 export const MODE_LIST: readonly Mode[] = ['classic', 'twins', 'burrows'];
 export const DAILY_MODES: readonly DailyMode[] = ['classic', 'twins'];
 export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];

@@ -129,6 +129,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           hintTargets={state.hint?.targets ?? NO_CELLS}
           completePens={session.completePens}
           penPatterns={settings.penPatterns}
+          boldLines={settings.boldLines}
           celebrating={session.celebrating}
           mood={state.solved ? 'happy' : session.dozing ? 'asleep' : 'calm'}
           boardSize={boardSize}
@@ -195,7 +196,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             // A new reward takes its place, so the card still fits small phones.
             challenge && rewards.length === 0
               ? {
-                  label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
+                  label: `${challenge.mode === mode ? '' : `${MODES[challenge.mode].label} · `}${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
                   onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
                 }
               : null

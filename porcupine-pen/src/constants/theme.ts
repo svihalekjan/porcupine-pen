@@ -155,6 +155,8 @@ export interface Theme {
   readonly logo: Readonly<Record<'tile' | 'grid' | 'quills' | 'cream' | 'name' | 'and', string>>;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
+  /** The same lines with the "Bolder squares" setting. */
+  readonly cellLineBold: string;
   readonly mark: string;
   /** Light darkening of every crossed-out cell: the player's × and Auto-X alike. */
   readonly markShade: string;
@@ -215,6 +217,7 @@ const MEADOW: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(74, 59, 53, 0.18)',
+  cellLineBold: 'rgba(74, 59, 53, 0.3)',
   mark: '#7D6E66',
   markShade: 'rgba(59, 47, 42, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.38)',
@@ -264,6 +267,7 @@ const OCEAN: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(31, 51, 64, 0.16)',
+  cellLineBold: 'rgba(31, 51, 64, 0.28)',
   mark: '#4E6676',
   markShade: 'rgba(20, 40, 55, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.35)',
@@ -313,6 +317,7 @@ const NIGHT: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#FBF3DF', and: '#86A57C' },
   cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.48)',
   mark: '#ECE6DE',
   markShade: 'rgba(0, 0, 0, 0.2)',
   conflict: 'rgba(255, 107, 107, 0.4)',
@@ -364,6 +369,7 @@ const CONTRAST: Theme = {
   penBorderWidth: 5,
   logo: { ...LOGO_ICON, name: '#000000', and: '#000000' },
   cellLine: 'rgba(0, 0, 0, 0.55)',
+  cellLineBold: 'rgba(0, 0, 0, 0.7)',
   mark: '#000000',
   markShade: 'rgba(0, 0, 0, 0.08)',
   conflict: '#FFFFFF',
@@ -414,6 +420,7 @@ const BLOSSOM: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(84, 48, 74, 0.18)',
+  cellLineBold: 'rgba(84, 48, 74, 0.3)',
   mark: '#7D5A70',
   markShade: 'rgba(67, 37, 58, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',
@@ -464,6 +471,7 @@ const AUTUMN: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(61, 36, 23, 0.18)',
+  cellLineBold: 'rgba(61, 36, 23, 0.3)',
   mark: '#74543F',
   markShade: 'rgba(61, 36, 23, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',
@@ -514,6 +522,7 @@ const WINTER: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(35, 44, 69, 0.18)',
+  cellLineBold: 'rgba(35, 44, 69, 0.3)',
   mark: '#55607C',
   markShade: 'rgba(35, 44, 69, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',

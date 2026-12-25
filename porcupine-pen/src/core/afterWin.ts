@@ -1,7 +1,6 @@
 import { firstUnsolvedNumber } from './challenge';
-import { burrowLevelId, dailyDateOf, dailyIdForDay, dateKey, endlessKey, formatDayLabel, levelCount, type LevelInfo } from './levelRegistry';
+import { dailyDateOf, dailyIdForDay, dateKey, endlessKey, formatDayLabel, levelCount, type LevelInfo } from './levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from './packs';
-import { BURROW_LEVELS } from './pool/burrows';
 import { endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from './unlock';
 
 /** The parts of the saved progress that decide what comes after a win. */
@@ -30,8 +29,6 @@ export function afterWin(id: string, info: LevelInfo, progress: AfterWinInput, t
       return afterEndless(info, progress);
     case 'pack':
       return afterLevel(info, progress);
-    case 'burrows':
-      return afterBurrows(info, progress);
     case 'daily':
       return afterDaily(id, info, progress, today);
   }
@@ -69,19 +66,6 @@ function afterLevel({ mode, size, difficulty, number = 1 }: LevelInfo, { complet
       ? `Endless ${DIFFICULTY_LABEL[difficulty]} ${size}×${size} is now open on the home screen!`
       : undefined,
   };
-}
-
-function afterBurrows({ number = 1 }: LevelInfo, { completed }: AfterWinInput): AfterWin {
-  const open = BURROW_LEVELS.map((_, i) => i + 1).filter((n) => n !== number && !completed[burrowLevelId(n)]);
-  // The next open one after this, else the first one skipped.
-  const next = open.find((n) => n > number) ?? open[0];
-  if (next === undefined) {
-    return {
-      next: { kind: 'back', label: 'Back to Burrows' },
-      note: 'That was the whole trial. Did you like the tunnels?',
-    };
-  }
-  return { next: { kind: 'level', label: `Next: level ${next}`, id: burrowLevelId(next) } };
 }
 
 /** Offers the same day's other puzzle if it's still open. */

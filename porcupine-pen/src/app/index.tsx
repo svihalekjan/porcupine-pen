@@ -14,9 +14,8 @@ import { Segmented } from '@/components/UI/Segmented';
 import { SettingsButton } from '@/components/UI/SettingsButton';
 import { SettingsModal } from '@/components/UI/SettingsModal';
 import { LESSONS } from '@/core/academy';
-import { burrowLevelId, dailyLevelId, dateKey, formatDayLabel } from '@/core/levelRegistry';
-import { MODE_LIST, type Mode } from '@/core/packs';
-import { BURROW_LEVELS } from '@/core/pool/burrows';
+import { dailyLevelId, dateKey, formatDayLabel } from '@/core/levelRegistry';
+import { DAILY_MODES, MODE_LIST, MODES, type Mode } from '@/core/packs';
 import { hasMoves } from '@/core/puzzle';
 import { earnedRewards, REWARDS } from '@/core/rewards';
 import { findResume } from '@/core/resume';
@@ -29,6 +28,7 @@ import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 
 const MAX_WIDTH = 520;
+const MODE_NOTE: Readonly<Record<Mode, string>> = { classic: '1 each', twins: '2 each', burrows: 'tunnels' };
 
 export default function HomeScreen() {
   const styles = useStyles();
@@ -41,7 +41,6 @@ export default function HomeScreen() {
   const streakIds = onTimeIds(progress.completed);
   const streak = computeStreak(streakIds, today);
   const lessonsDone = LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length;
-  const burrowsDone = BURROW_LEVELS.filter((_, i) => progress.completed[burrowLevelId(i + 1)]).length;
   const resume = findResume(progress);
   const earned = earnedRewards(progress, today).length;
   const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
@@ -80,7 +79,7 @@ export default function HomeScreen() {
               </Pressable>
             }>
             <View style={styles.dailies}>
-              {MODE_LIST.map((dailyMode) => {
+              {DAILY_MODES.map((dailyMode) => {
                 const id = dailyLevelId(dailyMode, today);
                 return (
                   <DailyCard
@@ -109,12 +108,6 @@ export default function HomeScreen() {
               highlighted={lessonsDone < LESSONS.length}
               onPress={navigation.openAcademy}
             />
-            <LinkCard
-              title="Burrows"
-              status={`${burrowsDone}/${BURROW_LEVELS.length}`}
-              label={`Burrows trial, ${burrowsDone} of ${BURROW_LEVELS.length} levels solved`}
-              onPress={navigation.openBurrows}
-            />
           </View>
           <View style={[styles.links, styles.linksBelow]}>
             <LinkCard
@@ -127,7 +120,7 @@ export default function HomeScreen() {
 
           <Segmented
             accessibilityLabel="Game mode"
-            options={MODE_LIST.map((m) => ({ value: m, label: m === 'classic' ? 'Classic · 1 each' : 'Twins · 2 each' }))}
+            options={MODE_LIST.map((m) => ({ value: m, label: `${MODES[m].label}\n${MODE_NOTE[m]}` }))}
             value={mode}
             onChange={setMode}
           />

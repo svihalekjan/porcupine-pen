@@ -1,6 +1,6 @@
 import { formatDuration } from './format';
 import { dailyIdForDay, dailySize, dayNumber, FIRST_DAILY } from './levelRegistry';
-import { MODE_LIST, MODES } from './packs';
+import { DAILY_MODES, MODES } from './packs';
 
 interface SolvedDaily {
   readonly bestMs: number;
@@ -30,7 +30,7 @@ export function dailyShareText(
   completed: Readonly<Record<string, SolvedDaily>>,
   streakDays: number,
 ): string | null {
-  const results = MODE_LIST.flatMap((mode) => {
+  const results = DAILY_MODES.flatMap((mode) => {
     const record = completed[dailyIdForDay(mode, day)];
     if (!record) return [];
     const size = dailySize(mode, day);

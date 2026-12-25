@@ -92,6 +92,17 @@ export function Outfit({ id, ink }: { readonly id: OutfitId; readonly ink: strin
           fill="none"
         />
       );
+    case 'headlamp':
+      return (
+        <G>
+          {/* The band follows the forehead; the beam falls ahead of the nose. */}
+          <Path d="M240 240Q288 196 352 226" {...edge} strokeWidth={34} fill="none" />
+          <Path d="M240 240Q288 196 352 226" {...edge} stroke={wear.red} strokeWidth={18} fill="none" />
+          <Path d="M372 200L406 184V252L376 236Z" fill={wear.gold} opacity={0.45} />
+          <Path d="M330 186H366L380 200V238L366 250H330Z" fill={wear.white} {...edge} />
+          <Ellipse cx={376} cy={218} rx={12} ry={24} fill={wear.gold} {...edge} />
+        </G>
+      );
     case 'crown':
       return <Path d="M254 226L240 138L276 172L302 118L328 172L364 138L350 226Z" fill={porcupine.crown} {...edge} />;
   }

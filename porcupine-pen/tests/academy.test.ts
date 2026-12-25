@@ -7,6 +7,7 @@ import { describe, test } from 'node:test';
 
 import { dragStep, isStepDone, lessonById, lessonForHint, LESSONS, NEW_STEP, stepBoard, stepFocus, tapStep, type LessonStep } from '@/core/academy';
 import { excludedCells } from '@/core/assist';
+import { penParts } from '@/core/burrows';
 import { groupCells, type GroupRef } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
 import { createPuzzle } from '@/core/puzzle';
@@ -181,6 +182,25 @@ describe('academy lessons', () => {
     for (const c of outside.filter((x) => !room.targets.includes(x))) {
       assert.ok(left(c).some((a) => open(other, [c, a], room.focus[0]).length > 0), `cell ${c}`);
     }
+  });
+
+  test('Burrows: the other part of a full pen, a last spot at one end, and a cell that blocks both ends', () => {
+    const [other, spot, room] = stepsOf('burrows');
+    const puzzle = puzzleOf(other);
+    const [large, small] = penParts(puzzle.regionOf, puzzle.size, other.focus[0].index);
+    assert.ok(small.includes(other.porcupines[0]));
+    assert.deepEqual(other.targets, sorted(large));
+
+    assert.deepEqual(open(puzzle, spot.porcupines, spot.focus[0]), spot.targets);
+    assert.ok(small.includes(spot.targets[0]));
+
+    const last = puzzleOf(room);
+    const inside = groupCells(last, room.focus[0]);
+    assert.equal(penParts(last.regionOf, last.size, room.focus[0].index).length, 2);
+    const blocking = Array.from({ length: last.cellCount }, (_, c) => c).filter(
+      (c) => !inside.includes(c) && open(last, [c], room.focus[0]).length === 0,
+    );
+    assert.deepEqual(blocking, room.targets);
   });
 
   test('dragging crosses out answers and never counts as a mistake', () => {

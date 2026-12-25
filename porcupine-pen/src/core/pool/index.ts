@@ -8,6 +8,11 @@ import { classic10 } from './classic-10';
 import { twins8 } from './twins-8';
 import { twins9 } from './twins-9';
 import { twins10 } from './twins-10';
+import { burrows6 } from './burrows-6';
+import { burrows7 } from './burrows-7';
+import { burrows8 } from './burrows-8';
+import { burrows9 } from './burrows-9';
+import { burrows10 } from './burrows-10';
 
 /** Encoded level lists by "<mode>-<size>", then difficulty. */
 export const POOL: Readonly<Record<string, Readonly<Record<'easy' | 'medium' | 'hard', string>>>> = {
@@ -20,6 +25,11 @@ export const POOL: Readonly<Record<string, Readonly<Record<'easy' | 'medium' | '
   'twins-8': twins8,
   'twins-9': twins9,
   'twins-10': twins10,
+  'burrows-6': burrows6,
+  'burrows-7': burrows7,
+  'burrows-8': burrows8,
+  'burrows-9': burrows9,
+  'burrows-10': burrows10,
 };
 
 export const LEVELS_PER_LIST = 1000;

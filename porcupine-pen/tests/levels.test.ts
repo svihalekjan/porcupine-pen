@@ -9,12 +9,13 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { canonicalKey, decodeRegions, encodedLength, encodeRegions } from '@/core/codec';
+import { generateBurrowLevel } from '@/core/burrowGenerator';
+import { canonicalKey, codecOf, decodeRegions, encodedLength, encodeRegions } from '@/core/codec';
 import { generateLevel } from '@/core/generator';
 import { gradePuzzle } from '@/core/grader';
 import { DAILY_DIFFICULTY, dailyIdForDay, dailyLevelId, dateKey, isInstant, levelCount, levelInfo, migrateLevelId, resolveLevel } from '@/core/levelRegistry';
 import { LEGACY_PACK_DATA } from '@/core/legacyPackData';
-import { DIFFICULTIES, LEVELS_PER_LIST, MODE_LIST, MODES, packLevelId } from '@/core/packs';
+import { DAILY_MODES, DIFFICULTIES, LEVELS_PER_LIST, MODE_LIST, MODES, packLevelId } from '@/core/packs';
 import { POOL } from '@/core/pool';
 import { DAILY_BLOCKS } from '@/core/pool/dailies';
 import { createPuzzle } from '@/core/puzzle';
@@ -33,7 +34,7 @@ describe('bundled level pool', () => {
           assert.ok(list, 'list exists');
           const count = levelCount(mode, size, difficulty);
           assert.ok(Number.isInteger(count) && count >= 10 && count <= LEVELS_PER_LIST, `${count} levels`);
-          assert.equal(list.length, count * encodedLength(size));
+          assert.equal(list.length, count * codecOf(mode).length(size));
           assert.equal(resolveLevel(packLevelId(mode, size, difficulty, count + 1)), null, 'no level past the end');
           for (let n = 1; n <= count; n++) {
             const level = resolveLevel(packLevelId(mode, size, difficulty, n));
@@ -62,6 +63,19 @@ describe('codec', () => {
     assert.equal(canonicalKey(rotated, 9), canonicalKey(level.regions, 9));
     assert.equal(decodeRegions('???', 9), null);
   });
+
+  test('Burrows: also keeps which parts belong together', () => {
+    const { encode, decode, length } = codecOf('burrows');
+    for (const size of [6, 8, 10]) {
+      const { regions } = generateBurrowLevel({ size, seed: 3 })!;
+      const text = encode(regions, size);
+      assert.equal(text.length, length(size));
+      assert.deepEqual(decode(text, size), regions, 'pens are numbered in reading order');
+      const rotated = regions.map((_, i) => regions[(i % size) * size + (size - 1 - Math.floor(i / size))]);
+      assert.equal(canonicalKey(rotated, size, encode), canonicalKey(regions, size, encode));
+      assert.equal(decode(text.slice(1), size), null);
+    }
+  });
 });
 
 describe('level ids', () => {
@@ -73,6 +87,7 @@ describe('level ids', () => {
     assert.equal(migrateLevelId('classic-6-easy-12'), 'classic-6-easy-12');
     // Every earlier 30-level pack level is still the same puzzle under its new id.
     for (const [pack, levels] of Object.entries(LEGACY_PACK_DATA)) {
+      if (pack.startsWith('burrows')) continue; // had its own ids, see burrows.test.ts
       levels.forEach(([digits], i) => {
         const level = resolveLevel(`${pack}-${i + 1}`);
         assert.ok(level && samePartition(level.regions, [...digits].map(Number)), `${pack}-${i + 1}`);
@@ -117,7 +132,7 @@ describe('daily puzzles', () => {
     return dateKey(new Date(y, m - 1, d + days));
   };
 
-  for (const mode of MODE_LIST) {
+  for (const mode of DAILY_MODES) {
     test(`${mode}: every bundled day is a valid ${DAILY_DIFFICULTY} puzzle`, () => {
       for (const { from, size, levels } of DAILY_BLOCKS[mode]) {
         const count = levels.length / encodedLength(size);
@@ -160,6 +175,7 @@ describe('determinism (reference layouts)', () => {
   const references: [id: string, regions: string, difficulty: string | null][] = [
     ['endless-6-123456789', '111200112223111233444443444443544443', null],
     ['endless-classic-7-hard-42', '0002111002222133322663432266544466655666665666666', 'hard'],
+    ['endless-burrows-7-medium-7', '0001122300142233014423351332335533333656363666666', 'medium'],
     ['endless-twins-8-easy-7', '0011123300011233000112330441123344461553444655536666677766677777', 'easy'],
   ];
   for (const [id, regions, difficulty] of references) {

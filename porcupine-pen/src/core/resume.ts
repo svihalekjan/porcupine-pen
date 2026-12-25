@@ -1,7 +1,6 @@
 import { firstUnsolvedNumber, nextChallenge, type Challenge } from './challenge';
-import { burrowLevelId, dailyDateOf, endlessKey, formatDayLabel, levelInfo, resolveLevel, type LevelInfo } from './levelRegistry';
+import { dailyDateOf, endlessKey, formatDayLabel, levelInfo, resolveLevel, type LevelInfo } from './levelRegistry';
 import { DIFFICULTY_LABEL, MODES, packLevelId, type Mode } from './packs';
-import { BURROW_LEVELS } from './pool/burrows';
 import { createPuzzle, hasMoves } from './puzzle';
 import type { Board, Difficulty } from './types';
 import { isSolved } from './validator';
@@ -25,9 +24,9 @@ export type Resume = { readonly label: string } & (
   | { readonly kind: 'endless'; readonly mode: Mode; readonly size: number; readonly difficulty: Difficulty }
 );
 
-/** Levels with the same key belong together: a list, an endless slot, Burrows, or the dailies. */
+/** Levels with the same key belong together: a list, an endless slot, or the dailies. */
 function listKey({ kind, mode, size, difficulty }: LevelInfo): string {
-  if (kind === 'daily' || kind === 'burrows') return kind;
+  if (kind === 'daily') return kind;
   return `${kind}-${endlessKey(mode, size, difficulty)}`;
 }
 
@@ -50,8 +49,6 @@ function labelOf(id: string, info: LevelInfo): string {
       return `${board} · ${DIFFICULTY_LABEL[info.difficulty]} · #${info.number}`;
     case 'endless':
       return `Endless · ${board} · ${DIFFICULTY_LABEL[info.difficulty]}`;
-    case 'burrows':
-      return `Burrows · #${info.number}`;
     case 'daily':
       return `Daily ${MODES[info.mode].label} · ${formatDayLabel(dailyDateOf(id) ?? '')}`;
   }
@@ -71,9 +68,6 @@ function unfinished(id: string, info: LevelInfo, games: ResumeInput['games']): R
 
 /** The level to play after `info`: the next open one of its list, then of harder lists. */
 function nextLevelId({ kind, mode, size, difficulty }: LevelInfo, completed: ResumeInput['completed']): string | null {
-  if (kind === 'burrows') {
-    return BURROW_LEVELS.map((_, i) => burrowLevelId(i + 1)).find((id) => !completed[id]) ?? null;
-  }
   if (kind !== 'pack') return null;
   let list: Challenge | null = { mode, size, difficulty };
   // Lists of a retired size aren't offered any more: go straight to the next one.

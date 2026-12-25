@@ -10,11 +10,19 @@ import type { Board } from '@/core/types';
 import { solvedCount } from '@/core/unlock';
 import { createProgressRepository, EMPTY_PROGRESS, type Progress } from '@/services/storage';
 import { gameReducer, initialGameState, type GameState } from '@/store/gameStore';
-import { withEndlessStarted, withGame, withWin } from '@/store/progressUpdates';
+import { withEndlessStarted, withGame, withLessonsRestarted, withWin } from '@/store/progressUpdates';
 
 const level = resolveLevel('classic-5-easy-1')!;
 const solution = solve(createPuzzle(level)).firstSolution!;
 const NOON = new Date(2026, 11, 25, 12);
+
+test('starting the lessons over keeps the Graduate achievement, also without the lessons added later', () => {
+  const seven = ['basics', 'last-spot', 'no-room', 'fence', 'big-fence', 'follow-through', 'twins'];
+  const restart = (lessonsDone: string[]) => withLessonsRestarted({ ...EMPTY_PROGRESS, lessonsDone });
+  assert.equal(restart(seven).graduated, true);
+  assert.deepEqual(restart(seven).lessonsDone, []);
+  assert.equal(restart(seven.slice(1)).graduated, false);
+});
 
 /** Solves the board, one second per tap. */
 function solveBoard(start: GameState, from: number): GameState {
@@ -211,11 +219,10 @@ describe('what the win card offers', () => {
     assert.match(after(both[0], both, new Date(2026, 11, 26, 12)).note!, /Dec 25/);
   });
 
-  test('endless and Burrows', () => {
+  test('endless and Burrows levels', () => {
     assert.deepEqual(after('endless-classic-5-easy-7', []).next, { kind: 'newEndless', label: 'New 5×5 puzzle' });
-    assert.equal(after('burrows-3', ['burrows-3']).next?.label, 'Next: level 4');
-    assert.equal(after('burrows-10', ['burrows-10', 'burrows-1']).next?.label, 'Next: level 2');
-    const all = Array.from({ length: 10 }, (_, i) => `burrows-${i + 1}`);
-    assert.equal(after('burrows-10', all).next?.kind, 'back');
+    assert.equal(after('burrows-6-easy-1', ['burrows-6-easy-1']).next?.label, 'Next: level 2');
+    // Solved out of order in the trial: back to the gap.
+    assert.equal(after('burrows-7-hard-2', ['burrows-7-hard-2']).next?.label, 'Next: level 1');
   });
 });

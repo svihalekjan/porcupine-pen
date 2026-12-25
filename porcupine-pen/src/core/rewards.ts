@@ -1,4 +1,4 @@
-import { LESSONS } from './academy';
+import { LESSONS, LESSONS_TO_GRADUATE } from './academy';
 import { levelInfo } from './levelRegistry';
 import { computeStreak, onTimeIds } from './streak';
 
@@ -15,6 +15,7 @@ export const OUTFIT_IDS = [
   'wizard',
   'scarf',
   'crown',
+  'headlamp',
 ] as const;
 export type OutfitId = (typeof OUTFIT_IDS)[number];
 export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
@@ -29,10 +30,11 @@ export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
   wizard: 'Wizard hat',
   scarf: 'Cosy scarf',
   crown: 'Golden crown',
+  headlamp: 'Head lamp',
 };
 
 /** The colour of its quills. */
-export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold'] as const;
+export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay'] as const;
 export type CoatId = (typeof COAT_IDS)[number];
 export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   green: 'Garden green',
@@ -40,6 +42,7 @@ export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
   snow: 'Snow white',
   midnight: 'Midnight blue',
   gold: 'Pure gold',
+  clay: 'Red clay',
 };
 
 /** The themes that have to be earned. */
@@ -65,7 +68,7 @@ export interface RewardInput {
   >;
   readonly endless: Readonly<Record<string, { readonly solved: number }>>;
   readonly lessonsDone: readonly string[];
-  /** Finished every lesson once, then started them over. */
+  /** Finished enough lessons to graduate, then started them over. */
   readonly graduated?: boolean;
 }
 
@@ -73,6 +76,7 @@ export interface RewardInput {
 interface Tally {
   readonly solved: number;
   readonly twins: number;
+  readonly burrows: number;
   readonly hard: number;
   readonly big: number;
   readonly noHints: number;
@@ -145,12 +149,13 @@ const party = (
 
 export const REWARDS: readonly Reward[] = [
   wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
-  wear('gradcap', 'Graduate', 'Finish the seven Academy lessons', 7, 'lessons'),
+  wear('gradcap', 'Graduate', 'Finish seven Academy lessons', LESSONS_TO_GRADUATE, 'lessons'),
   wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
   coat('brown', 'Daily walk', 'Solve 10 daily puzzles', 10, 'dailies'),
   wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
   wear('glasses', 'Sharp eyes', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
   wear('bow', 'Double trouble', 'Solve 50 Twins puzzles', 50, 'twins'),
+  wear('headlamp', 'Tunnel explorer', 'Solve 25 Burrows puzzles', 25, 'burrows'),
   wear('hardhat', 'Tough nut', 'Solve 50 hard puzzles', 50, 'hard'),
   coat('snow', 'Endless winter', 'Solve 25 Endless puzzles', 25, 'endless'),
   wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
@@ -159,6 +164,7 @@ export const REWARDS: readonly Reward[] = [
   party('disco', 'Dance floor', 'Solve 200 puzzles', 200, 'solved'),
   party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
   party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
+  coat('clay', 'Down to earth', 'Solve 100 Burrows puzzles', 100, 'burrows'),
   theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
   theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
   coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
@@ -168,17 +174,17 @@ export const REWARDS: readonly Reward[] = [
 ];
 
 function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Tally {
-  let [solved, twins, hard, big, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0];
+  let [solved, twins, burrows, hard, big, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0, 0];
   const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
     solved += count;
     if (mode === 'twins') twins += count;
+    if (mode === 'burrows') burrows += count;
     if (difficulty === 'hard') hard += count;
     if (size === 10) big += count;
   };
   for (const [id, win] of Object.entries(completed)) {
     const info = levelInfo(id);
-    // The Burrows trial doesn't count, as it may go again.
-    if (!info || info.kind === 'burrows') continue;
+    if (!info) continue;
     add(1, info.mode, info.size, info.difficulty);
     if (win.noHints || win.hintsUsed === 0) noHints++;
     if (info.kind === 'daily') dailies++;
@@ -191,6 +197,7 @@ function tally({ completed, endless, lessonsDone, graduated }: RewardInput, toda
   return {
     solved,
     twins,
+    burrows,
     hard,
     big,
     noHints,

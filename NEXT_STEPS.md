@@ -4,17 +4,17 @@ Where Hedge & Hog (first called Porcupine Pen) stands, and what's open. Newest d
 
 ## Done so far
 
-- Classic (1 per pen) and Twins (2 per pen: porcupine + porcupette) modes
-- 25,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9 and 10×10
+- Classic (1 per pen), Twins (2 per pen: porcupine + porcupette) and Burrows (pens in two parts) modes
+- 40,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9 and 10×10, Burrows 6×6–10×10
   (except Twins 10×10 easy and medium: 300 each so far), plus the retired Twins 8×8
   (only two solutions exist on that board)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
 - Levels open one after the other; Endless opens after 100 levels of a size and difficulty
-- Porcupine Academy: seven interactive lessons, linked from hints
+- Porcupine Academy: eight interactive lessons, linked from hints
 - Shaded × tiles
 - Daily Classic 7×7 and Daily Twins 9×9 (both medium), 🔥 streak (either daily keeps it)
-- Endless with Easy / Medium / Hard (Classic 5–9, Twins 9)
+- Endless with Easy / Medium / Hard (Classic 5–9, Twins 9, Burrows 6–9)
 - Undo/redo, clear, hints, Auto-X, timer, best times, progress saving
 - Themes: Meadow, Ocean, Night, Contrast (high contrast, thicker pen borders)
 - Full pens glow (firmer haptic); porcupines hop one by one on a win before the win card opens
@@ -66,7 +66,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 6.3 More kinds of rewards (× styles next), decide on Burrows (5.2) after the trial, or 5.4 Fill Twins 10×10.
+**Suggested next:** 6.3 More kinds of rewards (× styles next), 6.4 Cooler wearables and coats, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -75,8 +75,8 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.1 Named techniques** [Go, S]. Give each hint type a friendly name and show it in the
       hint ("Fence: these 2 pens…"), e.g. *Last spot* (forced), *No room* (would block),
       *Fence* (pigeonhole), *Follow-through* (chain).
-- [x] **1.2 Porcupine Academy** [Go, M]. Seven lessons: the basics, Last spot, No room, Fence, Big fence,
-      Follow-through and Twins (`core/academy.ts`). Hints link to the matching lesson. Possible later:
+- [x] **1.2 Porcupine Academy** [Go, M]. Eight lessons: the basics, Last spot, No room, Fence, Big fence,
+      Follow-through, Twins and Burrows (`core/academy.ts`). Hints link to the matching lesson. Possible later:
       practice puzzles per trick, a reward for finishing all lessons.
 
 ### 2. Daily & sharing (growth)
@@ -118,9 +118,10 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 ### 5. New content & modes
 
-- [ ] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel". **Trial shipped:**
-      10 Classic levels (Home → Burrows · trial). If the owner likes it: a full mode with its own level lists,
-      an Academy lesson, statistics, maybe a daily. If not: remove everything named "burrow" (code map in CLAUDE.md).
+- [x] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel". A full mode: 15,000 levels
+      (6×6–10×10), Endless, an Academy lesson, statistics, and two achievements (head lamp, red clay coat).
+- [ ] **5.5 Daily Burrows** [Go, M]. A third daily puzzle. Not decided: Home shows two daily cards now, and the
+      calendar, share text and streak assume two.
 - [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
       on a computer (a few hours; append-only, existing levels keep their numbers), then
       `npm run validate-pool` and open a PR.
@@ -140,7 +141,11 @@ support before they can produce levels.
   - [x] **More themes** (M): Autumn (250 puzzles) and Winter (30 dailies). Idea for later: Candy.
   - [x] **Win celebrations** (M): confetti (150 puzzles), disco (200), falling leaves (75 Endless), fireflies (100 Twins).
   - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.
-  - [ ] **Sound sets** (M): e.g. wooden, bells, forest.
+- [ ] **6.4 Cooler wearables and coats** [Go, S–M]. Owner's wish; each needs a new achievement. Ideas:
+  - Wearables: pirate hat with eye patch, viking helmet, astronaut helmet, ninja headband, headphones, sunglasses,
+    superhero cape, detective hat, knight's helmet, butterfly wings.
+  - Coats with a pattern or effect instead of one colour: rainbow quills, galaxy with stars, zebra stripes, flame tips,
+    mint-to-pink gradient, glow in the dark (Night theme), cactus.
 
 ### 7. Launch & business
 

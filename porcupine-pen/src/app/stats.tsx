@@ -6,7 +6,7 @@ import { Mascot } from '@/components/UI/Mascot';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { Segmented } from '@/components/UI/Segmented';
 import { formatDuration } from '@/core/format';
-import { DIFFICULTIES, DIFFICULTY_LABEL, MODE_LIST, MODES, type Mode } from '@/core/packs';
+import { DAILY_MODES, DIFFICULTIES, DIFFICULTY_LABEL, MODE_LIST, MODES, type Mode } from '@/core/packs';
 import { computeStats, type Summary } from '@/core/stats';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
@@ -75,10 +75,12 @@ export default function StatsScreen() {
             ))}
           </Card>
 
-          <Card title="Daily puzzles">
-            <Row cells={['', 'Solved', 'Best', 'Average', 'No hints']} head />
-            <SummaryRow label={MODES[mode].label} summary={daily} />
-          </Card>
+          {DAILY_MODES.some((m) => m === mode) ? (
+            <Card title="Daily puzzles">
+              <Row cells={['', 'Solved', 'Best', 'Average', 'No hints']} head />
+              <SummaryRow label={MODES[mode].label} summary={daily} />
+            </Card>
+          ) : null}
 
           {endlessRows.length > 0 ? (
             <Card title="Endless">

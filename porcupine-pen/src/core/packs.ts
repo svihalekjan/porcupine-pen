@@ -1,7 +1,12 @@
 import type { Difficulty, Quota } from './types';
 
-/** Classic: one porcupine per row, column and pen. Twins: two (porcupine + porcupette). */
-export type Mode = 'classic' | 'twins';
+/**
+ * Classic: one porcupine per row, column and pen. Twins: two (porcupine + porcupette).
+ * Burrows: one, but some pens have two parts joined by a tunnel.
+ */
+export type Mode = 'classic' | 'twins' | 'burrows';
+/** The modes with a daily puzzle. */
+export type DailyMode = Exclude<Mode, 'burrows'>;
 
 export interface ModeInfo {
   readonly quota: Quota;
@@ -40,9 +45,19 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
     endlessSizes: [9],
     retiredSizes: [8],
   },
+  burrows: {
+    quota: 1,
+    label: 'Burrows',
+    rule: 'One hedgehog in every row, column and garden, and none may touch. Two parts joined by a tunnel are one garden.',
+    // On 5×5 there is no space for two parts that are clearly apart.
+    packSizes: [6, 7, 8, 9, 10],
+    endlessSizes: [6, 7, 8, 9],
+    retiredSizes: [],
+  },
 };
 
-export const MODE_LIST: readonly Mode[] = ['classic', 'twins'];
+export const MODE_LIST: readonly Mode[] = ['classic', 'twins', 'burrows'];
+export const DAILY_MODES: readonly DailyMode[] = ['classic', 'twins'];
 export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];
 export const DIFFICULTY_LABEL: Readonly<Record<Difficulty, string>> = {
   easy: 'Easy',

@@ -80,8 +80,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
-  - `rewards.ts`: achievements, each unlocking one outfit, coat or theme. Derived from saved progress, never stored; only
-    the choice is saved (`settings.theme`, `settings.outfit`, `settings.coat`). Its counts never go down, so nothing earned is lost: don't raise a
+  - `rewards.ts`: achievements, each unlocking one outfit, coat, theme or win celebration. Derived from saved progress, never stored; only
+    the choice is saved (`settings.theme`, `settings.outfit`, `settings.coat`, `settings.celebration`). Its counts never go down, so nothing earned is lost: don't raise a
     `total` or change what counts. `ProgressContext.news` holds what the last win or lesson unlocked. Prizes stay a surprise:
     Settings shows only earned rewards, the Achievements screen shows goals but not the locked prizes (owner's wish).
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
@@ -105,6 +105,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
+  `UI/Celebration` plays leaves, confetti or fireflies once over the win card (plain animated views; off with Reduce Motion).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in
   `assets/icon-source.svg` (`assets/expo.icon` is the unused Expo placeholder). Expo Go doesn't show them all.
 - `app/` (Expo Router): `index.tsx` Home, `levels/[pack].tsx` (difficulty tabs + virtualized

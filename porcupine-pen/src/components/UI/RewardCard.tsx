@@ -5,9 +5,10 @@ import { makeStyles, Spacing, THEMES } from '@/constants/theme';
 import { DEFAULT_SETTINGS } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
+import { CelebrationPicture } from './Celebration';
 import { PorcupineIcon } from './PorcupineIcon';
 
-/** The hedgehog in an earned outfit or coat, or a theme's garden colours. */
+/** The hedgehog in an earned outfit or coat, a theme's garden colours, or a celebration. */
 export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
   if (reward.kind === 'theme') {
     const { regions, penBorder } = THEMES[reward.id];
@@ -19,10 +20,11 @@ export function RewardPicture({ reward, size }: { readonly reward: Reward; reado
       </View>
     );
   }
+  if (reward.kind === 'celebration') return <CelebrationPicture id={reward.id} size={size} />;
   return <PorcupineIcon size={size} mood="happy" {...{ [reward.kind]: reward.id }} />;
 }
 
-/** Puts on an earned outfit, coat or theme, or takes it off again. */
+/** Puts on an earned outfit, coat, theme or celebration, or takes it off again. */
 export function UseRewardButton({ reward }: { readonly reward: Reward }) {
   const styles = useStyles();
   const { progress, updateSettings } = useProgress();
@@ -34,6 +36,8 @@ export function UseRewardButton({ reward }: { readonly reward: Reward }) {
         return updateSettings({ outfit: inUse ? DEFAULT_SETTINGS.outfit : reward.id });
       case 'coat':
         return updateSettings({ coat: inUse ? DEFAULT_SETTINGS.coat : reward.id });
+      case 'celebration':
+        return updateSettings({ celebration: inUse ? DEFAULT_SETTINGS.celebration : reward.id });
       case 'theme':
         return updateSettings({ theme: inUse ? DEFAULT_SETTINGS.theme : reward.id });
     }
@@ -47,7 +51,7 @@ export function UseRewardButton({ reward }: { readonly reward: Reward }) {
       hitSlop={8}
       style={({ pressed }) => [styles.use, inUse && styles.inUse, pressed && styles.pressed]}>
       <Text style={[styles.useLabel, inUse && styles.inUseLabel]}>
-        {reward.kind === 'theme' ? (inUse ? 'In use' : 'Use') : inUse ? 'Wearing' : 'Wear'}
+        {reward.kind === 'theme' || reward.kind === 'celebration' ? (inUse ? 'In use' : 'Use') : inUse ? 'Wearing' : 'Wear'}
       </Text>
     </Pressable>
   );

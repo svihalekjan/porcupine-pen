@@ -47,6 +47,16 @@ export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter'] as const;
 export type RewardThemeId = (typeof REWARD_THEME_IDS)[number];
 const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter' };
 
+/** What plays over the win card; the hedgehogs always hop. */
+export const CELEBRATION_IDS = ['hop', 'leaves', 'confetti', 'fireflies'] as const;
+export type CelebrationId = (typeof CELEBRATION_IDS)[number];
+export const CELEBRATION_LABEL: Readonly<Record<CelebrationId, string>> = {
+  hop: 'Just the hop',
+  leaves: 'Falling leaves',
+  confetti: 'Confetti',
+  fireflies: 'Fireflies',
+};
+
 /** The parts of the saved progress that achievements are made from. */
 export interface RewardInput {
   readonly completed: Readonly<
@@ -83,6 +93,7 @@ export type Reward = {
   | { readonly kind: 'outfit'; readonly id: OutfitId }
   | { readonly kind: 'coat'; readonly id: CoatId }
   | { readonly kind: 'theme'; readonly id: RewardThemeId }
+  | { readonly kind: 'celebration'; readonly id: Exclude<CelebrationId, 'hop'> }
 );
 
 const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
@@ -115,6 +126,22 @@ const theme = (id: RewardThemeId, title: string, goal: string, total: number, of
   of,
 });
 
+const party = (
+  id: Exclude<CelebrationId, 'hop'>,
+  title: string,
+  goal: string,
+  total: number,
+  of: keyof Tally,
+): Reward => ({
+  kind: 'celebration',
+  id,
+  name: CELEBRATION_LABEL[id],
+  title,
+  goal,
+  total,
+  of,
+});
+
 export const REWARDS: readonly Reward[] = [
   wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
   wear('gradcap', 'Graduate', 'Finish the seven Academy lessons', 7, 'lessons'),
@@ -127,6 +154,9 @@ export const REWARDS: readonly Reward[] = [
   coat('snow', 'Endless winter', 'Solve 25 Endless puzzles', 25, 'endless'),
   wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
   theme('winter', 'Frosty mornings', 'Solve 30 daily puzzles', 30, 'dailies'),
+  party('confetti', 'Party time', 'Solve 150 puzzles', 150, 'solved'),
+  party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
+  party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
   theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
   theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
   coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),

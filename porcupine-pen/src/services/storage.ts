@@ -1,5 +1,5 @@
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
-import { COAT_IDS, OUTFIT_IDS, REWARD_THEME_IDS, type CoatId, type OutfitId, type RewardThemeId } from '@/core/rewards';
+import { CELEBRATION_IDS, COAT_IDS, OUTFIT_IDS, REWARD_THEME_IDS, type CelebrationId, type CoatId, type OutfitId, type RewardThemeId } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -53,6 +53,8 @@ export interface Settings {
   readonly outfit: OutfitId;
   /** The colour of its quills; earned the same way. */
   readonly coat: CoatId;
+  /** What plays when a puzzle is solved; earned the same way. */
+  readonly celebration: CelebrationId;
 }
 
 /** Endless mode stats for one board size. */
@@ -88,6 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   penPatterns: false,
   outfit: 'none',
   coat: 'green',
+  celebration: 'hop',
 };
 
 export const EMPTY_PROGRESS: Progress = {
@@ -227,6 +230,9 @@ function parseProgress(value: unknown): Progress {
         ? (settings.outfit as OutfitId)
         : DEFAULT_SETTINGS.outfit,
       coat: COAT_IDS.includes(settings.coat as CoatId) ? (settings.coat as CoatId) : DEFAULT_SETTINGS.coat,
+      celebration: CELEBRATION_IDS.includes(settings.celebration as CelebrationId)
+        ? (settings.celebration as CelebrationId)
+        : DEFAULT_SETTINGS.celebration,
     },
   };
 }

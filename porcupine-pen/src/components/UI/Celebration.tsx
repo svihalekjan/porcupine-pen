@@ -69,7 +69,7 @@ function Core({ kind }: { readonly kind: PartyId }) {
 
 /**
  * The clock of a celebration, from 0 to 1: runs once when `playing` turns on, and again when another
- * celebration is picked meanwhile. Every `Celebration` with the same clock shows the same moment.
+ * celebration is picked meanwhile.
  */
 export function useCelebrationClock(id: CelebrationId, playing: boolean): SharedValue<number> {
   const clock = useSharedValue(0);
@@ -91,8 +91,7 @@ interface CelebrationProps {
 
 /**
  * Lies over the whole screen; invisible before and after it plays, and never shown with the system's Reduce Motion on.
- * A dialog is a window of its own, so the game draws this twice, on the screen and in the win card. As both
- * follow one clock, the pieces seem to move on from the board to the card.
+ * The game draws it in front of the win card, so it carries on from the board when the card opens.
  */
 export function Celebration({ id, clock }: CelebrationProps) {
   const { width, height } = useWindowDimensions();

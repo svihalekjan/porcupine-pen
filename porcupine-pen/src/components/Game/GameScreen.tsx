@@ -7,7 +7,7 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Celebration, useCelebrationClock } from '@/components/UI/Celebration';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
-import { WinModal } from '@/components/UI/WinModal';
+import { WinCard } from '@/components/UI/WinCard';
 import { lessonForHint } from '@/core/academy';
 import { afterWin, type NextStep } from '@/core/afterWin';
 import { nextChallenge } from '@/core/challenge';
@@ -75,12 +75,6 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
     else if (info) navigation.newEndless(info.mode, info.size, info.difficulty, { replace: true });
   }
 
-  /** Closes the win card before moving to another screen. */
-  const leaving = (go: () => void) => () => {
-    actions.dismissWin();
-    go();
-  };
-
   const hintLesson = state.hint && lessonForHint(state.hint.explanation);
   const technique = state.hint && techniqueName(state.hint.explanation);
   const status = state.hint
@@ -91,7 +85,10 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={[styles.content, { width: contentWidth }]}>
+      <View
+        style={[styles.content, { width: contentWidth }]}
+        // Screen readers stay in the win card while it covers the screen.
+        aria-hidden={session.win === 'open'}>
         <Header
           levelName={level.name}
           difficulty={level.difficulty ? DIFFICULTY_LABEL[level.difficulty] : null}
@@ -158,29 +155,32 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         </ScrollView>
       </View>
 
+      {session.win ? (
+        <WinCard
+          docked={session.win === 'docked'}
+          levelName={level.name}
+          timeMs={state.elapsedMs}
+          bestMs={session.bestMs}
+          primary={next && { label: next.label, onPress: () => goOn(next) }}
+          challenge={
+            // A new reward takes its place, so the card still fits small phones.
+            challenge && rewards.length === 0
+              ? {
+                  label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
+                  onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
+                }
+              : null
+          }
+          rewards={rewards}
+          onShare={day ? shareDaily : null}
+          onMenu={navigation.home}
+          note={note}
+          onDock={actions.dockWin}
+          onOpen={actions.openWin}
+        />
+      ) : null}
+      {/* In front of the card, which fills most of a small phone. Touches pass through. */}
       <Celebration id={settings.celebration} clock={clock} />
-      <WinModal
-        visible={session.showWin}
-        levelName={level.name}
-        timeMs={state.elapsedMs}
-        bestMs={session.bestMs}
-        primary={next && { label: next.label, onPress: leaving(() => goOn(next)) }}
-        challenge={
-          // A new reward takes its place, so the card still fits small phones.
-          challenge && rewards.length === 0
-            ? {
-                label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
-                onPress: leaving(() => navigation.openChallenge(challenge, info?.kind === 'endless')),
-              }
-            : null
-        }
-        rewards={rewards}
-        celebration={<Celebration id={settings.celebration} clock={clock} />}
-        onShare={day ? shareDaily : null}
-        onMenu={leaving(navigation.home)}
-        note={note}
-        onClose={actions.dismissWin}
-      />
       <SettingsModal
         visible={settingsOpen}
         settings={settings}

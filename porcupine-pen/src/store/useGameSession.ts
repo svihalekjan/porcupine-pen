@@ -59,13 +59,10 @@ export interface GameSession {
   readonly bestMs: number | null;
   /** True once the level is solved in this session: the porcupines do their victory hop. */
   readonly celebrating: boolean;
-  /**
-   * Solved, but the win card isn't open yet: nothing else may open meanwhile. iOS shows one
-   * modal at a time, so the card would never appear while Settings is open.
-   */
+  /** Solved, but the win card isn't open yet: the buttons are locked, so nothing gets in its way. */
   readonly finishing: boolean;
-  /** True when that animation has finished, until dismissed. */
-  readonly showWin: boolean;
+  /** The win card, once that animation has finished: open, or docked at the bottom to see the board. */
+  readonly win: 'open' | 'docked' | null;
   readonly actions: {
     tap(cell: CellIndex): void;
     /** The tap cycle regardless of the double-tap setting (for screen readers). */
@@ -77,7 +74,9 @@ export interface GameSession {
     hint(): void;
     /** Stops the clock until the next move (e.g. while reading a lesson). */
     pause(): void;
-    dismissWin(): void;
+    /** Moves the win card to the bottom. */
+    dockWin(): void;
+    openWin(): void;
     updateSettings(patch: Partial<Settings>): void;
   };
 }
@@ -92,7 +91,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
   const [state, dispatch] = useReducer(gameReducer, undefined, () =>
     initialGameState(level, progress.games[level.id]),
   );
-  const [dismissedWin, setDismissedWin] = useState<string | null>(null);
+  const [dockedWin, setDockedWin] = useState<string | null>(null);
   const info = levelInfo(level.id);
 
   const latest = useRef({ state, progressApi });
@@ -239,7 +238,8 @@ export function useGameSession(level: LevelDefinition): GameSession {
         dispatch({ type: 'hint', now: Date.now() });
       },
       pause: () => dispatch({ type: 'pause', now: Date.now() }),
-      dismissWin: () => setDismissedWin(`${latest.current.state.level.id}:${latest.current.state.solveCount}`),
+      dockWin: () => setDockedWin(`${latest.current.state.level.id}:${latest.current.state.solveCount}`),
+      openWin: () => setDockedWin(null),
       updateSettings: (patch: Partial<Settings>) => latest.current.progressApi.updateSettings(patch),
     };
   }, []);
@@ -256,7 +256,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     bestMs,
     celebrating: activeWin !== null && !reduceMotion,
     finishing: activeWin !== null && revealedWin !== activeWin,
-    showWin: activeWin !== null && revealedWin === activeWin && dismissedWin !== activeWin,
+    win: activeWin === null || revealedWin !== activeWin ? null : dockedWin === activeWin ? 'docked' : 'open',
     actions,
   };
 }

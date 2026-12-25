@@ -33,7 +33,6 @@ const NO_GROUPS: readonly GroupRef[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */
 const CHROME_HEIGHT = 300;
 
-
 export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const styles = useStyles();
   const { width, height } = useWindowDimensions();
@@ -100,6 +99,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           total={puzzle.size * puzzle.quota}
           elapsedMs={state.elapsedMs}
           resumedAt={state.resumedAt}
+          locked={session.finishing}
           onBack={navigation.back}
           onOpenSettings={() => setSettingsOpen(true)}
         />
@@ -122,6 +122,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         />
 
         <ActionBar
+          locked={session.finishing}
           canUndo={state.past.length > 0}
           canRedo={state.future.length > 0}
           canClear={hasMoves(state.board)}

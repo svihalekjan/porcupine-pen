@@ -54,9 +54,9 @@ These couldn't be tested in the browser:
 
 ## Code health (from the review on Dec 25, 2026)
 
-- [ ] **Smaller save file** [Go, S]. Every solved board stays saved cell by cell, all in one entry, up to about 1 kB each. Android can't
-      read an entry over about 2 MB, so shorten the boards (or drop solved ones) well before anyone has ~2000 solved levels.
-- [ ] **Friendly crash screen** [Go, S]. Expo Router's `ErrorBoundary`, so an error on one screen offers a way back to Home.
+- [x] **Smaller save file** [Go, S]. Boards are stored with one character per cell, so Android can still read the save file
+      (its limit is about 2 MB) after more than 5000 solved 10×10 levels. If anyone gets near that: drop solved boards.
+- [x] **Friendly crash screen** [Go, S]. If a screen fails, a sleepy hedgehog offers "Try again" and "Back to menu".
 
 ## Roadmap (not started)
 

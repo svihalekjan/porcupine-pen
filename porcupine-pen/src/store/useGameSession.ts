@@ -59,6 +59,11 @@ export interface GameSession {
   readonly bestMs: number | null;
   /** True once the level is solved in this session: the porcupines do their victory hop. */
   readonly celebrating: boolean;
+  /**
+   * Solved, but the win card isn't open yet: nothing else may open meanwhile. iOS shows one
+   * modal at a time, so the card would never appear while Settings is open.
+   */
+  readonly finishing: boolean;
   /** True when that animation has finished, until dismissed. */
   readonly showWin: boolean;
   readonly actions: {
@@ -250,6 +255,7 @@ export function useGameSession(level: LevelDefinition): GameSession {
     settings,
     bestMs,
     celebrating: activeWin !== null && !reduceMotion,
+    finishing: activeWin !== null && revealedWin !== activeWin,
     showWin: activeWin !== null && revealedWin === activeWin && dismissedWin !== activeWin,
     actions,
   };

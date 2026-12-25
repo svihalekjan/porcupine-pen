@@ -106,6 +106,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `constants/winTiming.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
   cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip, level tiles, Endless, links), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
+  `UI/CrashScreen` replaces a screen that failed (`screenErrorBoundary` in `app/_layout.tsx`).
   The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
   it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
@@ -123,6 +124,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
   the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
   Open changed screens in a browser (`npx expo start --web`) before a PR.
+- **One modal at a time.** iOS never shows a second `Modal` while one is open. From the winning move until the win card opens,
+  `session.finishing` locks all buttons on the game screen; lock anything new there too.
 - **Today's date.** In components use `useToday()`, never `new Date()`: the compiler remembers the value, so Home stayed on
   yesterday's dailies until the app was restarted.
 - **Dailies.** `src/core/pool/dailies.ts` holds 18 months of dailies (2026-12-22 to 2028-06-21); after that they repeat
@@ -143,6 +146,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   so it is pack-only; Endless offers Classic 5–9 and Twins 9. The play screen shows a
   spinner while generating. Keep it that way.
 - **Saved data.** `services/storage.ts` parses stored JSON defensively and migrates old ids.
+  Boards are stored as text, one character per cell (`CELL_CODE`); older lists of cell names still load.
   Add new fields with defaults; never assume the old shape. After a failed read nothing is saved, so stored progress is never
   replaced by an empty one; data that can't be parsed is copied to a second key first.
 - **Typed routes.** After adding a route, `tsc` may complain until `npx expo start` regenerates

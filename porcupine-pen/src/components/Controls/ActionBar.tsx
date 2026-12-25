@@ -4,6 +4,8 @@ import { Icon, type IconName } from '@/components/UI/Icon';
 import { Spacing, makeStyles, useTheme } from '@/constants/theme';
 
 interface ActionBarProps {
+  /** No button works for a moment (while a win is celebrated). */
+  readonly locked: boolean;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly canClear: boolean;
@@ -18,16 +20,18 @@ interface ActionBarProps {
 
 export function ActionBar(props: ActionBarProps) {
   const styles = useStyles();
+  const { locked } = props;
   return (
     <View style={styles.bar}>
-      <ActionButton icon="undo" label="Undo" disabled={!props.canUndo} onPress={props.onUndo} />
-      <ActionButton icon="redo" label="Redo" disabled={!props.canRedo} onPress={props.onRedo} />
-      <ActionButton icon="clear" label="Clear" disabled={!props.canClear} onPress={props.onClear} />
-      <ActionButton icon="hint" label="Hint" disabled={!props.canHint} onPress={props.onHint} />
+      <ActionButton icon="undo" label="Undo" disabled={locked || !props.canUndo} onPress={props.onUndo} />
+      <ActionButton icon="redo" label="Redo" disabled={locked || !props.canRedo} onPress={props.onRedo} />
+      <ActionButton icon="clear" label="Clear" disabled={locked || !props.canClear} onPress={props.onClear} />
+      <ActionButton icon="hint" label="Hint" disabled={locked || !props.canHint} onPress={props.onHint} />
       <ActionButton
         icon="cross"
         label={props.autoX ? 'Auto-X on' : 'Auto-X'}
         active={props.autoX}
+        disabled={locked}
         onPress={props.onToggleAutoX}
         accessibilityRole="switch"
       />

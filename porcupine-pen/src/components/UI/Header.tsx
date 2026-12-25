@@ -15,6 +15,8 @@ interface HeaderProps {
   readonly total: number;
   readonly elapsedMs: number;
   readonly resumedAt: number | null;
+  /** No leaving or settings for a moment (while a win is celebrated). */
+  readonly locked: boolean;
   readonly onBack: () => void;
   readonly onOpenSettings: () => void;
 }
@@ -26,6 +28,7 @@ export function Header({
   total,
   elapsedMs,
   resumedAt,
+  locked,
   onBack,
   onOpenSettings,
 }: HeaderProps) {
@@ -33,11 +36,11 @@ export function Header({
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <ArrowButton direction="back" label="Back" size={48} onPress={onBack} />
+        <ArrowButton direction="back" label="Back" size={48} disabled={locked} onPress={onBack} />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {levelName}
         </Text>
-        <SettingsButton onPress={onOpenSettings} />
+        <SettingsButton disabled={locked} onPress={onOpenSettings} />
       </View>
       <View style={styles.infoRow}>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />

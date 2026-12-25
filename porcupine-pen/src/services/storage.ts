@@ -158,7 +158,7 @@ export function createProgressRepository(store: KeyValueStore): ProgressReposito
     async save(progress) {
       if (!canSave) return;
       try {
-        await store.setItem(STORAGE_KEY, JSON.stringify(progress));
+        await store.setItem(STORAGE_KEY, serialize(progress));
       } catch {
         // Losing a save is better than crashing mid-game; the next save retries.
       }
@@ -166,9 +166,27 @@ export function createProgressRepository(store: KeyValueStore): ProgressReposito
   };
 }
 
+// --- Writing: boards are most of the data, so each cell is stored as one character. ---
+
+/**
+ * Android can't read a stored entry of more than about 2 MB, and all progress is
+ * one entry. Never change these characters: they are in everyone's saved progress.
+ */
+const CELL_CODE: Readonly<Record<CellState, string>> = { empty: '.', marked: 'x', porcupine: 'p' };
+
+function serialize(progress: Progress): string {
+  const games = Object.fromEntries(
+    Object.entries(progress.games).map(([id, game]) => [
+      id,
+      { ...game, board: game.board.map((cell) => CELL_CODE[cell]).join('') },
+    ]),
+  );
+  return JSON.stringify({ ...progress, games });
+}
+
 // --- Parsing: stored JSON is untrusted, so validate its shape field by field. ---
 
-const CELL_STATES: readonly unknown[] = ['empty', 'marked', 'porcupine'] satisfies CellState[];
+const CELL_STATES: readonly CellState[] = ['empty', 'marked', 'porcupine'];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -183,13 +201,18 @@ function parseHints(value: unknown): { hintsUsed?: number } {
   return isFiniteNumber(value) && value >= 0 ? { hintsUsed: Math.floor(value) } : {};
 }
 
+/** One character per cell, or a list of cell names in saves from before that. */
+function parseBoard(value: unknown): Board | null {
+  const cells: unknown[] = typeof value === 'string' ? [...value] : Array.isArray(value) ? value : [];
+  const board = cells.flatMap((cell) => CELL_STATES.find((state) => cell === state || cell === CELL_CODE[state]) ?? []);
+  return board.length > 0 && board.length === cells.length ? board : null;
+}
+
 function parseSavedGame(value: unknown): SavedGame | null {
-  if (!isRecord(value) || !Array.isArray(value.board) || !isFiniteNumber(value.elapsedMs)) {
-    return null;
-  }
-  const board = value.board;
-  if (!board.every((cell) => CELL_STATES.includes(cell))) return null;
-  return { board: board as CellState[], elapsedMs: Math.max(0, value.elapsedMs), ...parseHints(value.hintsUsed) };
+  if (!isRecord(value) || !isFiniteNumber(value.elapsedMs)) return null;
+  const board = parseBoard(value.board);
+  if (!board) return null;
+  return { board, elapsedMs: Math.max(0, value.elapsedMs), ...parseHints(value.hintsUsed) };
 }
 
 function parseLevelRecord(value: unknown): LevelRecord | null {

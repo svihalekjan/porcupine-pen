@@ -60,7 +60,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 6.3 More kinds of rewards (coats and themes first), decide on Burrows (5.2) after the trial, or 5.4 Fill Twins 10×10.
+**Suggested next:** 6.3 More kinds of rewards (themes next), decide on Burrows (5.2) after the trial, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -128,9 +128,9 @@ support before they can produce levels.
       times, hint-free solves.
 - [x] **6.2 Achievements** [Go, M]. Eleven goals, each unlocking an outfit or the Blossom theme (`core/rewards.ts`).
 - [ ] **6.3 More kinds of rewards** [Go, M–L]. Unlocked by new achievements (never move existing rewards or raise goals,
-      so nobody loses what they earned). Locked ones stay hidden in Settings, the locked Blossom theme too.
+      so nobody loses what they earned). Locked ones stay hidden in Settings (done for all, Blossom too).
       Can be built one kind at a time, suggested order:
-  - [ ] **Hedgehog coats** (S): classic brown, snowy white, midnight blue, golden; combine with every outfit.
+  - [x] **Hedgehog coats** (S): brown, white, midnight blue, gold; combine with every outfit.
   - [ ] **More themes** (M): whole colour sets like Blossom, e.g. Autumn, Winter, Candy.
   - [ ] **Win celebrations** (M): falling leaves, confetti or fireflies besides the hop.
   - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.

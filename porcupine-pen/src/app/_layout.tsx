@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
-import { OutfitContext } from '@/components/UI/PorcupineIcon';
+import { CoatContext, OutfitContext } from '@/components/UI/PorcupineIcon';
 import { THEMES, ThemeContext } from '@/constants/theme';
 import { ProgressProvider, useProgress } from '@/store/ProgressContext';
 
@@ -22,6 +22,7 @@ function ThemedApp() {
   return (
     <ThemeContext value={theme}>
       <OutfitContext value={progress.settings.outfit}>
+      <CoatContext value={progress.settings.coat}>
         <StatusBar style={theme.dark ? 'light' : 'dark'} />
         {ready ? (
           <Stack
@@ -43,6 +44,7 @@ function ThemedApp() {
             <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
           </View>
         )}
+      </CoatContext>
       </OutfitContext>
     </ThemeContext>
   );

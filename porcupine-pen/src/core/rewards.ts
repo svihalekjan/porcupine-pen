@@ -31,6 +31,17 @@ export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
   crown: 'Golden crown',
 };
 
+/** The colour of its quills. */
+export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold'] as const;
+export type CoatId = (typeof COAT_IDS)[number];
+export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
+  green: 'Garden green',
+  brown: 'Chestnut brown',
+  snow: 'Snow white',
+  midnight: 'Midnight blue',
+  gold: 'Pure gold',
+};
+
 /** The parts of the saved progress that achievements are made from. */
 export interface RewardInput {
   readonly completed: Readonly<
@@ -47,6 +58,8 @@ interface Tally {
   readonly hard: number;
   readonly big: number;
   readonly noHints: number;
+  readonly dailies: number;
+  readonly endless: number;
   readonly lessons: number;
   readonly bestStreak: number;
 }
@@ -59,7 +72,11 @@ export type Reward = {
   readonly of: keyof Tally;
   /** What it unlocks. */
   readonly name: string;
-} & ({ readonly kind: 'outfit'; readonly id: OutfitId } | { readonly kind: 'theme'; readonly id: 'blossom' });
+} & (
+  | { readonly kind: 'outfit'; readonly id: OutfitId }
+  | { readonly kind: 'coat'; readonly id: CoatId }
+  | { readonly kind: 'theme'; readonly id: 'blossom' }
+);
 
 const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
   kind: 'outfit',
@@ -71,14 +88,26 @@ const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyo
   of,
 });
 
+const coat = (id: CoatId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
+  kind: 'coat',
+  id,
+  name: `${COAT_LABEL[id]} coat`,
+  title,
+  goal,
+  total,
+  of,
+});
+
 export const REWARDS: readonly Reward[] = [
   wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
   wear('gradcap', 'Graduate', 'Finish the seven Academy lessons', 7, 'lessons'),
   wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
+  coat('brown', 'Daily walk', 'Solve 10 daily puzzles', 10, 'dailies'),
   wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
   wear('glasses', 'Sharp eyes', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
   wear('bow', 'Double trouble', 'Solve 50 Twins puzzles', 50, 'twins'),
   wear('hardhat', 'Tough nut', 'Solve 50 hard puzzles', 50, 'hard'),
+  coat('snow', 'Endless winter', 'Solve 25 Endless puzzles', 25, 'endless'),
   wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
   {
     kind: 'theme',
@@ -89,12 +118,14 @@ export const REWARDS: readonly Reward[] = [
     total: 30,
     of: 'bestStreak',
   },
+  coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
   wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
+  coat('gold', 'Solid gold', 'Solve 200 hard puzzles', 200, 'hard'),
   wear('crown', 'Garden royalty', 'Reach a 100-day streak', 100, 'bestStreak'),
 ];
 
 function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): Tally {
-  let [solved, twins, hard, big, noHints] = [0, 0, 0, 0, 0];
+  let [solved, twins, hard, big, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0];
   const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
     solved += count;
     if (mode === 'twins') twins += count;
@@ -107,9 +138,11 @@ function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): T
     if (!info || info.kind === 'burrows') continue;
     add(1, info.mode, info.size, info.difficulty);
     if (win.noHints || win.hintsUsed === 0) noHints++;
+    if (info.kind === 'daily') dailies++;
   }
   for (const [key, record] of Object.entries(endless)) {
     const [mode, size, difficulty] = key.split('-');
+    endlessSolved += record.solved;
     add(record.solved, mode, Number(size), difficulty);
   }
   return {
@@ -118,6 +151,8 @@ function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): T
     hard,
     big,
     noHints,
+    dailies,
+    endless: endlessSolved,
     lessons: LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
     bestStreak: computeStreak(onTimeIds(completed), today).best,
   };
@@ -149,15 +184,4 @@ export function earnedRewards(progress: RewardInput, today: Date): Reward[] {
 export function newRewards(before: RewardInput, after: RewardInput, today: Date): Reward[] {
   const had = new Set(earnedRewards(before, today));
   return earnedRewards(after, today).filter((reward) => !had.has(reward));
-}
-
-/** The streak still needed for a theme, or null if it can be used. */
-export function themeLock(
-  id: string,
-  { current, best }: { readonly current: number; readonly best: number },
-): { days: number; left: number } | null {
-  const reward = REWARDS.find((r) => r.kind === 'theme' && r.id === id);
-  // The best streak decides, so a theme is kept when the streak breaks.
-  if (!reward || best >= reward.total) return null;
-  return { days: reward.total, left: reward.total - current };
 }

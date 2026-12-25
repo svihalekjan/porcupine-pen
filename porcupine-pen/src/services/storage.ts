@@ -1,5 +1,5 @@
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
-import { OUTFIT_IDS, type OutfitId } from '@/core/rewards';
+import { COAT_IDS, OUTFIT_IDS, type CoatId, type OutfitId } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
 
 /**
@@ -51,6 +51,8 @@ export interface Settings {
   readonly penPatterns: boolean;
   /** What the porcupine wears; earned with achievements (see core/rewards.ts). */
   readonly outfit: OutfitId;
+  /** The colour of its quills; earned the same way. */
+  readonly coat: CoatId;
 }
 
 /** Endless mode stats for one board size. */
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   doubleTap: false,
   penPatterns: false,
   outfit: 'none',
+  coat: 'green',
 };
 
 export const EMPTY_PROGRESS: Progress = {
@@ -219,6 +222,7 @@ function parseProgress(value: unknown): Progress {
       outfit: OUTFIT_IDS.includes(settings.outfit as OutfitId)
         ? (settings.outfit as OutfitId)
         : DEFAULT_SETTINGS.outfit,
+      coat: COAT_IDS.includes(settings.coat as CoatId) ? (settings.coat as CoatId) : DEFAULT_SETTINGS.coat,
     },
   };
 }

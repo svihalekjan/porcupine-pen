@@ -13,7 +13,7 @@ import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { LESSONS } from '@/core/academy';
-import { achievements, earnedRewards, newRewards, OUTFIT_IDS, REWARDS, themeLock, type RewardInput } from '@/core/rewards';
+import { achievements, COAT_IDS, earnedRewards, newRewards, OUTFIT_IDS, REWARDS, type RewardInput } from '@/core/rewards';
 import { addRecent, findResume, type ResumeInput } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStats } from '@/core/stats';
@@ -271,7 +271,7 @@ describe('saved progress', () => {
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
-      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf' },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf', coat: 'snow' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -292,6 +292,7 @@ describe('saved progress', () => {
       doubleTap: true,
       penPatterns: true,
       outfit: 'scarf',
+      coat: 'snow',
     });
   });
 
@@ -314,6 +315,7 @@ describe('saved progress', () => {
     assert.deepEqual(p.lessonsDone, []);
     assert.deepEqual(p.recent, ['classic-5-easy-1'], 'continues from the level solved last');
     assert.equal(p.settings.outfit, 'none');
+    assert.equal(p.settings.coat, 'green');
     assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
   });
@@ -571,9 +573,12 @@ describe('achievements', () => {
   });
   const earned = (progress: RewardInput, at = day(1)) => earnedRewards(progress, at).map((r) => r.id);
 
-  test('every outfit has exactly one achievement, and nothing is earned at the start', () => {
+  test('every outfit and coat has exactly one achievement, and nothing is earned at the start', () => {
     const outfits = REWARDS.filter((r) => r.kind === 'outfit').map((r) => r.id);
     assert.deepEqual([...outfits].sort(), OUTFIT_IDS.filter((id) => id !== 'none').sort());
+    const coats = REWARDS.filter((r) => r.kind === 'coat').map((r) => r.id);
+    assert.deepEqual([...coats].sort(), COAT_IDS.filter((id) => id !== 'green').sort());
+    assert.equal(new Set(REWARDS.map((r) => r.id)).size, REWARDS.length, 'ids are unique');
     assert.deepEqual(earned(input({})), []);
   });
 
@@ -590,13 +595,18 @@ describe('achievements', () => {
     check('bow', easy(60), input(levels('twins-9-easy', 50)));
     check('hardhat', easy(60), input(levels('classic-6-hard', 50)));
     check('strawhat', easy(60), input(levels('classic-10-easy', 25)));
+    check('midnight', easy(100, { hintsUsed: 1 }), easy(100, { hintsUsed: 0 }));
+    check('gold', easy(250), input(levels('classic-6-hard', 200)));
+    check('brown', easy(60), input(dailies(1, 10)));
+    const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
+    check('snow', slot(24), slot(25));
     const lessons = LESSONS.map((lesson) => lesson.id);
     check('gradcap', input({}, { lessonsDone: lessons.slice(1) }), input({}, { lessonsDone: lessons }));
   });
 
   test('Endless counts, the Burrows trial does not', () => {
     const endless = (key: string, solved: number) => input({}, { endless: { [key]: { solved } } });
-    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat']);
+    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat', 'snow']);
     assert.equal(achievements(input(levels('burrows', 10)), day(1))[0].done, 0);
   });
 
@@ -615,13 +625,6 @@ describe('achievements', () => {
     assert.ok(earned(input(dailies(1, 7)), day(60)).includes('scarf'), 'kept when the streak breaks');
     const late = { ...dailies(1, 6), [dailyLevelId('classic', day(7))]: { late: true } };
     assert.ok(!earned(input(late), day(8)).includes('scarf'), 'a late daily is not part of a streak');
-  });
-
-  test('theme lock: opens with the best streak', () => {
-    assert.deepEqual(themeLock('blossom', { current: 7, best: 7 }), { days: 30, left: 23 });
-    assert.deepEqual(themeLock('blossom', { current: 1, best: 29 }), { days: 30, left: 29 }, 'counts from the running streak');
-    assert.equal(themeLock('blossom', { current: 0, best: 30 }), null);
-    assert.equal(themeLock('meadow', { current: 0, best: 0 }), null, 'not a reward');
   });
 });
 

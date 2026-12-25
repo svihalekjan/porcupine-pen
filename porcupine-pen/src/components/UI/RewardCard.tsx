@@ -2,20 +2,32 @@ import { Pressable, Text, View } from 'react-native';
 
 import type { Reward } from '@/core/rewards';
 import { makeStyles, Spacing } from '@/constants/theme';
+import { DEFAULT_SETTINGS } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
 import { PorcupineIcon } from './PorcupineIcon';
 
-/** Puts on an earned outfit or theme, or takes it off again. */
+/** The hedgehog in an earned outfit or coat; nothing for a theme. */
+export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
+  if (reward.kind === 'theme') return null;
+  return <PorcupineIcon size={size} mood="happy" {...{ [reward.kind]: reward.id }} />;
+}
+
+/** Puts on an earned outfit, coat or theme, or takes it off again. */
 export function UseRewardButton({ reward }: { readonly reward: Reward }) {
   const styles = useStyles();
   const { progress, updateSettings } = useProgress();
   const { settings } = progress;
-  const isOutfit = reward.kind === 'outfit';
-  const inUse = (isOutfit ? settings.outfit : settings.theme) === reward.id;
+  const inUse = settings[reward.kind] === reward.id;
   const onPress = () => {
-    if (reward.kind === 'outfit') updateSettings({ outfit: inUse ? 'none' : reward.id });
-    else updateSettings({ theme: inUse ? 'meadow' : reward.id });
+    switch (reward.kind) {
+      case 'outfit':
+        return updateSettings({ outfit: inUse ? DEFAULT_SETTINGS.outfit : reward.id });
+      case 'coat':
+        return updateSettings({ coat: inUse ? DEFAULT_SETTINGS.coat : reward.id });
+      case 'theme':
+        return updateSettings({ theme: inUse ? DEFAULT_SETTINGS.theme : reward.id });
+    }
   };
   return (
     <Pressable
@@ -26,7 +38,7 @@ export function UseRewardButton({ reward }: { readonly reward: Reward }) {
       hitSlop={8}
       style={({ pressed }) => [styles.use, inUse && styles.inUse, pressed && styles.pressed]}>
       <Text style={[styles.useLabel, inUse && styles.inUseLabel]}>
-        {isOutfit ? (inUse ? 'Wearing' : 'Wear') : inUse ? 'In use' : 'Use'}
+        {reward.kind === 'theme' ? (inUse ? 'In use' : 'Use') : inUse ? 'Wearing' : 'Wear'}
       </Text>
     </Pressable>
   );
@@ -40,7 +52,7 @@ export function RewardCard({ rewards }: { readonly rewards: readonly Reward[] })
   return (
     <View style={styles.card}>
       <View style={styles.row}>
-        {reward.kind === 'outfit' ? <PorcupineIcon size={52} mood="happy" outfit={reward.id} /> : null}
+        <RewardPicture reward={reward} size={52} />
         <View style={styles.text}>
           <Text style={styles.detail}>{reward.title}! You unlocked</Text>
           <Text style={styles.name}>{reward.name}</Text>

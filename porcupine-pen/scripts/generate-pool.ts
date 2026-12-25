@@ -12,7 +12,7 @@
  * (players' progress is stored by level number) and new levels are added after
  * them. A short list is fine; it can be filled up by a later run.
  *
- * Generation is slow (hours of CPU for Twins 10×10), so it runs in parallel
+ * Generation is slow (about 3 hours of CPU for 300 hard Twins 12×12), so it runs in parallel
  * worker processes and saves each batch of 50 candidates under .pool-work/.
  * Re-running resumes where it stopped. The output is deterministic.
  *
@@ -37,6 +37,7 @@ import { seedFromString } from '../src/core/prng';
 import { createPuzzle } from '../src/core/puzzle';
 import { solve } from '../src/core/solver';
 import type { Difficulty, LevelDefinition, Quota } from '../src/core/types';
+import { generateBigTwins } from './twinsGenerator';
 
 const LEVELS_PER_LIST = 1000;
 const BATCH = 50;
@@ -56,7 +57,17 @@ const BUCKETS: Bucket[] = MODE_LIST.filter((mode) => !onlyMode || mode === onlyM
   [...MODES[mode].retiredSizes, ...MODES[mode].packSizes].flatMap((size) => DIFFICULTIES.map((difficulty) => ({ mode, size, difficulty }))),
 );
 
+/**
+ * Big Twins boards: fair puzzles are rare, so none is thrown away for having another difficulty
+ * than asked. Their three lists share one stream of candidates.
+ */
+const isShared = (mode: Mode, size: number) => mode === 'twins' && size >= 10;
+/** Where a list's candidates are kept under .pool-work/. */
+const sourceOf = (b: Bucket) => (isShared(b.mode, b.size) ? `${b.mode}-${b.size}-any` : bucketName(b));
+
 interface Candidate {
+  /** Only in shared sources. */
+  readonly difficulty?: Difficulty;
   readonly k: number;
   readonly code: string;
   readonly effort: number;
@@ -70,14 +81,21 @@ function effortOf(level: LevelDefinition): number {
 
 // ---------------------------------------------------------------- worker ---
 
-/** Generates candidates k = from..to-1 for one bucket into one batch file. */
+/** Generates candidates k = from..to-1 for one source into one batch file. */
 function runBatch(name: string, from: number, to: number): void {
-  const [mode, sizeText, difficulty] = name.split('-') as [Mode, string, Difficulty];
+  const [mode, sizeText, difficulty] = name.split('-') as [Mode, string, Difficulty | 'any'];
   const size = Number(sizeText);
   const quota = MODES[mode].quota;
   const lines: string[] = [];
   for (let k = from; k < to; k++) {
-    const options = { size, difficulty, seed: seedFromString(`pool:${name}:${k}`), maxAttempts: 400 };
+    const seed = seedFromString(`pool:${name}:${k}`);
+    if (difficulty === 'any') {
+      const level = generateBigTwins(size, seed);
+      const code = codecOf(mode).encode(level.regions, size);
+      lines.push(JSON.stringify({ k, code, effort: effortOf(level), difficulty: level.difficulty } satisfies Candidate));
+      continue;
+    }
+    const options = { size, difficulty, seed, maxAttempts: 400 };
     const level = mode === 'burrows' ? generateBurrowLevel(options) : generateLevel({ ...options, quota });
     // Only exact difficulty matches; the generator's "closest" fallback is dropped.
     if (!level || level.difficulty !== difficulty) continue;
@@ -119,7 +137,7 @@ function shippedLevels(mode: Mode, size: number, difficulty: Difficulty): string
   return codes;
 }
 
-/** Builds the final lists. Returns the buckets that still need more candidates. */
+/** Builds the final lists. Returns the sources that must make more candidates, with roughly how many. */
 function combine(write: boolean, partial = false): Map<string, number> {
   const short = new Map<string, number>();
   const files = new Map<string, Record<Difficulty, string>>();
@@ -147,7 +165,7 @@ function combine(write: boolean, partial = false): Map<string, number> {
     const target = Math.max(fixed, caps.get(name) ?? LEVELS_PER_LIST);
 
     // 2. New candidates in generation order, without duplicates.
-    const dir = join(WORK, name);
+    const dir = join(WORK, sourceOf(bucket));
     const candidates: Candidate[] = existsSync(dir)
       ? readdirSync(dir)
           .sort()
@@ -157,6 +175,7 @@ function combine(write: boolean, partial = false): Map<string, number> {
               .filter(Boolean)
               .map((line) => JSON.parse(line) as Candidate),
           )
+          .filter((candidate) => (candidate.difficulty ?? difficulty) === difficulty)
       : [];
     const fresh: Candidate[] = [];
     for (const candidate of candidates) {
@@ -168,7 +187,10 @@ function combine(write: boolean, partial = false): Map<string, number> {
     }
     const missing = target - fixed - fresh.length;
     if (missing > 0) {
-      short.set(name, missing);
+      // ~15% extra covers duplicates and off-target puzzles. In a shared source about 7% are hard.
+      const wanted = missing * (!isShared(mode, size) ? 1.15 : difficulty === 'hard' ? 15 : 3);
+      const source = sourceOf(bucket);
+      short.set(source, Math.max(wanted, short.get(source) ?? 0));
       console.log(`${name}: ${fixed + fresh.length}/${target} (${candidates.length} candidates)`);
       if (!partial) continue;
     }
@@ -197,7 +219,7 @@ function combine(write: boolean, partial = false): Map<string, number> {
       writeFileSync(
         join(OUT, `${key}.ts`),
         `// Generated by scripts/generate-pool.ts. Do not edit by hand.\n` +
-          `// ${LEVELS_PER_LIST} levels per difficulty, ${codecOf(mode).length(size)} characters each (see core/codec.ts).\n\n` +
+          `// Up to ${LEVELS_PER_LIST} levels per difficulty, ${codecOf(mode).length(size)} characters each (see core/codec.ts).\n\n` +
           `export const ${ident} = {\n` +
           DIFFICULTIES.map((d) => `  ${d}:\n    '${lists[d]}',`).join('\n') +
           `\n} as const;\n`,
@@ -274,14 +296,13 @@ async function main() {
 
   // Generate until every bucket has enough distinct levels, then write.
   let short = combine(false);
-  for (let round = 0; short.size > 0 && round < 10; round++) {
+  for (let round = 0; short.size > 0 && round < 20; round++) {
     const jobs: [string, number, number][] = [];
-    for (const [name, missing] of short) {
+    for (const [name, candidates] of short) {
       const dir = join(WORK, name);
       const done = new Set(existsSync(dir) ? readdirSync(dir).map((file) => Number.parseInt(file, 10)) : []);
-      // Ask for ~15% more than missing to cover duplicates and off-target puzzles.
       // Fills gaps first (batches interrupted earlier), then continues after the last one.
-      let wanted = Math.ceil((missing * 1.15) / BATCH);
+      let wanted = Math.ceil(candidates / BATCH);
       for (let from = 0; wanted > 0; from += BATCH) {
         if (done.has(from)) continue;
         jobs.push([name, from, from + BATCH]);

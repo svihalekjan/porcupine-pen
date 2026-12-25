@@ -40,8 +40,8 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
     label: 'Twins',
     rule: 'A hedgehog and its hoglet in every row, column and garden: two each. None may touch, not even diagonally.',
     // 8×8 has only two legal placements (mirror images), so every puzzle had the
-    // same answer. 9×9 has 664 and 10×10 146,510; 11×11 is too slow to generate.
-    packSizes: [9, 10],
+    // same answer. 9×9 has 664 and 10×10 146,510. 13×13 takes about half a minute per level to generate.
+    packSizes: [9, 10, 11, 12],
     endlessSizes: [9],
     retiredSizes: [8],
   },
@@ -56,6 +56,7 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   },
 };
 
+/** Also the order in which "Challenge me" goes through the modes. */
 export const MODE_LIST: readonly Mode[] = ['classic', 'twins', 'burrows'];
 export const DAILY_MODES: readonly DailyMode[] = ['classic', 'twins'];
 export const DIFFICULTIES: readonly Difficulty[] = ['easy', 'medium', 'hard'];

@@ -58,6 +58,8 @@ export interface Settings {
   readonly doubleTap: boolean;
   /** Draw a texture on every pen, so they don't rely on colour alone. */
   readonly penPatterns: boolean;
+  /** Thicker lines between the squares (not the pen borders). */
+  readonly boldLines: boolean;
   /** What the porcupine wears; earned with achievements (see core/rewards.ts). */
   readonly outfit: OutfitId;
   /** The colour of its quills; earned the same way. */
@@ -97,6 +99,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: 'meadow',
   doubleTap: false,
   penPatterns: false,
+  boldLines: false,
   outfit: 'none',
   coat: 'green',
   celebration: 'hop',
@@ -262,7 +265,7 @@ function parseRecent(value: unknown, completed: Progress['completed']): readonly
 
 function parseSettings(value: unknown): Settings {
   const saved = isRecord(value) ? value : {};
-  const toggle = (key: 'autoX' | 'haptics' | 'sounds' | 'doubleTap' | 'penPatterns'): boolean => {
+  const toggle = (key: 'autoX' | 'haptics' | 'sounds' | 'doubleTap' | 'penPatterns' | 'boldLines'): boolean => {
     const on = saved[key];
     return typeof on === 'boolean' ? on : DEFAULT_SETTINGS[key];
   };
@@ -274,6 +277,7 @@ function parseSettings(value: unknown): Settings {
     sounds: toggle('sounds'),
     doubleTap: toggle('doubleTap'),
     penPatterns: toggle('penPatterns'),
+    boldLines: toggle('boldLines'),
     theme: choice(THEME_IDS, saved.theme, DEFAULT_SETTINGS.theme),
     outfit: choice(OUTFIT_IDS, saved.outfit, DEFAULT_SETTINGS.outfit),
     coat: choice(COAT_IDS, saved.coat, DEFAULT_SETTINGS.coat),

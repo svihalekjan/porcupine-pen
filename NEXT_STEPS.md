@@ -5,8 +5,8 @@ Where Hedge & Hog (first called Porcupine Pen) stands, and what's open. Newest d
 ## Done so far
 
 - Classic (1 per pen), Twins (2 per pen: porcupine + porcupette) and Burrows (pens in two parts) modes
-- 40,600 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9 and 10×10, Burrows 6×6–10×10
-  (except Twins 10×10 easy and medium: 300 each so far), plus the retired Twins 8×8
+- 47,300 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9–12×12, Burrows 6×6–10×10
+  (except Twins 12×12 hard: 300 so far), plus the retired Twins 8×8
   (only two solutions exist on that board)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
@@ -66,7 +66,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 5.6 Bigger Twins boards, 4.4 Screen-reader pass, or 5.4 Fill Twins 10×10.
+**Suggested next:** 4.4 Screen-reader pass, or 5.7 Fill Twins 12×12 hard.
 
 ### 1. Teaching (our main edge)
 
@@ -120,12 +120,11 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 
 - [x] **5.2 Burrows** [Go, L]. A pen made of two separate areas joined by a "tunnel". A full mode: 15,000 levels
       (6×6–10×10), Endless, an Academy lesson, statistics, and two achievements (head lamp, red clay coat).
-- [ ] **5.4 Fill Twins 10×10 easy and medium to 1000** [Go, S]. Just run `npm run generate-pool`
-      on a computer (a few hours; append-only, existing levels keep their numbers), then
-      `npm run validate-pool` and open a PR.
-- [ ] **5.6 Bigger Twins boards (11×11, 12×12, …)** [Go, L]. Owner's wish; more room makes the layouts more varied. First measure
-      how long levels take to generate and grade (10×10 already takes hours per list) and which sizes work. Needs more garden
-      colours, patterns and spoken names (there are ten of each), and testing on a small phone (zoom helps). New lists only; no Endless.
+- [x] **5.4 Fill Twins 10×10 to 1000** [Go, S].
+- [x] **5.6 Bigger Twins boards** [Go, L]. 11×11 and 12×12 (`scripts/twinsGenerator.ts`), with an 11th and 12th garden colour and pattern.
+      13×13 is possible but slow (about half a minute per level, and squares of 26 pt on a small phone).
+- [ ] **5.7 Fill Twins 12×12 hard from 300 to 1000** [Go, S]. `npm run generate-pool -- --only twins` (about 6 hours of CPU), then
+      `npm run validate-pool` and a PR.
 
 New modes plug into the rule list in `core/validator.ts`; the grader/generator need matching
 support before they can produce levels.

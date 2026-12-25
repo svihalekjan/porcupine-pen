@@ -87,6 +87,23 @@ const PATTERNS: readonly PatternFn[] = [
       line(x, y, x, y + s / 4) +
       line(x, y + (3 * s) / 4, x, y + s),
   }),
+  // Rain: short upright dashes, every other one lower
+  (x, y, s) => ({
+    stroke: HALVES.map((t) => line(x + t * s, y + (t - 0.17) * s, x + t * s, y + (t + 0.17) * s)).join(''),
+  }),
+  // Hills: wide arcs, every other row shifted by half a cell
+  (x, y, s) => {
+    const upper = y + 0.33 * s;
+    const lower = y + 0.83 * s;
+    const top = 0.2 * s;
+    return {
+      stroke:
+        `M${x} ${upper}Q${x + s / 2} ${upper - 2 * top} ${x + s} ${upper}` +
+        // Two halves of the shifted arc, which meet at the top on the cell's edge.
+        `M${x} ${lower - top}Q${x + s / 4} ${lower - top} ${x + s / 2} ${lower}` +
+        `Q${x + (3 * s) / 4} ${lower - top} ${x + s} ${lower - top}`,
+    };
+  },
 ];
 
 export const PATTERN_COUNT = PATTERNS.length;

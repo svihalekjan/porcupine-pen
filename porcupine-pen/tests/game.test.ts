@@ -2,6 +2,8 @@
  * Game state (reducer), saved progress and the daily streak.
  */
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, test } from 'node:test';
 
 import { dailyLevelId, levelInfo, resolveLevel } from '@/core/levelRegistry';
@@ -240,10 +242,14 @@ describe('board drawing', () => {
     assert.ok(winWaveMs(20) < 2000);
   });
 
-  test('each of the 10 possible pens has its own pattern', () => {
-    const drawn = Array.from({ length: 10 }, (_, pen) => boardPattern([pen], 1, 36));
-    assert.equal(PATTERN_COUNT, 10);
-    assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 10);
+  test('each of the 12 possible pens has its own pattern', () => {
+    const drawn = Array.from({ length: 12 }, (_, pen) => boardPattern([pen], 1, 36));
+    assert.equal(PATTERN_COUNT, 12);
+    // theme.ts can't be imported here (React Native), so count the colours in its source.
+    const palettes = [...readFileSync(join(__dirname, '../src/constants/theme.ts'), 'utf8').matchAll(/regions: \[([^\]]*)\]/g)];
+    assert.equal(palettes.length, 7);
+    for (const [, colors] of palettes) assert.equal(new Set(colors.match(/#[0-9A-F]{6}/g)).size, 12, 'and its own colour');
+    assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 12);
     for (const p of drawn) assert.doesNotMatch(p.stroke + p.fill, /NaN|undefined/);
   });
 });
@@ -272,7 +278,7 @@ describe('saved progress', () => {
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
       graduated: true,
-      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf', coat: 'snow', celebration: 'confetti' },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, outfit: 'scarf', coat: 'snow', celebration: 'confetti' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -293,6 +299,7 @@ describe('saved progress', () => {
       theme: 'contrast',
       doubleTap: true,
       penPatterns: true,
+      boldLines: true,
       outfit: 'scarf',
       coat: 'snow',
       celebration: 'confetti',
@@ -338,6 +345,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.celebration, 'hop');
     assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
+    assert.equal(p.settings.boldLines, false);
   });
 
   test('corrupt or invalid data never crashes', async () => {
@@ -356,18 +364,20 @@ describe('saved progress', () => {
 });
 
 describe('challenge me', () => {
-  test('harder first, then bigger, then nothing', () => {
+  test('harder first, then bigger, then the next mode', () => {
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'easy' }), { mode: 'classic', size: 6, difficulty: 'medium' });
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'hard' }), { mode: 'classic', size: 7, difficulty: 'hard' });
-    assert.equal(nextChallenge({ mode: 'twins', size: 10, difficulty: 'hard' }), null);
+    assert.deepEqual(nextChallenge({ mode: 'classic', size: 10, difficulty: 'hard' }), { mode: 'twins', size: 9, difficulty: 'hard' });
+    assert.deepEqual(nextChallenge({ mode: 'twins', size: 12, difficulty: 'hard' }), { mode: 'burrows', size: 6, difficulty: 'hard' });
+    assert.equal(nextChallenge({ mode: 'burrows', size: 10, difficulty: 'hard' }), null);
   });
 
   test('every step from the easiest level leads to a real level', () => {
-    for (const [mode, size] of [['classic', 5], ['twins', 9]] as const) {
+    for (const [mode, size, expected] of [['classic', 5, 16], ['twins', 9, 10], ['burrows', 6, 6]] as const) {
       let step = nextChallenge({ mode, size, difficulty: 'easy' });
       let steps = 0;
       for (; step; step = nextChallenge(step), steps++) assert.ok(levelInfo(firstUnsolvedLevelId(step, {})));
-      assert.equal(steps, mode === 'classic' ? 7 : 3);
+      assert.equal(steps, expected);
     }
     // From the retired 8×8 straight to 9×9.
     assert.deepEqual(nextChallenge({ mode: 'twins', size: 8, difficulty: 'medium' }), { mode: 'twins', size: 9, difficulty: 'medium' });
@@ -682,7 +692,7 @@ describe('statistics', () => {
     const stats = computeStats({ completed: {}, endless: {} });
     assert.equal(stats.solved, 0);
     assert.deepEqual(stats.byMode.classic.daily, { solved: 0, bestMs: null, averageMs: null, withoutHints: 0 });
-    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [9, 10]);
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [9, 10, 11, 12]);
   });
 
   test('groups wins by mode, size and difficulty', () => {
@@ -706,7 +716,7 @@ describe('statistics', () => {
     assert.deepEqual(six.total, { solved: 3, bestMs: 10_000, averageMs: 30_000, withoutHints: 1 });
     assert.equal(stats.byMode.classic.daily.solved, 1);
     assert.equal(stats.byMode.twins.daily.bestMs, 50_000);
-    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10], 'solved 8×8 levels still show');
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10, 11, 12], 'solved 8×8 levels still show');
     assert.deepEqual(stats.byMode.classic.endless, [{ size: 7, difficulty: 'medium', solved: 4, bestMs: 41_000 }]);
     assert.deepEqual(stats.byMode.twins.endless, []);
   });

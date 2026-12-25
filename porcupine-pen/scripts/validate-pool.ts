@@ -8,16 +8,18 @@
  * later updates), and that every level decodes to `size`
  * connected pens, has exactly one solution, is graded as its list's
  * difficulty and is not a duplicate (rotations and mirror images count).
+ * Uses the quick solver, as the game's own needs up to a second per Twins 12×12 (generate-pool
+ * checks every new level with that one).
  * Also checks that levels 1–10 of each list are the earlier 30-level pack
  * puzzles, which migrated progress relies on.
  */
 import { canonicalKey, codecOf } from '../src/core/codec';
+import { solveFast } from '../src/core/fastSolver';
 import { analysePuzzle, difficultyOf } from '../src/core/grader';
 import { LEGACY_PACK_DATA } from '../src/core/legacyPackData';
 import { DIFFICULTIES, LEVELS_PER_LIST, MODE_LIST, MODES } from '../src/core/packs';
 import { POOL } from '../src/core/pool';
 import { createPuzzle } from '../src/core/puzzle';
-import { solve } from '../src/core/solver';
 
 /** Same pens, ignoring how they are numbered. */
 function samePartition(a: readonly number[], b: readonly number[]): boolean {
@@ -67,7 +69,7 @@ for (const mode of MODE_LIST) {
         if (seen.has(key)) problems.push(`${label}: duplicate`);
         seen.add(key);
         const puzzle = createPuzzle({ id: label, name: '', size, quota, regions });
-        if (solve(puzzle, 2).count !== 1) problems.push(`${label}: not exactly one solution`);
+        if (solveFast(puzzle, 2).solutions.length !== 1) problems.push(`${label}: not exactly one solution`);
         const grade = difficultyOf(analysePuzzle(puzzle), quota);
         if (grade !== difficulty) problems.push(`${label}: graded ${grade}`);
         if (n <= legacy.length && !samePartition(regions, [...legacy[n - 1][0]].map(Number))) {

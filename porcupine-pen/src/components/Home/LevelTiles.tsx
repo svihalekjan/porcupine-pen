@@ -30,6 +30,8 @@ export function LevelTiles({ mode }: { readonly mode: Mode }) {
               styles.tile,
               // Each size looks like a pen on the board.
               styles.penTile,
+              // Four sizes: two rows of two, instead of three and a wide one.
+              MODES[mode].packSizes.length === 4 && styles.halfTile,
               { backgroundColor: regionColor(theme, i) },
               pressed && styles.pressed,
             ]}>
@@ -67,6 +69,9 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.surface,
     borderWidth: 1,
     borderColor: theme.well,
+  },
+  halfTile: {
+    flexBasis: '45%',
   },
   tileSize: {
     fontSize: 23,

@@ -155,6 +155,8 @@ export interface Theme {
   readonly logo: Readonly<Record<'tile' | 'grid' | 'quills' | 'cream' | 'name' | 'and', string>>;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
+  /** The same lines with the "Bolder squares" setting. */
+  readonly cellLineBold: string;
   readonly mark: string;
   /** Light darkening of every crossed-out cell: the player's × and Auto-X alike. */
   readonly markShade: string;
@@ -167,7 +169,7 @@ export interface Theme {
   readonly hintText: string;
   readonly backdrop: string;
   /**
-   * One fill per pen (up to 10). Neighbouring pens are also separated by thick
+   * One fill per pen (up to 12). Neighbouring pens are also separated by thick
    * borders, so the puzzle stays readable without relying on colour alone.
    */
   readonly regions: readonly string[];
@@ -215,6 +217,7 @@ const MEADOW: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(74, 59, 53, 0.18)',
+  cellLineBold: 'rgba(74, 59, 53, 0.3)',
   mark: '#7D6E66',
   markShade: 'rgba(59, 47, 42, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.38)',
@@ -235,6 +238,8 @@ const MEADOW: Theme = {
     '#F2C6E0', // pink
     '#E6C3A8', // clay
     '#DDEB9F', // lime
+    '#C4C2B4', // stone
+    '#7BCFAA', // jade
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -262,6 +267,7 @@ const OCEAN: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(31, 51, 64, 0.16)',
+  cellLineBold: 'rgba(31, 51, 64, 0.28)',
   mark: '#4E6676',
   markShade: 'rgba(20, 40, 55, 0.11)',
   conflict: 'rgba(229, 72, 77, 0.35)',
@@ -282,6 +288,8 @@ const OCEAN: Theme = {
     '#C5D3F0', // mist
     '#E9E2C0', // driftwood
     '#C3D9A0', // kelp
+    '#E8B088', // clay pot
+    '#BDB5AE', // pebble
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -309,6 +317,7 @@ const NIGHT: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#FBF3DF', and: '#86A57C' },
   cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.48)',
   mark: '#ECE6DE',
   markShade: 'rgba(0, 0, 0, 0.2)',
   conflict: 'rgba(255, 107, 107, 0.4)',
@@ -329,6 +338,8 @@ const NIGHT: Theme = {
     '#86537A', // plum
     '#6B5E52', // taupe
     '#5E7A2E', // moss
+    '#984A31', // rust
+    '#74757F', // slate
   ],
   // Light porcupine so it stands out on dark cells and the dark background.
   penGlow: '#FFE3B8',
@@ -358,6 +369,7 @@ const CONTRAST: Theme = {
   penBorderWidth: 5,
   logo: { ...LOGO_ICON, name: '#000000', and: '#000000' },
   cellLine: 'rgba(0, 0, 0, 0.55)',
+  cellLineBold: 'rgba(0, 0, 0, 0.7)',
   mark: '#000000',
   markShade: 'rgba(0, 0, 0, 0.08)',
   conflict: '#FFFFFF',
@@ -378,6 +390,8 @@ const CONTRAST: Theme = {
     '#FF8AD8', // pink
     '#D2A06A', // brown
     '#E3E3E3', // grey
+    '#A8A838', // olive
+    '#8FA08F', // sage
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -406,6 +420,7 @@ const BLOSSOM: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(84, 48, 74, 0.18)',
+  cellLineBold: 'rgba(84, 48, 74, 0.3)',
   mark: '#7D5A70',
   markShade: 'rgba(67, 37, 58, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',
@@ -426,6 +441,8 @@ const BLOSSOM: Theme = {
     '#A0DEDB', // aqua
     '#EBA6E4', // orchid
     '#D3DB9A', // sage
+    '#B6B6AC', // pebble
+    '#62C3DC', // brook
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.4,
@@ -454,6 +471,7 @@ const AUTUMN: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(61, 36, 23, 0.18)',
+  cellLineBold: 'rgba(61, 36, 23, 0.3)',
   mark: '#74543F',
   markShade: 'rgba(61, 36, 23, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',
@@ -474,6 +492,8 @@ const AUTUMN: Theme = {
     '#EFE0C4', // oat
     '#EB9AA2', // berry
     '#A9C7A9', // fir
+    '#A3A3E3', // dusk
+    '#5DB9B2', // lake
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -502,6 +522,7 @@ const WINTER: Theme = {
   penBorderWidth: 3,
   logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(35, 44, 69, 0.18)',
+  cellLineBold: 'rgba(35, 44, 69, 0.3)',
   mark: '#55607C',
   markShade: 'rgba(35, 44, 69, 0.11)',
   conflict: 'rgba(214, 40, 57, 0.38)',
@@ -522,6 +543,8 @@ const WINTER: Theme = {
     '#FAE8B4', // candle
     '#C3A4DF', // northern lights
     '#E9B9A4', // robin
+    '#B3AA90', // bark
+    '#5BB3CB', // fjord
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,

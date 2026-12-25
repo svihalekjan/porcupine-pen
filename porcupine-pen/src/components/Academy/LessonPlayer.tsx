@@ -111,6 +111,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         hintTargets={outline ? step.targets.filter((cell) => !state.found.includes(cell)) : []}
         completePens={NO_CELLS}
         penPatterns={settings.penPatterns}
+        boldLines={settings.boldLines}
         celebrating={false}
         mood={done ? 'happy' : 'calm'}
         boardSize={boardSize}

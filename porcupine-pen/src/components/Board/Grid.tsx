@@ -16,10 +16,12 @@ import { LineMarkers } from './LineMarkers';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from '@/constants/winTiming';
 
-const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 /** How much finer the drawings are on a zoomed board. */
 const ZOOM_DETAIL = 2;
 const THIN = StyleSheet.hairlineWidth;
+/** Thickness of the lines between squares with the "Bolder squares" setting. Even, so centred lines fall on whole pixels. */
+const BOLD = 2;
 
 interface GridProps {
   readonly puzzle: Puzzle;
@@ -34,6 +36,8 @@ interface GridProps {
   readonly completePens: ReadonlySet<number>;
   /** Draw a texture on every pen, for players who can't rely on colour. */
   readonly penPatterns: boolean;
+  /** Thicker lines between the squares. */
+  readonly boldLines: boolean;
   /** The level was just solved: porcupines hop one by one. */
   readonly celebrating: boolean;
   /** Expression of the porcupines that aren't in a conflict. */
@@ -104,6 +108,7 @@ export function Grid({
   hintTargets,
   completePens,
   penPatterns,
+  boldLines,
   celebrating,
   mood,
   boardSize,
@@ -117,10 +122,11 @@ export function Grid({
   const { size } = puzzle;
   const cellSize = Math.floor(boardSize / size);
   const side = cellSize * size;
+  const line = boldLines ? BOLD : THIN;
   const segments = useMemo(() => penSegments(puzzle, cellSize, theme.penBorderWidth), [puzzle, cellSize, theme]);
   const gridLines = useMemo(
-    () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize),
-    [size, cellSize],
+    () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize - (boldLines ? BOLD / 2 : 0)),
+    [size, cellSize, boldLines],
   );
   const labels = useMemo(() => {
     const split = new Set(tunnelsOf(puzzle).map(({ pen }) => pen));
@@ -191,13 +197,13 @@ export function Grid({
             {gridLines.map((offset) => (
               <View
                 key={`x${offset}`}
-                style={[styles.thin, { left: offset, top: 0, width: THIN, height: side }]}
+                style={[styles.thin, boldLines && styles.bold, { left: offset, top: 0, width: line, height: side }]}
               />
             ))}
             {gridLines.map((offset) => (
               <View
                 key={`y${offset}`}
-                style={[styles.thin, { top: offset, left: 0, height: THIN, width: side }]}
+                style={[styles.thin, boldLines && styles.bold, { top: offset, left: 0, height: line, width: side }]}
               />
             ))}
             {segments.map(({ key, ...rect }) => (
@@ -234,6 +240,9 @@ const useStyles = makeStyles((theme) => ({
   thin: {
     position: 'absolute',
     backgroundColor: theme.cellLine,
+  },
+  bold: {
+    backgroundColor: theme.cellLineBold,
   },
   thick: {
     position: 'absolute',

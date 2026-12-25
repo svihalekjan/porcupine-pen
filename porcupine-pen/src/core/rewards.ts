@@ -54,6 +54,8 @@ export interface RewardInput {
   >;
   readonly endless: Readonly<Record<string, { readonly solved: number }>>;
   readonly lessonsDone: readonly string[];
+  /** Finished every lesson once, then started them over. */
+  readonly graduated?: boolean;
 }
 
 /** What was achieved so far. These numbers never go down, so nothing earned is ever lost. */
@@ -133,7 +135,7 @@ export const REWARDS: readonly Reward[] = [
   wear('crown', 'Garden royalty', 'Reach a 100-day streak', 100, 'bestStreak'),
 ];
 
-function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): Tally {
+function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Tally {
   let [solved, twins, hard, big, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0];
   const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
     solved += count;
@@ -162,7 +164,7 @@ function tally({ completed, endless, lessonsDone }: RewardInput, today: Date): T
     noHints,
     dailies,
     endless: endlessSolved,
-    lessons: LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
+    lessons: graduated ? LESSONS.length : LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
     bestStreak: computeStreak(onTimeIds(completed), today).best,
   };
 }

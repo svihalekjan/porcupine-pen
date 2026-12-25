@@ -74,6 +74,8 @@ export interface Progress {
   readonly recent: readonly string[];
   /** Ids of finished Academy lessons. */
   readonly lessonsDone: readonly string[];
+  /** All lessons were done before the player started them over, so that achievement stays. */
+  readonly graduated: boolean;
   readonly settings: Settings;
 }
 
@@ -94,6 +96,7 @@ export const EMPTY_PROGRESS: Progress = {
   endless: {},
   recent: [],
   lessonsDone: [],
+  graduated: false,
   settings: DEFAULT_SETTINGS,
 };
 
@@ -206,6 +209,7 @@ function parseProgress(value: unknown): Progress {
     completed,
     endless: parseMap(value.endless, parseEndlessRecord),
     recent: parseRecent(value.recent, completed),
+    graduated: value.graduated === true,
     lessonsDone: Array.isArray(value.lessonsDone)
       ? value.lessonsDone.filter((id): id is string => typeof id === 'string')
       : [],

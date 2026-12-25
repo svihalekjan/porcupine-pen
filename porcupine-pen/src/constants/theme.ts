@@ -2,6 +2,7 @@ import { createContext, use } from 'react';
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { Mode } from '@/core/packs';
+import type { CoatId } from '@/core/rewards';
 import type { ThemeId } from '@/services/storage';
 
 /** The same in every theme: outlined in the hedgehog's eye colour, they stand out on all of them. */
@@ -12,6 +13,36 @@ const WEAR = {
   purple: '#7A5AB8',
   straw: '#E9CC83',
   white: '#FFFFFF',
+};
+
+/** A coat: quills, their outline, and the eye, nose and hat outlines. */
+interface Coat {
+  readonly body: string;
+  readonly edge: string;
+  readonly ink: string;
+}
+type Coats = Readonly<Record<Exclude<CoatId, 'green'>, Coat>>;
+
+const COATS: Coats = {
+  brown: { body: '#75492D', edge: '#75492D', ink: '#3A2519' },
+  snow: { body: '#FFFFFF', edge: '#566B7A', ink: '#33434F' },
+  midnight: { body: '#2C3C70', edge: '#2C3C70', ink: '#1D2850' },
+  gold: { body: '#E3A523', edge: '#80560A', ink: '#4F3505' },
+};
+
+/** Lighter, to stand out on dark cells. */
+const NIGHT_COATS: Coats = {
+  brown: { body: '#C2916A', edge: '#C2916A', ink: '#2B1A10' },
+  snow: { body: '#FFFFFF', edge: '#9DB2C2', ink: '#1F2B34' },
+  midnight: { body: '#8DA4DC', edge: '#8DA4DC', ink: '#141C38' },
+  gold: { body: '#F0BC3C', edge: '#F0BC3C', ink: '#33230A' },
+};
+
+const CONTRAST_COATS: Coats = {
+  brown: { body: '#75492D', edge: '#000000', ink: '#000000' },
+  snow: { body: '#FFFFFF', edge: '#000000', ink: '#000000' },
+  midnight: { body: '#1B2F8A', edge: '#000000', ink: '#000000' },
+  gold: { body: '#F5BC35', edge: '#000000', ink: '#000000' },
 };
 
 export interface Theme {
@@ -71,6 +102,8 @@ export interface Theme {
   };
   /** Colours of hats and other things the hedgehog wears. */
   readonly wear: typeof WEAR;
+  /** Quill colours it can earn; the normal ones are in `porcupine`. */
+  readonly coats: Coats;
 }
 
 /** The app icon's colours, the same in every theme. */
@@ -119,6 +152,7 @@ const MEADOW: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  coats: COATS,
 };
 
 const OCEAN: Theme = {
@@ -164,6 +198,7 @@ const OCEAN: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  coats: COATS,
 };
 
 const NIGHT: Theme = {
@@ -210,6 +245,7 @@ const NIGHT: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#A3BC99', face: '#FBF3DF', eye: '#1E2B20', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  coats: NIGHT_COATS,
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -256,6 +292,7 @@ const CONTRAST: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
   wear: WEAR,
+  coats: CONTRAST_COATS,
 };
 
 /** Soft pink and lilac; a reward for a 30-day streak. */
@@ -302,6 +339,7 @@ const BLOSSOM: Theme = {
   onDaily: '#FFFFFF',
   porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
   wear: WEAR,
+  coats: COATS,
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {

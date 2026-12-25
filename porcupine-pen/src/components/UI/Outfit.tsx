@@ -8,10 +8,10 @@ const PETALS = [0, 72, 144, 216, 288].map((degrees) => {
   return { x: 250 + 21 * Math.cos(angle), y: 212 + 21 * Math.sin(angle) };
 });
 
-/** What the hedgehog wears, in the same coordinates as `PorcupineIcon` (its head is about 240 to 370 across, from 217 down). */
-export function Outfit({ id }: { readonly id: OutfitId }) {
+/** What the hedgehog wears, outlined in `ink`, in the same coordinates as `PorcupineIcon` (its head is about 240 to 370 across, from 217 down). */
+export function Outfit({ id, ink }: { readonly id: OutfitId; readonly ink: string }) {
   const { porcupine, wear } = useTheme();
-  const edge = { stroke: porcupine.eye, strokeWidth: 8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const edge = { stroke: ink, strokeWidth: 8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   switch (id) {
     case 'none':
       return null;

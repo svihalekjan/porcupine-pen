@@ -2,8 +2,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/UI/Icon';
-import { PorcupineIcon } from '@/components/UI/PorcupineIcon';
-import { UseRewardButton } from '@/components/UI/RewardCard';
+import { RewardPicture, UseRewardButton } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { achievements, type Achievement } from '@/core/rewards';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
@@ -36,8 +35,8 @@ function Row({ item: { reward, done, earned } }: { readonly item: Achievement })
       <View style={[styles.picture, earned && styles.pictureEarned]}>
         {!earned ? (
           <Icon name="lock" color={theme.textMuted} />
-        ) : reward.kind === 'outfit' ? (
-          <PorcupineIcon size={48} mood="happy" outfit={reward.id} />
+        ) : reward.kind !== 'theme' ? (
+          <RewardPicture reward={reward} size={48} />
         ) : (
           <Icon name="check" color={theme.success} />
         )}

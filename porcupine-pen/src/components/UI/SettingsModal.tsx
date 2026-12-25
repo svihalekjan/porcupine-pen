@@ -1,12 +1,19 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { earnedRewards, OUTFIT_LABEL, themeLock, type OutfitId } from '@/core/rewards';
-import { computeStreak, onTimeIds } from '@/core/streak';
+import {
+  COAT_IDS,
+  COAT_LABEL,
+  earnedRewards,
+  OUTFIT_IDS,
+  OUTFIT_LABEL,
+  REWARDS,
+  type Reward,
+} from '@/core/rewards';
 import { makeStyles, Spacing, THEMES, useTheme } from '@/constants/theme';
 import { THEME_IDS, type Settings } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
-import { Icon } from './Icon';
 import { PorcupineIcon } from './PorcupineIcon';
 
 interface SettingsModalProps {
@@ -88,40 +95,45 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
   );
 }
 
-/** Theme and outfit. Outfits show up once an achievement unlocks them. */
+/** Theme, coat and outfit. Rewards show up once an achievement unlocks them. */
 function Looks({ settings, onChange }: Pick<SettingsModalProps, 'settings' | 'onChange'>) {
   const styles = useStyles();
   const { progress } = useProgress();
-  const today = new Date();
-  const streak = computeStreak(onTimeIds(progress.completed), today);
   // Only what is earned: the rest stays a surprise.
-  const outfits = earnedRewards(progress, today).flatMap((reward) => (reward.kind === 'outfit' ? [reward.id] : []));
+  const earned = earnedRewards(progress, new Date());
+  const has = (kind: Reward['kind'], id: string) => earned.some((r) => r.kind === kind && r.id === id);
+  const themes = THEME_IDS.filter((id) => !REWARDS.some((r) => r.id === id) || has('theme', id) || settings.theme === id);
+  const outfits = OUTFIT_IDS.filter((id) => has('outfit', id));
+  const coats = COAT_IDS.filter((id) => has('coat', id));
   return (
     <>
       <Text style={styles.sectionTitle}>Theme</Text>
       <View style={styles.themes} accessibilityRole="radiogroup">
-        {THEME_IDS.map((id) => (
-          <ThemeOption
-            key={id}
-            id={id}
-            lock={themeLock(id, streak)}
-            selected={settings.theme === id}
-            onSelect={() => onChange({ theme: id })}
-          />
+        {themes.map((id) => (
+          <ThemeOption key={id} id={id} selected={settings.theme === id} onSelect={() => onChange({ theme: id })} />
         ))}
       </View>
 
+      {coats.length > 0 ? (
+        <>
+          <Text style={styles.sectionTitle}>Your hedgehog’s coat</Text>
+          <View style={styles.outfits} accessibilityRole="radiogroup">
+            {(['green', ...coats] as const).map((id) => (
+              <LookOption key={id} label={COAT_LABEL[id]} selected={settings.coat === id} onSelect={() => onChange({ coat: id })}>
+                <PorcupineIcon size={48} coat={id} />
+              </LookOption>
+            ))}
+          </View>
+        </>
+      ) : null}
       {outfits.length > 0 ? (
         <>
           <Text style={styles.sectionTitle}>Your hedgehog wears</Text>
           <View style={styles.outfits} accessibilityRole="radiogroup">
             {(['none', ...outfits] as const).map((id) => (
-              <OutfitOption
-                key={id}
-                id={id}
-                selected={settings.outfit === id}
-                onSelect={() => onChange({ outfit: id })}
-              />
+              <LookOption key={id} label={OUTFIT_LABEL[id]} selected={settings.outfit === id} onSelect={() => onChange({ outfit: id })}>
+                <PorcupineIcon size={48} outfit={id} />
+              </LookOption>
             ))}
           </View>
         </>
@@ -130,29 +142,24 @@ function Looks({ settings, onChange }: Pick<SettingsModalProps, 'settings' | 'on
   );
 }
 
-type Lock = ReturnType<typeof themeLock>;
-
-const daysLeft = ({ left }: NonNullable<Lock>) => `${left} ${left === 1 ? 'day' : 'days'} to go`;
-
-function OutfitOption({
-  id,
-  selected,
-  onSelect,
-}: {
-  readonly id: OutfitId;
+interface LookOptionProps {
+  readonly label: string;
   readonly selected: boolean;
   readonly onSelect: () => void;
-}) {
+  readonly children: ReactNode;
+}
+
+function LookOption({ label, selected, onSelect, children }: LookOptionProps) {
   const styles = useStyles();
   return (
     <Pressable
       onPress={onSelect}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
-      accessibilityLabel={OUTFIT_LABEL[id]}
+      accessibilityLabel={label}
       style={[styles.outfit, selected && styles.outfitSelected]}>
-      <PorcupineIcon size={48} outfit={id} />
-      <Text style={styles.outfitName}>{OUTFIT_LABEL[id]}</Text>
+      {children}
+      <Text style={styles.outfitName}>{label}</Text>
     </Pressable>
   );
 }
@@ -160,12 +167,10 @@ function OutfitOption({
 /** A theme swatch: its name under a strip of its pen colours. */
 function ThemeOption({
   id,
-  lock,
   selected,
   onSelect,
 }: {
   readonly id: keyof typeof THEMES;
-  readonly lock: Lock;
   readonly selected: boolean;
   readonly onSelect: () => void;
 }) {
@@ -174,10 +179,9 @@ function ThemeOption({
   return (
     <Pressable
       onPress={onSelect}
-      disabled={lock !== null}
       accessibilityRole="radio"
-      accessibilityState={{ selected, disabled: lock !== null }}
-      accessibilityLabel={`${preview.name} theme${lock ? `, locked: ${lock.days}-day streak, ${daysLeft(lock)}` : ''}`}
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${preview.name} theme`}
       style={[
         styles.themeOption,
         { backgroundColor: preview.background, borderColor: selected ? preview.accent : preview.well },
@@ -189,14 +193,6 @@ function ThemeOption({
         ))}
       </View>
       <Text style={[styles.themeName, { color: preview.text }]}>{preview.name}</Text>
-      {lock ? (
-        <View style={styles.themeLockRow}>
-          <Icon name="lock" size={14} color={preview.textMuted} />
-          <Text style={[styles.themeLock, { color: preview.textMuted }]}>
-            {lock.days}-day streak · {daysLeft(lock)}
-          </Text>
-        </View>
-      ) : null}
     </Pressable>
   );
 }
@@ -295,14 +291,6 @@ const useStyles = makeStyles((theme) => ({
   themeName: {
     fontSize: 14,
     fontWeight: '700',
-  },
-  themeLockRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-  },
-  themeLock: {
-    fontSize: 12,
   },
   outfits: {
     flexDirection: 'row',

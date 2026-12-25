@@ -1,7 +1,7 @@
 import { createContext, memo, use } from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 
-import type { OutfitId } from '@/core/rewards';
+import type { CoatId, OutfitId } from '@/core/rewards';
 import { useTheme } from '@/constants/theme';
 
 import { ICON_PATHS } from './logoArt';
@@ -9,6 +9,8 @@ import { Outfit } from './Outfit';
 
 /** What every porcupine in the app wears (the player's choice in Settings). */
 export const OutfitContext = createContext<OutfitId>('none');
+/** The colour of its quills, chosen the same way. */
+export const CoatContext = createContext<CoatId>('green');
 
 /** calm: normal. puffed: quills up, wide-eyed (a conflict). asleep: idle. happy: solved. */
 export type PorcupineMood = 'calm' | 'puffed' | 'asleep' | 'happy';
@@ -50,34 +52,39 @@ interface PorcupineIconProps {
   readonly mood?: PorcupineMood;
   /** Shows this outfit instead of the player's choice (previews). */
   readonly outfit?: OutfitId;
+  readonly coat?: CoatId;
 }
 
-function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: PorcupineIconProps) {
+function PorcupineIconView({ size, baby = false, mood = 'calm', outfit, coat }: PorcupineIconProps) {
   const chosen = use(OutfitContext);
   const wears = outfit ?? chosen;
-  const { porcupine } = useTheme();
+  const chosenCoat = use(CoatContext);
+  const { porcupine, coats } = useTheme();
+  const coatId = coat ?? chosenCoat;
+  const { body, edge, ink } =
+    coatId === 'green' ? { body: porcupine.body, edge: porcupine.body, ink: porcupine.eye } : coats[coatId];
   const { quills, puffed, eye } = baby ? BABY : ADULT;
   // A scarf goes behind the eyes and mouth, everything else on top.
   const under = wears === 'scarf';
   const side = baby ? size * 0.8 : size;
-  const line = { stroke: porcupine.eye, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
+  const line = { stroke: ink, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
     <Svg width={side} height={side} viewBox="72 104 376 376">
-      <Path d={mood === 'puffed' ? puffed : quills} fill={porcupine.body} />
-      <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={porcupine.body} strokeWidth={8} strokeLinejoin="round" />
-      {under && <Outfit id={wears} />}
-      {mood === 'calm' && <Circle cx={EYE.x} cy={EYE.y} r={eye} fill={porcupine.eye} />}
+      <Path d={mood === 'puffed' ? puffed : quills} fill={body} {...(edge !== body && { stroke: edge, strokeWidth: 8, strokeLinejoin: 'round' as const })} />
+      <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={edge} strokeWidth={8} strokeLinejoin="round" />
+      {under && <Outfit id={wears} ink={ink} />}
+      {mood === 'calm' && <Circle cx={EYE.x} cy={EYE.y} r={eye} fill={ink} />}
       {mood === 'puffed' && (
         <>
-          <Circle cx={EYE.x} cy={EYE.y - 4} r={eye * 1.75} fill={porcupine.eyeWhite} stroke={porcupine.eye} strokeWidth={7} />
-          <Circle cx={EYE.x + 5} cy={EYE.y - 4} r={eye * 0.85} fill={porcupine.eye} />
+          <Circle cx={EYE.x} cy={EYE.y - 4} r={eye * 1.75} fill={porcupine.eyeWhite} stroke={ink} strokeWidth={7} />
+          <Circle cx={EYE.x + 5} cy={EYE.y - 4} r={eye * 0.85} fill={ink} />
         </>
       )}
       {mood === 'asleep' && (
         <>
           {/* Closed eye, and a "Z" drawn as a path so it needs no font. */}
           <Path d={`M${EYE.x - 20} ${EYE.y}q20 20 40 0`} {...line} />
-          <Path d="M408 112h30l-30 38h30" {...line} stroke={porcupine.body} strokeWidth={13} />
+          <Path d="M408 112h30l-30 38h30" {...line} stroke={edge} strokeWidth={13} />
         </>
       )}
       {mood === 'happy' && (
@@ -86,8 +93,8 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit }: Porcup
           <Path d="M340 350q18 16 36 0" {...line} strokeWidth={10} />
         </>
       )}
-      {!under && <Outfit id={wears} />}
-      <Circle cx={NOSE.x} cy={NOSE.y} r={NOSE.r} fill={porcupine.eye} />
+      {!under && <Outfit id={wears} ink={ink} />}
+      <Circle cx={NOSE.x} cy={NOSE.y} r={NOSE.r} fill={ink} />
     </Svg>
   );
 }

@@ -24,7 +24,7 @@ describe('big Twins generator', () => {
   });
 
   test('makes fair puzzles with one solution, the same ones every time', () => {
-    for (const [size, seed] of [[10, 1], [10, 2], [11, 1], [11, 2]]) {
+    for (const [size, seed] of [[10, 1], [10, 2], [11, 1], [11, 2], [12, 1]]) {
       const level = generateBigTwins(size, seed);
       const puzzle = createPuzzle(level);
       assert.equal(solve(puzzle, 2).count, 1);

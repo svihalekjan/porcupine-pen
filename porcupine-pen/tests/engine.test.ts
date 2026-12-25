@@ -107,7 +107,7 @@ describe('explained hints', () => {
   // puzzles should always have a logical step (no "reveal" fallback).
   const levels = [
     'classic-5-easy-1', 'classic-6-medium-11', 'classic-7-hard-42', 'classic-10-hard-500',
-    'twins-8-easy-3', 'twins-9-medium-77', 'twins-10-hard-900', 'twins-10-easy-900', 'twins-11-easy-500', 'twins-11-hard-900',
+    'twins-8-easy-3', 'twins-9-medium-77', 'twins-10-hard-900', 'twins-10-easy-900', 'twins-11-easy-500', 'twins-11-hard-900', 'twins-12-medium-200', 'twins-12-hard-200',
   ];
   for (const id of levels) {
     test(`following hints solves ${id} with logic only`, () => {

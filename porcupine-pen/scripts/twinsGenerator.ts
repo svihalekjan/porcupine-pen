@@ -1,14 +1,14 @@
 /**
- * Makes big Twins layouts (10×10 and 11×11) for the bundled level pool.
+ * Makes big Twins layouts (10×10 to 12×12) for the bundled level pool.
  *
  * `core/generator.ts` can't change (saved Endless puzzles are rebuilt with it) and is far too
- * slow for 11×11, so these lists have their own generator. It differs in three ways:
+ * slow for 11×11 and up, so these lists have their own generator. It differs in three ways:
  *
  * - a solver that always works on the tightest row, column or pen
  * - some pens are shrunk first; small pens leave fewer possible solutions
  * - layouts with a long search are dropped at once: a new one is quicker than repairing them
  *
- * Together about 0.4 s per fair 11×11 puzzle, and 3 s for 12×12.
+ * Together about 0.4 s per fair 11×11 puzzle, 3.5 s for 12×12 (hard ones are rare: about 40 s each).
  */
 import { buildRegions, orthogonalNeighbours, randomPlacement, staysConnectedWithout } from '../src/core/generator';
 import { analysePuzzle, createGradingContext, difficultyOf } from '../src/core/grader';
@@ -24,6 +24,7 @@ const QUOTA = 2;
 const TUNING: Readonly<Record<number, { readonly smallPens: number; readonly maxNodes: number }>> = {
   10: { smallPens: 0.3, maxNodes: 4000 },
   11: { smallPens: 0.45, maxNodes: 800 },
+  12: { smallPens: 0.55, maxNodes: 1000 },
 };
 const SMALLEST_PEN = 3;
 const LARGEST_SMALL_PEN = 6;
@@ -42,10 +43,14 @@ interface FastResult {
 export function solveFast(puzzle: Puzzle, limit: number, maxNodes = Infinity): FastResult {
   const { groups, neighbours, groupOf } = createGradingContext(puzzle);
   const { size, cellCount, quota } = puzzle;
-  const groupsOf = Array.from({ length: cellCount }, (_, cell) => groupOf.map((of, kind) => kind * size + of[cell]));
+  // Typed arrays and plain loops: nearly all generation time is spent here.
+  const groupsOf = new Uint8Array(cellCount * 3);
+  for (let cell = 0; cell < cellCount; cell++) {
+    for (let kind = 0; kind < 3; kind++) groupsOf[cell * 3 + kind] = kind * size + groupOf[kind][cell];
+  }
   const status = new Uint8Array(cellCount);
-  const need = groups.map(() => quota as number);
-  const open = groups.map((cells) => cells.length);
+  const need = new Int8Array(groups.length).fill(quota);
+  const open = Int16Array.from(groups, (cells) => cells.length);
   const trail: CellIndex[] = [];
   const changed: number[] = [];
   const solutions: CellIndex[][] = [];
@@ -57,13 +62,17 @@ export function solveFast(puzzle: Puzzle, limit: number, maxNodes = Infinity): F
     status[cell] = value;
     trail.push(cell);
     let possible = true;
-    for (const group of groupsOf[cell]) {
+    for (let i = cell * 3; i < cell * 3 + 3; i++) {
+      const group = groupsOf[i];
       open[group]--;
       if (value === PLACED) need[group]--;
       if (need[group] < 0 || open[group] < need[group]) possible = false;
       changed.push(group);
     }
-    return possible && (value === OUT || neighbours[cell].every((other) => set(other, OUT)));
+    if (!possible || value === OUT) return possible;
+    const around = neighbours[cell];
+    for (let i = 0; i < around.length; i++) if (!set(around[i], OUT)) return false;
+    return true;
   };
 
   /** Full groups rule out the rest; groups that need every open cell get them. */
@@ -72,7 +81,10 @@ export function solveFast(puzzle: Puzzle, limit: number, maxNodes = Infinity): F
       const group = changed.pop()!;
       if (open[group] === 0 || (need[group] > 0 && open[group] > need[group])) continue;
       const value = need[group] === 0 ? OUT : PLACED;
-      if (!groups[group].every((cell) => status[cell] !== OPEN || set(cell, value))) return false;
+      const cells = groups[group];
+      for (let i = 0; i < cells.length; i++) {
+        if (status[cells[i]] === OPEN && !set(cells[i], value)) return false;
+      }
     }
     return true;
   };
@@ -81,7 +93,8 @@ export function solveFast(puzzle: Puzzle, limit: number, maxNodes = Infinity): F
     changed.length = 0;
     while (trail.length > mark) {
       const cell = trail.pop()!;
-      for (const group of groupsOf[cell]) {
+      for (let i = cell * 3; i < cell * 3 + 3; i++) {
+        const group = groupsOf[i];
         open[group]++;
         if (status[cell] === PLACED) need[group]++;
       }
@@ -110,7 +123,9 @@ export function solveFast(puzzle: Puzzle, limit: number, maxNodes = Infinity): F
     let most = -1;
     for (const cell of groups[tightest]) {
       if (status[cell] !== OPEN) continue;
-      const count = neighbours[cell].filter((other) => status[other] === OPEN).length;
+      const around = neighbours[cell];
+      let count = 0;
+      for (let i = 0; i < around.length; i++) if (status[around[i]] === OPEN) count++;
       if (count > most) {
         most = count;
         best = cell;

@@ -242,14 +242,14 @@ describe('board drawing', () => {
     assert.ok(winWaveMs(20) < 2000);
   });
 
-  test('each of the 11 possible pens has its own pattern', () => {
-    const drawn = Array.from({ length: 11 }, (_, pen) => boardPattern([pen], 1, 36));
-    assert.equal(PATTERN_COUNT, 11);
+  test('each of the 12 possible pens has its own pattern', () => {
+    const drawn = Array.from({ length: 12 }, (_, pen) => boardPattern([pen], 1, 36));
+    assert.equal(PATTERN_COUNT, 12);
     // theme.ts can't be imported here (React Native), so count the colours in its source.
     const palettes = [...readFileSync(join(__dirname, '../src/constants/theme.ts'), 'utf8').matchAll(/regions: \[([^\]]*)\]/g)];
     assert.equal(palettes.length, 7);
-    for (const [, colors] of palettes) assert.equal(new Set(colors.match(/#[0-9A-F]{6}/g)).size, 11, 'and its own colour');
-    assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 11);
+    for (const [, colors] of palettes) assert.equal(new Set(colors.match(/#[0-9A-F]{6}/g)).size, 12, 'and its own colour');
+    assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 12);
     for (const p of drawn) assert.doesNotMatch(p.stroke + p.fill, /NaN|undefined/);
   });
 });
@@ -365,7 +365,7 @@ describe('challenge me', () => {
   test('harder first, then bigger, then nothing', () => {
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'easy' }), { mode: 'classic', size: 6, difficulty: 'medium' });
     assert.deepEqual(nextChallenge({ mode: 'classic', size: 6, difficulty: 'hard' }), { mode: 'classic', size: 7, difficulty: 'hard' });
-    assert.equal(nextChallenge({ mode: 'twins', size: 11, difficulty: 'hard' }), null);
+    assert.equal(nextChallenge({ mode: 'twins', size: 12, difficulty: 'hard' }), null);
   });
 
   test('every step from the easiest level leads to a real level', () => {
@@ -688,7 +688,7 @@ describe('statistics', () => {
     const stats = computeStats({ completed: {}, endless: {} });
     assert.equal(stats.solved, 0);
     assert.deepEqual(stats.byMode.classic.daily, { solved: 0, bestMs: null, averageMs: null, withoutHints: 0 });
-    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [9, 10, 11]);
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [9, 10, 11, 12]);
   });
 
   test('groups wins by mode, size and difficulty', () => {
@@ -712,7 +712,7 @@ describe('statistics', () => {
     assert.deepEqual(six.total, { solved: 3, bestMs: 10_000, averageMs: 30_000, withoutHints: 1 });
     assert.equal(stats.byMode.classic.daily.solved, 1);
     assert.equal(stats.byMode.twins.daily.bestMs, 50_000);
-    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10, 11], 'solved 8×8 levels still show');
+    assert.deepEqual(stats.byMode.twins.levels.map((l) => l.size), [8, 9, 10, 11, 12], 'solved 8×8 levels still show');
     assert.deepEqual(stats.byMode.classic.endless, [{ size: 7, difficulty: 'medium', solved: 4, bestMs: 41_000 }]);
     assert.deepEqual(stats.byMode.twins.endless, []);
   });

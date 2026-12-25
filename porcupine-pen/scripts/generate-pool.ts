@@ -12,7 +12,7 @@
  * (players' progress is stored by level number) and new levels are added after
  * them. A short list is fine; it can be filled up by a later run.
  *
- * Generation is slow (about an hour of CPU for Twins 11×11), so it runs in parallel
+ * Generation is slow (about 3 hours of CPU for 300 hard Twins 12×12), so it runs in parallel
  * worker processes and saves each batch of 50 candidates under .pool-work/.
  * Re-running resumes where it stopped. The output is deterministic.
  *
@@ -300,8 +300,8 @@ async function main() {
       const done = new Set(existsSync(dir) ? readdirSync(dir).map((file) => Number.parseInt(file, 10)) : []);
       // Ask for ~15% more than missing to cover duplicates and off-target puzzles.
       // Fills gaps first (batches interrupted earlier), then continues after the last one.
-      // In a shared source only some candidates have the missing difficulty.
-      let wanted = Math.ceil((missing * (name.endsWith('-any') ? 4 : 1.15)) / BATCH);
+      // In a shared source only some candidates have the missing difficulty (about 7% are hard).
+      let wanted = Math.ceil((missing * (name.endsWith('-any') ? 15 : 1.15)) / BATCH);
       for (let from = 0; wanted > 0; from += BATCH) {
         if (done.has(from)) continue;
         jobs.push([name, from, from + BATCH]);

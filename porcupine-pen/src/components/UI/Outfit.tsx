@@ -22,6 +22,19 @@ export function OutfitBehind({ id, ink }: OutfitProps) {
   const { wear } = useTheme();
   // The glass, tinted only around the face.
   if (id === 'astronaut') return <Circle {...HELMET} fill={wear.glass} opacity={0.5} />;
+  if (id === 'wings') {
+    const edge = { stroke: ink, strokeWidth: 8, strokeLinejoin: 'round' } as const;
+    return (
+      <G>
+        <Path d="M250 344C160 318 92 346 90 392C90 440 176 452 250 344Z" fill={wear.pink} {...edge} />
+        <Path d="M250 344C236 220 140 116 98 150C62 184 100 326 250 344Z" fill={wear.purple} {...edge} />
+        <Path d="M214 316C196 244 144 184 122 196C106 212 142 294 214 316Z" fill={wear.pink} />
+        <Circle cx={118} cy={176} r={9} fill={wear.white} />
+        <Circle cx={102} cy={208} r={7} fill={wear.white} />
+        <Ellipse cx={140} cy={392} rx={22} ry={16} fill={wear.gold} />
+      </G>
+    );
+  }
   if (id !== 'hero') return null;
   return (
     <Path
@@ -197,6 +210,55 @@ export function Outfit({ id, ink, mood }: OutfitProps & { readonly mood: Porcupi
           <Path d="M232 404Q316 452 400 404L410 434Q316 484 222 434Z" fill={wear.white} {...edge} />
           <Circle cx={290} cy={447} r={9} fill={wear.red} />
           <Circle cx={320} cy={450} r={9} fill={wear.blue} />
+        </G>
+      );
+    case 'ninja':
+      return (
+        <G>
+          <Path d="M230 262L128 206L140 252L108 282L224 280Z" fill={wear.red} {...edge} />
+          <Path d="M206 318Q300 342 402 312Q420 316 420 330C420 366 370 430 300 430C234 430 206 374 206 318Z" fill={wear.black} {...edge} />
+          <Path d="M210 280Q214 216 268 212C316 206 344 230 360 262Q290 236 210 280Z" fill={wear.red} {...edge} />
+          <Path d="M284 214L330 224L338 246L286 238Z" fill={wear.steel} {...edge} strokeWidth={6} />
+        </G>
+      );
+    case 'detective':
+      return (
+        <G>
+          <Path d="M244 206Q206 202 190 236Q220 244 262 226Z" fill={wear.tweedDark} {...edge} />
+          <Path d="M346 206Q396 206 408 238Q374 246 338 226Z" fill={wear.tweedDark} {...edge} />
+          <Path d="M240 222C240 160 266 136 302 136C338 136 364 160 364 222Q302 238 240 222Z" fill={wear.tweed} {...edge} />
+          <Path d="M302 140V228M246 190Q302 206 358 190" {...edge} stroke={wear.tweedDark} strokeWidth={7} fill="none" />
+          <Path d="M302 134L276 118V146ZM302 134L328 118V146Z" fill={wear.red} {...edge} strokeWidth={6} />
+          <Path d="M348 324L386 378" {...edge} strokeWidth={28} />
+          <Path d="M348 324L386 378" {...edge} stroke={wear.tweedDark} strokeWidth={13} />
+          <Circle cx={322} cy={288} r={42} {...edge} strokeWidth={20} fill="none" />
+          <Circle cx={322} cy={288} r={42} {...edge} stroke={wear.gold} strokeWidth={8} fill="none" />
+        </G>
+      );
+    case 'knight':
+      return (
+        <G>
+          <Path d="M306 188C290 126 222 106 160 142C190 146 182 170 158 184C196 184 214 200 232 224Z" fill={wear.red} {...edge} />
+          {/* Open in front, so the eye shows; the visor is up. */}
+          <Path
+            d="M206 324C200 236 242 182 302 182C350 182 376 214 388 252L292 256Q270 276 274 330Q276 392 306 432C240 434 208 382 206 324Z"
+            fill={wear.steel}
+            {...edge}
+          />
+          <Path d="M252 236Q292 170 384 190L410 246Q330 226 266 262Z" fill={wear.steel} {...edge} />
+          <Path d="M300 222L320 214M336 212L358 211" {...edge} strokeWidth={9} fill="none" />
+          <Circle cx={254} cy={252} r={13} fill={wear.gold} {...edge} strokeWidth={6} />
+          <Circle cx={236} cy={336} r={6} fill={ink} />
+          <Circle cx={250} cy={382} r={6} fill={ink} />
+        </G>
+      );
+    case 'wings':
+      // The wings are behind the face; these are the feelers.
+      return (
+        <G>
+          <Path d="M286 214Q276 160 240 142M316 214Q320 160 356 144" {...edge} strokeWidth={10} fill="none" />
+          <Circle cx={238} cy={140} r={13} fill={wear.gold} {...edge} />
+          <Circle cx={358} cy={142} r={13} fill={wear.gold} {...edge} />
         </G>
       );
     case 'crown':

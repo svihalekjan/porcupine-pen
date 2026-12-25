@@ -17,6 +17,9 @@ const WEAR = {
   steel: '#B4C0CC',
   horn: '#F6E7C6',
   glass: '#BFE6F7',
+  tweed: '#B98A55',
+  tweedDark: '#8A6038',
+  pink: '#E77FA8',
 };
 
 /** Win celebrations; the same in every theme, as they fall over light and dark alike. */
@@ -41,7 +44,10 @@ export interface Coat {
   readonly rings?: readonly (readonly [at: number, color: string])[];
   /** Whether the rings blend into each other. */
   readonly blend?: true;
-  readonly stars?: true;
+  /** Drawn on the quills. */
+  readonly decor?: 'stars' | 'spines';
+  /** Light around the quills. */
+  readonly halo?: string;
 }
 type Coats = Readonly<Record<Exclude<CoatId, 'green'>, Coat>>;
 
@@ -66,8 +72,21 @@ const GALAXY = {
   body: '#4A3590',
   ink: '#1E1740',
   blend: true,
-  stars: true,
+  decor: 'stars',
   rings: [[0.42, '#C04FA8'], [0.6, '#6A3FB0'], [0.8, '#2F2C7A'], [0.95, '#1C1D52']],
+} as const;
+
+const CANDY = {
+  body: '#A9DCCB',
+  ink: '#4A2A45',
+  blend: true,
+  rings: [[0.42, '#F27FB2'], [0.62, '#F9BFD6'], [0.76, '#BDEBDC'], [0.92, '#5FCDB0']],
+} as const;
+const CACTUS = {
+  body: '#5E9B4E',
+  ink: '#203A1E',
+  decor: 'spines',
+  rings: [[0, '#4C8842'], [0.5, '#72B05C'], [0.6, '#4C8842'], [0.7, '#72B05C'], [0.8, '#4C8842'], [0.9, '#72B05C']],
 } as const;
 
 const COATS: Coats = {
@@ -80,6 +99,9 @@ const COATS: Coats = {
   rainbow: { ...RAINBOW, edge: '#4B3A6E' },
   flame: { ...FLAME, edge: '#A8341C' },
   galaxy: { ...GALAXY, edge: '#2A2560' },
+  candy: { ...CANDY, edge: '#B4517F' },
+  glow: { body: '#D3F07A', edge: '#6F9423', ink: '#31420F', halo: '#C4F04A' },
+  cactus: { ...CACTUS, edge: '#2F5B2C' },
 };
 
 /** Lighter, to stand out on dark cells. */
@@ -93,6 +115,9 @@ const NIGHT_COATS: Coats = {
   rainbow: { ...RAINBOW, edge: '#EDE6F7' },
   flame: { ...FLAME, edge: '#FFB45A' },
   galaxy: { ...GALAXY, edge: '#A99BEA' },
+  candy: { ...CANDY, edge: '#FBD3E4' },
+  glow: { body: '#DCFF72', edge: '#F4FFC9', ink: '#24330A', halo: '#B9FF3A' },
+  cactus: { ...CACTUS, edge: '#A6D691' },
 };
 
 const CONTRAST_COATS: Coats = {
@@ -105,6 +130,9 @@ const CONTRAST_COATS: Coats = {
   rainbow: { ...RAINBOW, edge: '#000000', ink: '#000000' },
   flame: { ...FLAME, edge: '#000000', ink: '#000000' },
   galaxy: { ...GALAXY, edge: '#000000', ink: '#000000' },
+  candy: { ...CANDY, edge: '#000000', ink: '#000000' },
+  glow: { body: '#CCFF33', edge: '#000000', ink: '#000000' },
+  cactus: { ...CACTUS, edge: '#000000', ink: '#000000' },
 };
 
 export interface Theme {

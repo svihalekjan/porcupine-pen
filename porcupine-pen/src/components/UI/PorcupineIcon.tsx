@@ -55,6 +55,11 @@ const STARS = [
 ] as const;
 const star = (x: number, y: number, r: number) =>
   `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
+const SPINES = 'M160 268l-10 -16M160 268l10 -16M146 332l-10 -16M146 332l10 -16M172 392l-10 -16M172 392l10 -16M192 316l-8 -14M192 316l8 -14';
+const PETALS = [0, 72, 144, 216, 288].map((degrees) => {
+  const angle = ((degrees - 90) * Math.PI) / 180;
+  return { x: 212 + 19 * Math.cos(angle), y: 208 + 19 * Math.sin(angle) };
+});
 const NOSE = { x: 414, y: 320, r: 21 };
 
 /** Gradient stops: rings that don't blend also end where the next one starts. */
@@ -79,11 +84,12 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit, coat }: 
   const chosenCoat = use(CoatContext);
   const { porcupine, coats, wear } = useTheme();
   const coatId = coat ?? chosenCoat;
-  const { body, edge, ink, rings, blend, stars }: Coat =
+  const { body, edge, ink, rings, blend, decor, halo }: Coat =
     coatId === 'green' ? { body: porcupine.body, edge: porcupine.body, ink: porcupine.eye } : coats[coatId];
   const { quills, puffed, eye } = baby ? BABY : ADULT;
   // A scarf or mask goes behind the eyes and mouth, everything else on top.
   const under = wears === 'scarf' || wears === 'hero';
+  const outline = mood === 'puffed' ? puffed : quills;
   const side = baby ? size * 0.8 : size;
   const line = { stroke: ink, strokeWidth: 12, strokeLinecap: 'round', strokeLinejoin: 'round', fill: 'none' } as const;
   return (
@@ -97,8 +103,24 @@ function PorcupineIconView({ size, baby = false, mood = 'calm', outfit, coat }: 
           </RadialGradient>
         </Defs>
       )}
-      <Path d={mood === 'puffed' ? puffed : quills} fill={rings ? `url(#coat-${coatId})` : body} {...(edge !== body && { stroke: edge, strokeWidth: 8, strokeLinejoin: 'round' as const })} />
-      {stars && STARS.map(([x, y, r]) => <Path key={x} d={star(x, y, r)} fill={wear.white} />)}
+      {halo && (
+        // Two strokes, so the light fades outwards. Wider ones would be cut off at the edge.
+        <>
+          <Path d={outline} fill="none" stroke={halo} strokeWidth={30} strokeLinejoin="round" opacity={0.3} />
+          <Path d={outline} fill="none" stroke={halo} strokeWidth={18} strokeLinejoin="round" opacity={0.45} />
+        </>
+      )}
+      <Path d={outline} fill={rings ? `url(#coat-${coatId})` : body} {...(edge !== body && { stroke: edge, strokeWidth: 8, strokeLinejoin: 'round' as const })} />
+      {decor === 'stars' && STARS.map(([x, y, r]) => <Path key={x} d={star(x, y, r)} fill={wear.white} />)}
+      {decor === 'spines' && (
+        <>
+          <Path d={SPINES} {...line} stroke={wear.horn} strokeWidth={7} />
+          {PETALS.map(({ x, y }) => (
+            <Circle key={x} cx={x} cy={y} r={15} fill={wear.pink} stroke={ink} strokeWidth={5} />
+          ))}
+          <Circle cx={212} cy={208} r={13} fill={wear.gold} />
+        </>
+      )}
       <OutfitBehind id={wears} ink={ink} />
       <Path d={ICON_PATHS.face} fill={porcupine.face} stroke={edge} strokeWidth={8} strokeLinejoin="round" />
       {under && <Outfit id={wears} ink={ink} mood={mood} />}

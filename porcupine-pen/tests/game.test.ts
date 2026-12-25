@@ -619,6 +619,11 @@ describe('achievements', () => {
     check('bow', easy(60), input(levels('twins-9-easy', 50)));
     check('headlamp', easy(60), input(levels('burrows-6-easy', 25)));
     check('clay', easy(120), input(levels('burrows-7-medium', 100)));
+    check('knight', easy(120), input(levels('classic-10-easy', 100)));
+    check('glow', easy(250), input(levels('burrows-7-medium', 200)));
+    check('cactus', input(dailies(1, 59)), input(dailies(1, 60)));
+    check('ninja', easy(99, { bestMs: 1 }), easy(100, { bestMs: 1 }));
+    check('detective', easy(199, { hintsUsed: 0 }), easy(200, { hintsUsed: 0 }));
     check('viking', input(levels('classic-6-hard', 99)), input(levels('classic-6-hard', 100)));
     check('zebra', easy(200), input(levels('twins-9-easy', 150)));
     check('pirate', easy(60), input(levels('classic-10-easy', 50)));
@@ -642,6 +647,7 @@ describe('achievements', () => {
     const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
     check('snow', slot(24), slot(25));
     check('headphones', slot(49), slot(50));
+    check('candy', slot(149), slot(150));
     check('leaves', slot(74), slot(75));
     const lessons = LESSONS.map((lesson) => lesson.id);
     assert.ok(earned(input({}, { graduated: true })).includes('gradcap'), 'kept when the lessons are started over');
@@ -664,7 +670,7 @@ describe('achievements', () => {
         if (reward.of === 'bestStreak') announced.push([n, reward.id]);
       }
     }
-    assert.deepEqual(announced, [[7, 'scarf'], [30, 'blossom'], [60, 'flame'], [100, 'crown']]);
+    assert.deepEqual(announced, [[7, 'scarf'], [14, 'wings'], [30, 'blossom'], [60, 'flame'], [100, 'crown']]);
     assert.ok(earned(input(dailies(1, 7)), day(60)).includes('scarf'), 'kept when the streak breaks');
     const late = { ...dailies(1, 6), [dailyLevelId('classic', day(7))]: { late: true } };
     assert.ok(!earned(input(late), day(8)).includes('scarf'), 'a late daily is not part of a streak');

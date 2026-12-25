@@ -66,7 +66,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 6.3 More kinds of rewards (× styles next), the rest of 6.4 Cooler wearables and coats, or 5.4 Fill Twins 10×10.
+**Suggested next:** 4.3 Pinch-to-zoom on 10×10, 4.4 Screen-reader pass, or 5.4 Fill Twins 10×10.
 
 ### 1. Teaching (our main edge)
 
@@ -132,16 +132,13 @@ support before they can produce levels.
 - [x] **6.1 Statistics screen** [Go, M]. Solved per mode/size/difficulty, best and average
       times, hint-free solves.
 - [x] **6.2 Achievements** [Go, M]. Eleven goals, each unlocking an outfit or the Blossom theme (`core/rewards.ts`).
-- [ ] **6.3 More kinds of rewards** [Go, M–L]. Unlocked by new achievements (never move existing rewards or raise goals,
+- [x] **6.3 More kinds of rewards** [Go, M–L]. Unlocked by new achievements (never move existing rewards or raise goals,
       so nobody loses what they earned). Locked ones stay hidden in Settings (done for all, Blossom too).
       Can be built one kind at a time, suggested order:
   - [x] **Hedgehog coats** (S): brown, white, midnight blue, gold; combine with every outfit.
   - [x] **More themes** (M): Autumn (250 puzzles) and Winter (30 dailies). Idea for later: Candy.
   - [x] **Win celebrations** (M): confetti (150 puzzles), disco (200), falling leaves (75 Endless), fireflies (100 Twins).
-  - [ ] **× styles** (S): paw prints, leaves or dots instead of the ×.
-- [ ] **6.4 Cooler wearables and coats** [Go, S–M]. Owner's wish; each needs a new achievement.
-  - [x] First batch: sunglasses, headphones, pirate, viking, superhero cape, space helmet; zebra, rainbow, flame and galaxy coats.
-  - [ ] Left: ninja headband, detective hat, knight's helmet, butterfly wings; coats: mint-to-pink, glow in the dark (Night theme), cactus.
+- [x] **6.4 Cooler wearables and coats** [Go, S–M]. Ten wearables and seven coats with patterns, each with its own achievement.
 
 ### 7. Launch & business
 

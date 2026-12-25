@@ -9,6 +9,7 @@ import { SettingsModal } from '@/components/UI/SettingsModal';
 import { WinModal, type WinAction } from '@/components/UI/WinModal';
 import { lessonForHint } from '@/core/academy';
 import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
+import type { GroupRef } from '@/core/explain';
 import { burrowLevelId, DAILY_DIFFICULTY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
 import { BURROW_LEVELS } from '@/core/pool/burrows';
@@ -26,6 +27,7 @@ import { applyLabel, hintMessage, techniqueName } from './hintText';
 
 const MAX_BOARD = 480;
 const NO_CELLS: readonly number[] = [];
+const NO_GROUPS: readonly GroupRef[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */
 const CHROME_HEIGHT = 300;
 
@@ -190,7 +192,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           board={state.board}
           conflicts={conflicts}
           autoMarks={autoMarks}
-          hintFocus={state.hint?.focus ?? NO_CELLS}
+          hintFocus={state.hint?.focus ?? NO_GROUPS}
           hintTargets={state.hint?.targets ?? NO_CELLS}
           completePens={session.completePens}
           penPatterns={settings.penPatterns}

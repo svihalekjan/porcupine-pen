@@ -1,4 +1,4 @@
-import { applyExplanation, explainNextStep, focusCells, targetCells, type Explanation } from '@/core/explain';
+import { applyExplanation, explainNextStep, focusGroups, targetCells, type Explanation, type GroupRef } from '@/core/explain';
 import { createEmptyBoard, createPuzzle } from '@/core/puzzle';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { isSolved } from '@/core/validator';
@@ -13,8 +13,8 @@ const HISTORY_LIMIT = 200;
  */
 export interface ActiveHint {
   readonly explanation: Exclude<Explanation, { kind: 'none' }>;
-  /** Where to look (softly highlighted). */
-  readonly focus: readonly CellIndex[];
+  /** Where to look (highlighted). */
+  readonly focus: readonly GroupRef[];
   /** What the conclusion is about (outlined). */
   readonly targets: readonly CellIndex[];
   readonly board: Board;
@@ -229,7 +229,7 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
         hintsUsed: state.hintsUsed + 1,
         hint: {
           explanation,
-          focus: focusCells(puzzle, explanation),
+          focus: focusGroups(explanation),
           targets: targetCells(explanation),
           board: state.board,
         },

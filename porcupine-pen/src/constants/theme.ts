@@ -72,7 +72,7 @@ export interface Theme {
   readonly conflictRing: string;
   readonly success: string;
   readonly hint: string;
-  /** Soft wash over the cells a hint asks you to look at. */
+  /** Washes out the pens around the ones a hint asks you to look at. */
   readonly hintDim: string;
   readonly hintText: string;
   readonly backdrop: string;
@@ -130,7 +130,7 @@ const MEADOW: Theme = {
   conflictRing: '#D9434A',
   success: '#4F8A4B',
   hint: '#E0A100',
-  hintDim: 'rgba(251, 246, 238, 0.72)',
+  hintDim: 'rgba(251, 246, 238, 0.82)',
   hintText: '#8A6400',
   backdrop: 'rgba(59, 47, 42, 0.45)',
   regions: [
@@ -176,7 +176,7 @@ const OCEAN: Theme = {
   conflictRing: '#D9434A',
   success: '#2E8A62',
   hint: '#E0A100',
-  hintDim: 'rgba(238, 244, 247, 0.72)',
+  hintDim: 'rgba(238, 244, 247, 0.82)',
   hintText: '#7A5800',
   backdrop: 'rgba(31, 51, 64, 0.45)',
   regions: [
@@ -317,7 +317,7 @@ const BLOSSOM: Theme = {
   conflictRing: '#C9283C',
   success: '#3A7A4C',
   hint: '#7A3FC0',
-  hintDim: 'rgba(253, 243, 246, 0.72)',
+  hintDim: 'rgba(253, 243, 246, 0.82)',
   hintText: '#6A35A8',
   backdrop: 'rgba(67, 37, 58, 0.5)',
   regions: [
@@ -364,7 +364,7 @@ const AUTUMN: Theme = {
   conflictRing: '#C9283C',
   success: '#4B7A36',
   hint: '#6B3FA8',
-  hintDim: 'rgba(250, 240, 225, 0.72)',
+  hintDim: 'rgba(250, 240, 225, 0.82)',
   hintText: '#5F3699',
   backdrop: 'rgba(61, 36, 23, 0.5)',
   regions: [
@@ -411,7 +411,7 @@ const WINTER: Theme = {
   conflictRing: '#C9283C',
   success: '#2B7D62',
   hint: '#D98A00',
-  hintDim: 'rgba(240, 244, 250, 0.72)',
+  hintDim: 'rgba(240, 244, 250, 0.82)',
   hintText: '#805000',
   backdrop: 'rgba(35, 44, 69, 0.5)',
   regions: [

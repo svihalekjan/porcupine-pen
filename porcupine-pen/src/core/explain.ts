@@ -55,15 +55,15 @@ export function groupCells(puzzle: Puzzle, group: GroupRef): CellIndex[] {
   return cells;
 }
 
-/** Cells to highlight softly (where to look) for an explanation. */
-export function focusCells(puzzle: Puzzle, explanation: Explanation): CellIndex[] {
+/** The pens, rows or columns to highlight (where to look) for an explanation. */
+export function focusGroups(explanation: Explanation): readonly GroupRef[] {
   switch (explanation.kind) {
     case 'forced':
-      return groupCells(puzzle, explanation.group);
+      return [explanation.group];
     case 'wouldBlock':
-      return groupCells(puzzle, explanation.blocked);
+      return [explanation.blocked];
     case 'pigeonhole':
-      return explanation.inner.flatMap((g) => groupCells(puzzle, g));
+      return explanation.inner;
     default:
       return [];
   }

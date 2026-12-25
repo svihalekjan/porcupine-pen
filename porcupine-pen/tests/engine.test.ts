@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { excludedCells } from '@/core/assist';
-import { applyExplanation, explainNextStep, focusCells, targetCells } from '@/core/explain';
+import { applyExplanation, explainNextStep, focusGroups, groupCells, targetCells } from '@/core/explain';
 import { resolveLevel } from '@/core/levelRegistry';
 import { LEVELS } from '@/core/levels';
 import { createPuzzle } from '@/core/puzzle';
@@ -99,7 +99,7 @@ describe('explained hints', () => {
     const puzzle = createPuzzle(level);
     const step = explainNextStep(puzzle, boardWith(25, []));
     assert.equal(step.kind, 'forced');
-    assert.ok(focusCells(puzzle, step).length >= targetCells(step).length);
+    assert.ok(focusGroups(step).flatMap((group) => groupCells(puzzle, group)).length >= targetCells(step).length);
   });
 
   // Follow hints from an empty board to the end. Every step must be correct

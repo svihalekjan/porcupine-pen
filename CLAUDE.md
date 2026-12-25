@@ -85,7 +85,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     `total` or change what counts. `ProgressContext.news` holds what the last win or lesson unlocked. Prizes stay a surprise:
     Settings shows only earned rewards, the Achievements screen shows goals but not the locked prizes (owner's wish).
   - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
-    `lessonForHint` links hints to lessons.
+    `lessonForHint` links hints to lessons. "Start all lessons over" empties `lessonsDone` and sets `graduated`, which keeps the achievement.
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
   - `burrows.ts`: Burrows trial, pens split into two parts with the **same pen id**, so solver, grader and hints need no
     changes. Finds the parts and tunnels for drawing (`Board/TunnelLayer`). Ten levels `burrows-1`…`10` in `pool/burrows.ts`,

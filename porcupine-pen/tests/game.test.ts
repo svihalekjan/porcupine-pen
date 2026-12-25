@@ -271,6 +271,7 @@ describe('saved progress', () => {
       endless: { 'twins-8-hard': { currentId: 'endless-twins-8-hard-1', solved: 3, bestMs: 900 } },
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
+      graduated: true,
       settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, outfit: 'scarf', coat: 'snow' },
     });
     const back = await repo.load();
@@ -284,6 +285,7 @@ describe('saved progress', () => {
     assert.equal(back.endless['twins-8-hard'].solved, 3);
     assert.deepEqual(back.recent, ['classic-6-easy-3']);
     assert.deepEqual(back.lessonsDone, ['fence']);
+    assert.equal(back.graduated, true);
     assert.deepEqual(back.settings, {
       autoX: true,
       haptics: false,
@@ -605,6 +607,7 @@ describe('achievements', () => {
     const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
     check('snow', slot(24), slot(25));
     const lessons = LESSONS.map((lesson) => lesson.id);
+    assert.ok(earned(input({}, { graduated: true })).includes('gradcap'), 'kept when the lessons are started over');
     check('gradcap', input({}, { lessonsDone: lessons.slice(1) }), input({}, { lessonsDone: lessons }));
   });
 

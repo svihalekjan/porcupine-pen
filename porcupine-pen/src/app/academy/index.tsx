@@ -1,4 +1,5 @@
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/UI/Mascot';
@@ -13,13 +14,22 @@ export default function AcademyScreen() {
   const theme = useTheme();
   const styles = useStyles();
   const navigation = useLevelNavigation();
-  const { lessonsDone } = useProgress().progress;
+  const { progress, restartLessons } = useProgress();
+  const { lessonsDone } = progress;
+  const list = useRef<ScrollViewInstance>(null);
+  const [confirming, setConfirming] = useState(false);
   const allDone = LESSONS.every((lesson) => lessonsDone.includes(lesson.id));
 
   return (
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title="Hedgehog Academy" onBack={navigation.back} />
-      <ScrollView contentContainerStyle={styles.scroll}>
+      <ScrollView
+        ref={list}
+        contentContainerStyle={styles.scroll}
+        // The question opens at the very bottom: bring its buttons into view.
+        onContentSizeChange={() => {
+          if (confirming) list.current?.scrollToEnd();
+        }}>
         <View style={styles.intro}>
           <Mascot size={72} mood={allDone ? 'happy' : 'calm'} hops={2} delayMs={300} />
           <Text style={styles.introText}>
@@ -48,8 +58,37 @@ export default function AcademyScreen() {
             </Pressable>
           );
         })}
+        {lessonsDone.length === 0 ? null : confirming ? (
+          <View style={styles.confirm}>
+            <Text style={styles.introText}>Clear the ticks of all lessons? Your achievements stay.</Text>
+            <View style={styles.choices}>
+              <TextButton label="Cancel" onPress={() => setConfirming(false)} />
+              <TextButton
+                label="Start over"
+                onPress={() => {
+                  setConfirming(false);
+                  restartLessons();
+                }}
+              />
+            </View>
+          </View>
+        ) : (
+          <TextButton label="Start all lessons over" onPress={() => setConfirming(true)} />
+        )}
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function TextButton({ label, onPress }: { readonly label: string; readonly onPress: () => void }) {
+  const styles = useStyles();
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.textButton, pressed && styles.pressed]}>
+      <Text style={styles.textButtonLabel}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -119,6 +158,28 @@ const useStyles = makeStyles((theme) => ({
   arrow: {
     fontSize: 28,
     color: theme.textMuted,
+  },
+  confirm: {
+    padding: Spacing.md,
+    borderRadius: 20,
+    backgroundColor: theme.surface,
+    borderWidth: 1,
+    borderColor: theme.well,
+  },
+  choices: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  textButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: Spacing.md,
+  },
+  textButtonLabel: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: theme.accent,
   },
   pressed: {
     opacity: 0.7,

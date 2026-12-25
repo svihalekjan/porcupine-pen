@@ -101,8 +101,8 @@ describe('academy lessons', () => {
 
   test('Follow-through: the idea forces one porcupine, which leaves a pen without room', () => {
     const steps = stepsOf('follow-through');
-    for (let i = 0; i < steps.length; i += 3) {
-      const [idea, forced, takeBack] = steps.slice(i, i + 3);
+    for (let i = 0; i < steps.length; i += 2) {
+      const [idea, forced] = steps.slice(i, i + 2);
       const puzzle = puzzleOf(idea);
       const [first] = idea.targets;
       assert.ok(!solve(puzzle, 1).firstSolution!.includes(first));
@@ -112,11 +112,9 @@ describe('academy lessons', () => {
       assert.equal(pens.length, 1);
       if (forced.focus.length > 0) assert.deepEqual(pens, forced.focus);
       assert.deepEqual(open(puzzle, [first], pens[0]), forced.targets);
-      assert.deepEqual(takeBack.porcupines, [first, ...forced.targets]);
-      const dead = groupsWithOpen(puzzle, takeBack.porcupines, 0, ['pen']);
+      const dead = groupsWithOpen(puzzle, [first, ...forced.targets], 0, ['pen']);
       assert.equal(dead.length, 1);
-      if (takeBack.focus.length > 0) assert.deepEqual(dead, takeBack.focus);
-      assert.deepEqual(takeBack.targets, [first]);
+      assert.deepEqual(dead, forced.doneFocus, 'the dead end is shown right away');
     }
   });
 
@@ -136,7 +134,6 @@ describe('academy lessons', () => {
       assert.equal(isStepDone(step, state), true);
       const board = stepBoard(puzzle, step, state);
       for (const cell of step.targets) assert.equal(board[cell], step.action === 'place' ? 'porcupine' : 'marked');
-      if (step.action === 'takeBack') assert.ok(!board.includes('porcupine'));
       assert.deepEqual(sorted(state.found), sorted(step.targets));
     }
   });
@@ -146,7 +143,7 @@ describe('academy lessons', () => {
       const missed = { ...NEW_STEP, misses: 1 };
       assert.ok(step.showAnswer || stepFocus(step, missed).length > 0, step.prompt);
       assert.equal(stepFocus(step, NEW_STEP).length > 0, !step.searchFirst && step.focus.length > 0);
-      assert.deepEqual(stepFocus(step, { ...NEW_STEP, found: step.targets }), []);
+      assert.deepEqual(stepFocus(step, { ...NEW_STEP, found: step.targets }), step.doneFocus ?? []);
     }
   });
 

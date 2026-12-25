@@ -25,11 +25,8 @@ export interface LessonStep {
   readonly searchFirst?: true;
   /** Outline the answer: the first steps show how it works. */
   readonly showAnswer: boolean;
-  /**
-   * What a correct tap does. `takeBack` ends a "what if": it removes the
-   * step's porcupines and crosses out the tapped one.
-   */
-  readonly action: 'place' | 'cross' | 'takeBack';
+  /** What a correct tap does. */
+  readonly action: 'place' | 'cross';
   /** Every cell that answers the question. */
   readonly targets: readonly CellIndex[];
   /** Part of a "what if", so the porcupines may be wrong on purpose. */
@@ -37,6 +34,8 @@ export interface LessonStep {
   readonly prompt: string;
   /** Said after a wrong tap. */
   readonly nudge: string;
+  /** Highlighted once everything is found: the dead end of a "what if". */
+  readonly doneFocus?: readonly GroupRef[];
   /** Said once everything is found. */
   readonly done: string;
 }
@@ -307,19 +306,8 @@ export const LESSONS: readonly Lesson[] = [
         whatIf: true,
         prompt: 'If that were true, the highlighted garden would have only one spot left. Where?',
         nudge: 'Find the cell without a × in the highlighted garden.',
-        done: 'So this hedgehog would have to be here. Keep going…',
-      },
-      {
-        levelId: 'classic-5-easy-247',
-        porcupines: [15, 6],
-        focus: [pen(1)],
-        showAnswer: true,
-        action: 'takeBack',
-        targets: [15],
-        whatIf: true,
-        prompt: 'Oh no: now the highlighted garden has no room at all! Our first idea must be wrong. Tap the outlined hedgehog to take it back.',
-        nudge: 'Tap the outlined hedgehog on the left edge.',
-        done: 'It led to a dead end, so that cell must stay empty. That’s a Follow-through.',
+        doneFocus: [pen(1)],
+        done: 'But now the highlighted garden has no room at all! So our first idea was wrong, and that cell must stay empty. That’s a Follow-through.',
       },
       {
         levelId: 'classic-5-medium-393',
@@ -343,19 +331,8 @@ export const LESSONS: readonly Lesson[] = [
         whatIf: true,
         prompt: 'The highlighted garden now has a single spot left. Place its hedgehog.',
         nudge: 'Find the cell without a × in the highlighted garden.',
-        done: 'Right. And what does that do to the others?',
-      },
-      {
-        levelId: 'classic-5-medium-393',
-        porcupines: [7, 0],
-        focus: [pen(2)],
-        showAnswer: false,
-        action: 'takeBack',
-        targets: [7],
-        whatIf: true,
-        prompt: 'The highlighted garden has no room left at all. Which hedgehog did we start with? Take it back.',
-        nudge: 'The first hedgehog was the one in the second row.',
-        done: 'You followed it through to the end. Now you know all the tricks the hints use!',
+        doneFocus: [pen(2)],
+        done: 'Again a garden without any room, so the first hedgehog can’t be there. Now you know all the tricks the hints use!',
       },
     ],
   },
@@ -442,21 +419,20 @@ export function isStepDone(step: LessonStep, state: StepState): boolean {
 
 /** The rows, columns or pens to highlight right now. */
 export function stepFocus(step: LessonStep, state: StepState): readonly GroupRef[] {
-  if (isStepDone(step, state) || (step.searchFirst && state.misses === 0)) return [];
+  if (isStepDone(step, state)) return step.doneFocus ?? [];
+  if (step.searchFirst && state.misses === 0) return [];
   return step.focus;
 }
 
 /** What to do, in a few words. */
 export function stepTask({ action, targets }: LessonStep): string {
   if (action === 'place') return targets.length === 1 ? 'Place a hedgehog' : `Place ${targets.length} hedgehogs`;
-  if (action === 'takeBack') return 'Take back a hedgehog';
   return targets.length === 1 ? 'Cross out 1 cell' : `Cross out ${targets.length} cells`;
 }
 
 /** The board to show: the step's position plus what the player found. */
 export function stepBoard(puzzle: Puzzle, step: LessonStep, state: StepState): Board {
-  const takenBack = step.action === 'takeBack' && isStepDone(step, state);
-  const porcupines = new Set(takenBack ? [] : step.porcupines);
+  const porcupines = new Set(step.porcupines);
   return Array.from({ length: puzzle.cellCount }, (_, cell) => {
     if (state.found.includes(cell)) {
       if (step.action === 'place') return 'porcupine';

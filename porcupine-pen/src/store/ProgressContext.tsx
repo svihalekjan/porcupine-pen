@@ -1,6 +1,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import { LESSONS } from '@/core/academy';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { isLateDaily } from '@/core/streak';
 import { addRecent } from '@/core/resume';
@@ -37,6 +38,8 @@ export interface ProgressApi {
   startEndless(slot: string, levelId: string): void;
   /** Ticks off an Academy lesson. */
   finishLesson(lessonId: string): void;
+  /** Clears the ticks of all lessons; the achievement for them stays. */
+  restartLessons(): void;
   updateSettings(patch: Partial<Settings>): void;
   /** Writes immediately (used when the app goes to the background). */
   flush(): void;
@@ -159,6 +162,12 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
           if (record.currentId && record.currentId !== levelId) delete games[record.currentId];
           return { ...prev, games, endless: { ...prev.endless, [key]: { ...record, currentId: levelId } } };
         }),
+      restartLessons: () =>
+        update((prev) => ({
+          ...prev,
+          lessonsDone: [],
+          graduated: prev.graduated || LESSONS.every((lesson) => prev.lessonsDone.includes(lesson.id)),
+        })),
       finishLesson: (lessonId) =>
         achieve(lessonId, (prev) =>
           prev.lessonsDone.includes(lessonId) ? prev : { ...prev, lessonsDone: [...prev.lessonsDone, lessonId] },

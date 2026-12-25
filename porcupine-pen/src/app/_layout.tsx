@@ -22,29 +22,29 @@ function ThemedApp() {
   return (
     <ThemeContext value={theme}>
       <OutfitContext value={progress.settings.outfit}>
-      <CoatContext value={progress.settings.coat}>
-        <StatusBar style={theme.dark ? 'light' : 'dark'} />
-        {ready ? (
-          <Stack
-            screenOptions={{
-              headerShown: false,
-              contentStyle: { backgroundColor: theme.background },
-            }}>
-            {/*
-              No edge-swipe "back" on the game screen: dragging across the board
-              from the left edge must mark cells, not leave the puzzle.
-              The ‹ button still goes back.
-            */}
-            <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
-            <Stack.Screen name="academy/[lesson]" options={{ gestureEnabled: false }} />
-          </Stack>
-        ) : (
-          <View
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
-            <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
-          </View>
-        )}
-      </CoatContext>
+        <CoatContext value={progress.settings.coat}>
+          <StatusBar style={theme.dark ? 'light' : 'dark'} />
+          {ready ? (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                contentStyle: { backgroundColor: theme.background },
+              }}>
+              {/*
+                No edge-swipe "back" on the game screen: dragging across the board
+                from the left edge must mark cells, not leave the puzzle.
+                The ‹ button still goes back.
+              */}
+              <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="academy/[lesson]" options={{ gestureEnabled: false }} />
+            </Stack>
+          ) : (
+            <View
+              style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.background }}>
+              <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
+            </View>
+          )}
+        </CoatContext>
       </OutfitContext>
     </ThemeContext>
   );

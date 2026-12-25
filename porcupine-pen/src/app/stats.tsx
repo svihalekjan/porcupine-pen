@@ -12,6 +12,7 @@ import { computeStreak, onTimeIds } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useToday } from '@/hooks/useToday';
 import { useProgress } from '@/store/ProgressContext';
 
 const time = (ms: number | null) => (ms === null ? '–' : formatDuration(ms));
@@ -19,12 +20,13 @@ const time = (ms: number | null) => (ms === null ? '–' : formatDuration(ms));
 /** /stats: what was solved, how fast, and how often without hints. */
 export default function StatsScreen() {
   const styles = useStyles();
+  const today = useToday();
   const navigation = useLevelNavigation();
   const { completed, endless } = useProgress().progress;
   const [mode, setMode] = useState<Mode>('classic');
   const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all');
   const stats = useMemo(() => computeStats({ completed, endless }), [completed, endless]);
-  const streak = computeStreak(onTimeIds(completed), new Date());
+  const streak = computeStreak(onTimeIds(completed), today);
   const { daily, levels, endless: endlessRows } = stats.byMode[mode];
 
   return (

@@ -9,14 +9,16 @@ import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { achievements, type Achievement } from '@/core/rewards';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useToday } from '@/hooks/useToday';
 import { useProgress } from '@/store/ProgressContext';
 
 /** /achievements: the goals and how far along they are. What each one unlocks stays a surprise. */
 export default function AchievementsScreen() {
   const styles = useStyles();
+  const today = useToday();
   const navigation = useLevelNavigation();
   const { progress } = useProgress();
-  const list = achievements(progress, new Date());
+  const list = achievements(progress, today);
   // Picking a celebration plays it.
   const { celebration } = progress.settings;
   const [picked, setPicked] = useState(false);

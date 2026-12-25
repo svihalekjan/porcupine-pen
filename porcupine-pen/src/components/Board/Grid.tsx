@@ -12,7 +12,7 @@ import { usePointerDrag } from '@/hooks/usePointerDrag';
 import { Cell } from './Cell';
 import { LineMarkers } from './LineMarkers';
 import { PenLayer } from './PenLayer';
-import { hopDelay } from './winWave';
+import { hopDelay } from '@/constants/winTiming';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const THIN = StyleSheet.hairlineWidth;

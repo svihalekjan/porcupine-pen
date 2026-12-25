@@ -3,13 +3,17 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailyCard } from '@/components/Home/DailyCard';
+import { ArrowButton } from '@/components/UI/ArrowButton';
 import { Icon } from '@/components/UI/Icon';
+import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { addMonths, compareMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel } from '@/core/levelRegistry';
 import { MODE_LIST, MODES } from '@/core/packs';
+import { hasMoves } from '@/core/puzzle';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useToday } from '@/hooks/useToday';
 import { useProgress } from '@/store/ProgressContext';
 
 const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
@@ -20,7 +24,7 @@ export default function CalendarScreen() {
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { progress } = useProgress();
-  const today = new Date();
+  const today = useToday();
   const todayKey = dateKey(today);
   const [selected, setSelected] = useState(todayKey);
   const [month, setMonth] = useState(() => monthOf(todayKey));
@@ -81,19 +85,13 @@ export default function CalendarScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
+      <ScreenHeader title="Daily calendar" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
-          <View style={styles.header}>
-            <ArrowButton glyph="‹" label="Back" onPress={navigation.back} />
-            <Text style={styles.title} accessibilityRole="header">
-              Daily calendar
-            </Text>
-          </View>
-
           <View style={styles.card}>
             <View style={styles.monthRow}>
               <ArrowButton
-                glyph="‹"
+                direction="back"
                 label="Previous month"
                 disabled={!canGoBack}
                 onPress={() => setMonth(addMonths(month, -1))}
@@ -102,7 +100,7 @@ export default function CalendarScreen() {
                 {monthTitle(month)}
               </Text>
               <ArrowButton
-                glyph="›"
+                direction="forward"
                 label="Next month"
                 disabled={!canGoForward}
                 onPress={() => setMonth(addMonths(month, 1))}
@@ -148,7 +146,7 @@ export default function CalendarScreen() {
                   mode={mode}
                   day={selected}
                   bestMs={progress.completed[id]?.bestMs ?? null}
-                  started={progress.games[id]?.board.some((c) => c !== 'empty') ?? false}
+                  started={hasMoves(progress.games[id]?.board ?? [])}
                   onPress={() => navigation.openLevel(id)}
                 />
               );
@@ -160,32 +158,6 @@ export default function CalendarScreen() {
         </View>
       </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function ArrowButton({
-  glyph,
-  label,
-  disabled = false,
-  onPress,
-}: {
-  readonly glyph: string;
-  readonly label: string;
-  readonly disabled?: boolean;
-  readonly onPress: () => void;
-}) {
-  const styles = useStyles();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      hitSlop={6}
-      style={({ pressed }) => [styles.arrow, pressed && styles.pressedWell, disabled && styles.arrowOff]}>
-      <Text style={styles.arrowGlyph}>{glyph}</Text>
-    </Pressable>
   );
 }
 
@@ -203,34 +175,6 @@ const useStyles = makeStyles((theme) => ({
     width: '100%',
     maxWidth: 520,
     gap: Spacing.md,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    paddingTop: Spacing.sm,
-    marginLeft: -Spacing.sm,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: theme.text,
-  },
-  arrow: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 22,
-  },
-  arrowOff: {
-    opacity: 0.25,
-  },
-  arrowGlyph: {
-    fontSize: 38,
-    lineHeight: 42,
-    marginTop: -4,
-    color: theme.textMuted,
   },
   card: {
     gap: Spacing.xs,
@@ -334,8 +278,5 @@ const useStyles = makeStyles((theme) => ({
   },
   pressed: {
     opacity: 0.7,
-  },
-  pressedWell: {
-    backgroundColor: theme.well,
   },
 }));

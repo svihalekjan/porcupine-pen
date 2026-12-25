@@ -48,3 +48,8 @@ export function areAdjacent(puzzle: Puzzle, a: CellIndex, b: CellIndex): boolean
     Math.abs(puzzle.colOf[a] - puzzle.colOf[b]) <= 1
   );
 }
+
+/** True if anything was placed or crossed out: the puzzle was started. */
+export function hasMoves(board: Board): boolean {
+  return board.some((cell) => cell !== 'empty');
+}

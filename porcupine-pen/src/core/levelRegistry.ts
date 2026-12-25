@@ -1,6 +1,6 @@
 import { decodeRegions, encodedLength } from './codec';
 import { generateLevel } from './generator';
-import { DIFFICULTIES, MODES, packLevelId, type Mode } from './packs';
+import { DIFFICULTIES, listId, MODES, packId, packLevelId, type Mode } from './packs';
 import { POOL } from './pool';
 import { BURROW_LEVELS } from './pool/burrows';
 import { DAILY_BLOCKS, type DailyBlock } from './pool/dailies';
@@ -104,7 +104,7 @@ export function endlessLevelId(mode: Mode, size: number, difficulty: Difficulty,
 
 /** Key for endless stats and the "continue" slot: one per mode, size and difficulty. */
 export function endlessKey(mode: Mode, size: number, difficulty: Difficulty): string {
-  return `${mode}-${size}-${difficulty}`;
+  return listId(mode, size, difficulty);
 }
 
 /**
@@ -130,16 +130,14 @@ export interface LevelInfo {
   readonly kind: LevelKind;
   readonly mode: Mode;
   readonly size: number;
-  /** Pack and Burrows levels: difficulty and level number (1-based). */
-  readonly difficulty?: Difficulty;
+  readonly difficulty: Difficulty;
+  /** Pack and Burrows levels: level number (1-based). */
   readonly number?: number;
-  /** Endless difficulty setting, for endless levels. */
-  readonly endlessDifficulty?: Difficulty;
 }
 
 /** How many bundled levels one list has (0 for sizes without levels). At most LEVELS_PER_LIST. */
 export function levelCount(mode: Mode, size: number, difficulty: Difficulty): number {
-  const list = POOL[`${mode}-${size}`]?.[difficulty];
+  const list = POOL[packId(mode, size)]?.[difficulty];
   return list ? list.length / encodedLength(size) : 0;
 }
 
@@ -158,7 +156,7 @@ export function levelInfo(rawId: string): LevelInfo | null {
   const daily = DAILY_PATTERN.exec(id);
   if (daily) {
     const mode: Mode = daily[1] === 'twins' ? 'twins' : 'classic';
-    return { kind: 'daily', mode, size: dailySize(mode, dailyDateOf(id) ?? '') };
+    return { kind: 'daily', mode, size: dailySize(mode, dailyDateOf(id) ?? ''), difficulty: DAILY_DIFFICULTY };
   }
   const endless = ENDLESS_PATTERN.exec(id);
   if (endless) {
@@ -166,7 +164,7 @@ export function levelInfo(rawId: string): LevelInfo | null {
     const size = Number(endless[2]);
     const { endlessSizes, retiredSizes } = MODES[mode];
     if (!endlessSizes.includes(size) && !retiredSizes.includes(size)) return null;
-    return { kind: 'endless', mode, size, endlessDifficulty: endless[3] as Difficulty };
+    return { kind: 'endless', mode, size, difficulty: endless[3] as Difficulty };
   }
   const burrows = BURROWS_PATTERN.exec(id);
   if (burrows) {
@@ -175,7 +173,7 @@ export function levelInfo(rawId: string): LevelInfo | null {
     return level ? { kind: 'burrows', mode: 'classic', size: level.size, difficulty: level.difficulty, number } : null;
   }
   const legacy = LEGACY_ENDLESS_PATTERN.exec(id);
-  if (legacy) return { kind: 'endless', mode: 'classic', size: Number(legacy[1]) };
+  if (legacy) return { kind: 'endless', mode: 'classic', size: Number(legacy[1]), difficulty: 'medium' };
   return null;
 }
 
@@ -215,9 +213,9 @@ function build(id: string): LevelDefinition | null {
   const { mode, size } = info;
   const { quota, label } = MODES[mode];
 
-  if (info.kind === 'pack' && info.number !== undefined && info.difficulty) {
+  if (info.kind === 'pack' && info.number !== undefined) {
     const width = encodedLength(size);
-    const list = POOL[`${mode}-${size}`][info.difficulty];
+    const list = POOL[packId(mode, size)][info.difficulty];
     const regions = decodeRegions(list.slice((info.number - 1) * width, info.number * width), size);
     if (!regions) return null;
     return {
@@ -255,7 +253,8 @@ function build(id: string): LevelDefinition | null {
     name: `Endless ${mode === 'twins' ? 'Twins ' : ''}${size}×${size}`,
     size,
     quota,
-    difficulty: info.endlessDifficulty,
+    // The oldest endless puzzles were generated without a target: asking for one would change them.
+    difficulty: LEGACY_ENDLESS_PATTERN.test(id) ? undefined : info.difficulty,
     seed,
   });
 }

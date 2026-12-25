@@ -1,28 +1,27 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { makeStyles, Spacing } from '@/constants/theme';
 
+import { ArrowButton } from './ArrowButton';
+
 interface ScreenHeaderProps {
   readonly title: string;
+  readonly subtitle?: string;
   readonly onBack: () => void;
 }
 
-/** A back button and a title, for simple screens. */
-export function ScreenHeader({ title, onBack }: ScreenHeaderProps) {
+/** A back button and a title, for every screen but Home and the game. */
+export function ScreenHeader({ title, subtitle, onBack }: ScreenHeaderProps) {
   const styles = useStyles();
   return (
     <View style={styles.header}>
-      <Pressable
-        onPress={onBack}
-        accessibilityRole="button"
-        accessibilityLabel="Back"
-        hitSlop={8}
-        style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-        <Text style={styles.glyph}>‹</Text>
-      </Pressable>
-      <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
-        {title}
-      </Text>
+      <ArrowButton direction="back" label="Back" onPress={onBack} />
+      <View style={styles.text}>
+        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      </View>
     </View>
   );
 }
@@ -34,26 +33,16 @@ const useStyles = makeStyles((theme) => ({
     gap: Spacing.sm,
     padding: Spacing.sm,
   },
-  back: {
-    width: 44,
-    height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 22,
-  },
-  glyph: {
-    fontSize: 38,
-    lineHeight: 42,
-    marginTop: -4,
-    color: theme.textMuted,
+  text: {
+    flex: 1,
   },
   title: {
-    flex: 1,
     fontSize: 24,
     fontWeight: '800',
     color: theme.text,
   },
-  pressed: {
-    backgroundColor: theme.well,
+  subtitle: {
+    fontSize: 14,
+    color: theme.textMuted,
   },
 }));

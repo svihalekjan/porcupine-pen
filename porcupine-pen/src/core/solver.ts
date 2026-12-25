@@ -108,7 +108,3 @@ export function solve(puzzle: Puzzle, limit = 2): SolveResult {
   place(0);
   return { count: solutions.length, firstSolution: solutions[0] ?? null, solutions };
 }
-
-export function hasUniqueSolution(puzzle: Puzzle): boolean {
-  return solve(puzzle, 2).count === 1;
-}

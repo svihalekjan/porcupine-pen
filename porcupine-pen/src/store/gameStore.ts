@@ -1,5 +1,5 @@
 import { applyExplanation, explainNextStep, focusGroups, targetCells, type Explanation, type GroupRef } from '@/core/explain';
-import { createEmptyBoard, createPuzzle } from '@/core/puzzle';
+import { createEmptyBoard, createPuzzle, hasMoves } from '@/core/puzzle';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { isSolved } from '@/core/validator';
 import type { SavedGame } from '@/services/storage';
@@ -31,7 +31,12 @@ export interface GameState {
   readonly lastStrokeId: number | null;
   readonly solved: boolean;
   /**
-   * Increments each time a move solves the level. The UI reacts to changes
+   * This run was solved once, also if the player undid that since. It counts only
+   * once; clearing the board starts a new run.
+   */
+  readonly won: boolean;
+  /**
+   * Increments each time a run is solved. The UI reacts to changes
    * (win modal, haptics, best time). Loading an already-solved save does not
    * bump it, so the celebration doesn't replay.
    */
@@ -57,12 +62,10 @@ export type GameAction =
   | { type: 'undo'; now: number }
   | { type: 'redo'; now: number }
   | { type: 'hint'; now: number }
-  | { type: 'dismissHint' }
   /** Stops the clock until the next move. */
   | { type: 'pause'; now: number }
   /** Restarts a paused clock without a move. */
-  | { type: 'resume'; now: number }
-  | { type: 'loadLevel'; level: LevelDefinition; saved?: SavedGame };
+  | { type: 'resume'; now: number };
 
 /** Tap cycle: empty → marked → porcupine → empty. */
 const NEXT_STATE: Record<CellState, CellState> = {
@@ -87,13 +90,15 @@ export function initialGameState(level: LevelDefinition, saved?: SavedGame): Gam
   // A save from an older layout of this level is ignored rather than misapplied.
   const usable = saved && saved.board.length === level.size * level.size ? saved : undefined;
   const board = usable?.board ?? createEmptyBoard(level.size);
+  const solved = isSolved(puzzleFor(level), board);
   return {
     level,
     board,
     past: [],
     future: [],
     lastStrokeId: null,
-    solved: isSolved(puzzleFor(level), board),
+    solved,
+    won: solved,
     solveCount: 0,
     elapsedMs: usable?.elapsedMs ?? 0,
     // The clock stays paused until the player's first move after loading.
@@ -105,7 +110,9 @@ export function initialGameState(level: LevelDefinition, saved?: SavedGame): Gam
 
 /** Elapsed time including the running stretch. */
 export function elapsedAt(state: GameState, now: number): number {
-  return state.resumedAt === null ? state.elapsedMs : state.elapsedMs + (now - state.resumedAt);
+  if (state.resumedAt === null) return state.elapsedMs;
+  // The phone's clock can be set back.
+  return state.elapsedMs + Math.max(0, now - state.resumedAt);
 }
 
 /** Snapshot for persistence. The running stretch is folded into `elapsedMs`. */
@@ -137,7 +144,8 @@ function applyBoard(
     ...history,
     board,
     solved,
-    solveCount: solved && !state.solved ? state.solveCount + 1 : state.solveCount,
+    won: state.won || solved,
+    solveCount: solved && !state.won ? state.solveCount + 1 : state.solveCount,
     elapsedMs,
     resumedAt: solved ? null : now,
     // A hint that completes the puzzle has nothing left to point at.
@@ -192,7 +200,9 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return commit(state, board, action.now, action.strokeId);
     }
     case 'reset': {
-      if (state.board.every((cell) => cell === 'empty')) return state;
+      if (!hasMoves(state.board)) return state;
+      // After a win this is a new run, with its own time and hints.
+      if (state.won) return { ...initialGameState(state.level), solveCount: state.solveCount };
       return commit(state, createEmptyBoard(state.level.size), action.now);
     }
     case 'undo': {
@@ -239,9 +249,5 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
       return state.resumedAt === null ? state : { ...state, elapsedMs: elapsedAt(state, action.now), resumedAt: null };
     case 'resume':
       return state.solved || state.resumedAt !== null ? state : { ...state, resumedAt: action.now };
-    case 'dismissHint':
-      return state.hint ? { ...state, hint: null } : state;
-    case 'loadLevel':
-      return initialGameState(action.level, action.saved);
   }
 }

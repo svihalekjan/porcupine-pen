@@ -7,19 +7,20 @@ import { ActionBar } from '@/components/Controls/ActionBar';
 import { Celebration, useCelebrationClock } from '@/components/UI/Celebration';
 import { Header } from '@/components/UI/Header';
 import { SettingsModal } from '@/components/UI/SettingsModal';
-import { WinModal, type WinAction } from '@/components/UI/WinModal';
+import { WinModal } from '@/components/UI/WinModal';
 import { lessonForHint } from '@/core/academy';
-import { firstUnsolvedNumber, nextChallenge } from '@/core/challenge';
+import { afterWin, type NextStep } from '@/core/afterWin';
+import { nextChallenge } from '@/core/challenge';
 import type { GroupRef } from '@/core/explain';
-import { burrowLevelId, DAILY_DIFFICULTY, dailyDateOf, dailyIdForDay, dateKey, formatDayLabel, endlessKey, levelCount, levelInfo } from '@/core/levelRegistry';
-import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from '@/core/packs';
-import { BURROW_LEVELS } from '@/core/pool/burrows';
+import { dailyDateOf, levelInfo } from '@/core/levelRegistry';
+import { DIFFICULTY_LABEL, MODES } from '@/core/packs';
+import { hasMoves } from '@/core/puzzle';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
-import { endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useToday } from '@/hooks/useToday';
 import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 import { useGameSession } from '@/store/useGameSession';
@@ -45,6 +46,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   const { state, puzzle, conflicts, autoMarks, porcupineCount, settings, actions } = session;
   const { progress, news } = useProgress();
   const navigation = useLevelNavigation();
+  const today = useToday();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const clock = useCelebrationClock(settings.celebration, session.celebrating);
 
@@ -56,7 +58,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   function shareDaily() {
     if (!day) return;
-    const streak = computeStreak(onTimeIds(progress.completed), new Date());
+    const streak = computeStreak(onTimeIds(progress.completed), today);
     const late = progress.completed[level.id]?.late;
     const text = dailyShareText(day, progress.completed, late ? 0 : streak.current);
     if (text) shareText(text);
@@ -64,108 +66,21 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   const rewards = news?.from === level.id ? news.rewards : [];
 
-  const { primary, note } = winOptions();
+  // What the win card offers: the next puzzle, and a step up.
+  const { next, note } = info ? afterWin(level.id, info, progress, today) : { next: null };
+  const challenge = info && info.kind !== 'burrows' ? nextChallenge(info) : null;
 
-  // The step up offered on the win card.
-  const challenge = info && info.kind !== 'burrows'
-    ? nextChallenge({
-        mode,
-        size: info.size,
-        difficulty: info.difficulty ?? info.endlessDifficulty ?? DAILY_DIFFICULTY,
-      })
-    : null;
-
-  function winOptions(): { primary: WinAction | null; note?: string } {
-    if (info?.kind === 'endless') {
-      const { size } = info;
-      const difficulty = info.endlessDifficulty ?? 'medium';
-      const solved = progress.endless[endlessKey(mode, size, difficulty)]?.solved ?? 0;
-      return {
-        primary: {
-          label: `New ${size}×${size} puzzle`,
-          onPress: () => navigation.newEndless(mode, size, difficulty, { replace: true }),
-        },
-        note: `${solved} ${DIFFICULTY_LABEL[difficulty].toLowerCase()} ${size}×${size} ${solved === 1 ? 'puzzle' : 'puzzles'} solved`,
-      };
-    }
-    if (info?.kind === 'pack' && info.number !== undefined && info.difficulty) {
-      const { size, difficulty, number } = info;
-      const count = levelCount(mode, size, difficulty);
-      const opensEndless =
-        number === LEVELS_TO_UNLOCK_ENDLESS &&
-        MODES[mode].endlessSizes.includes(size) &&
-        endlessUnlock(progress.completed, mode, size, difficulty).unlocked;
-      // Levels open in order; after replaying one past a gap, go to the gap.
-      const next = isLevelUnlocked(progress.completed, mode, size, difficulty, number + 1)
-        ? number + 1
-        : firstUnsolvedNumber({ mode, size, difficulty }, progress.completed);
-      if (next !== null && number < count) {
-        return {
-          primary: {
-            label: `Next: level ${next}`,
-            onPress: () => navigation.openLevel(packLevelId(mode, size, difficulty, next), { replace: true }),
-          },
-          note: opensEndless
-            ? `Endless ${DIFFICULTY_LABEL[difficulty]} ${size}×${size} is now open on the home screen!`
-            : undefined,
-        };
-      }
-      return {
-        primary: { label: 'Back to levels', onPress: navigation.back },
-        note:
-          count < LEVELS_PER_LIST
-            ? `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level for now. More are coming in an update!`
-            : `That was the last ${DIFFICULTY_LABEL[difficulty].toLowerCase()} level. Impressive!`,
-      };
-    }
-    if (info?.kind === 'burrows' && info.number !== undefined) {
-      const { number } = info;
-      const all = BURROW_LEVELS.map((_, i) => i + 1);
-      // The next open one after this, else the first one skipped.
-      const open = all.filter((n) => n !== number && !progress.completed[burrowLevelId(n)]);
-      const next = open.find((n) => n > number) ?? open[0];
-      if (next === undefined) {
-        return {
-          primary: { label: 'Back to Burrows', onPress: navigation.back },
-          note: 'That was the whole trial. Did you like the tunnels?',
-        };
-      }
-      return {
-        primary: {
-          label: `Next: level ${next}`,
-          onPress: () => navigation.openLevel(burrowLevelId(next), { replace: true }),
-        },
-      };
-    }
-    // Daily: offer the same day's other puzzle if it's still open.
-    const otherId = day && dailyIdForDay(mode === 'classic' ? 'twins' : 'classic', day);
-    if (otherId && !progress.completed[otherId]) {
-      return {
-        primary: {
-          label: mode === 'classic' ? 'Play Daily Twins' : 'Play Daily Classic',
-          onPress: () => navigation.openLevel(otherId, { replace: true }),
-        },
-      };
-    }
-    return {
-      primary: null,
-      note:
-        day && day < dateKey(new Date())
-          ? `Both puzzles of ${formatDayLabel(day)} are done!`
-          : 'Both dailies done! Come back tomorrow for new ones.',
-    };
+  function goOn(step: NextStep) {
+    if (step.kind === 'level') navigation.openLevel(step.id, { replace: true });
+    else if (step.kind === 'back') navigation.back();
+    else if (info) navigation.newEndless(info.mode, info.size, info.difficulty, { replace: true });
   }
 
   /** Closes the win card before moving to another screen. */
-  function leaving({ label, onPress }: WinAction): WinAction {
-    return {
-      label,
-      onPress: () => {
-        actions.dismissWin();
-        onPress();
-      },
-    };
-  }
+  const leaving = (go: () => void) => () => {
+    actions.dismissWin();
+    go();
+  };
 
   const hintLesson = state.hint && lessonForHint(state.hint.explanation);
   const technique = state.hint && techniqueName(state.hint.explanation);
@@ -209,7 +124,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         <ActionBar
           canUndo={state.past.length > 0}
           canRedo={state.future.length > 0}
-          canClear={state.board.some((cell) => cell !== 'empty')}
+          canClear={hasMoves(state.board)}
           canHint={!state.solved}
           autoX={settings.autoX}
           onUndo={actions.undo}
@@ -248,20 +163,20 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         levelName={level.name}
         timeMs={state.elapsedMs}
         bestMs={session.bestMs}
-        primary={primary && leaving(primary)}
+        primary={next && { label: next.label, onPress: leaving(() => goOn(next)) }}
         challenge={
           // A new reward takes its place, so the card still fits small phones.
           challenge && rewards.length === 0
-            ? leaving({
+            ? {
                 label: `${DIFFICULTY_LABEL[challenge.difficulty]} ${challenge.size}×${challenge.size}`,
-                onPress: () => navigation.openChallenge(challenge, info?.kind === 'endless'),
-              })
+                onPress: leaving(() => navigation.openChallenge(challenge, info?.kind === 'endless')),
+              }
             : null
         }
         rewards={rewards}
         celebration={<Celebration id={settings.celebration} clock={clock} />}
         onShare={day ? shareDaily : null}
-        onMenu={leaving({ label: '', onPress: navigation.home }).onPress}
+        onMenu={leaving(navigation.home)}
         note={note}
         onClose={actions.dismissWin}
       />

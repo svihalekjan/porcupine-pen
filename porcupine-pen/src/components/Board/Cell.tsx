@@ -14,7 +14,7 @@ import { PorcupineIcon, type PorcupineMood } from '@/components/UI/PorcupineIcon
 import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
 
-import { HOP_MS } from './winWave';
+import { HOP_MS } from '@/constants/winTiming';
 
 interface CellProps {
   readonly index: number;

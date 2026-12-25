@@ -1,7 +1,8 @@
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Spacing, makeStyles } from '@/constants/theme';
 
+import { ArrowButton } from './ArrowButton';
 import { PorcupineIcon } from './PorcupineIcon';
 import { SettingsButton } from './SettingsButton';
 import { Timer } from './Timer';
@@ -32,14 +33,7 @@ export function Header({
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <Pressable
-          onPress={onBack}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-          <Text style={styles.backGlyph}>‹</Text>
-        </Pressable>
+        <ArrowButton direction="back" label="Back" size={48} onPress={onBack} />
         <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
           {levelName}
         </Text>
@@ -74,22 +68,6 @@ const useStyles = makeStyles((theme) => ({
     fontWeight: '800',
     color: theme.text,
     textAlign: 'center',
-  },
-  back: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 24,
-  },
-  backGlyph: {
-    color: theme.textMuted,
-    fontSize: 38,
-    lineHeight: 42,
-    marginTop: -4,
-  },
-  pressed: {
-    backgroundColor: theme.well,
   },
   infoRow: {
     flexDirection: 'row',

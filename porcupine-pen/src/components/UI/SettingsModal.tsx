@@ -1,23 +1,19 @@
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 
 import {
-  CELEBRATION_IDS,
-  CELEBRATION_LABEL,
   COAT_IDS,
   COAT_LABEL,
   earnedRewards,
   OUTFIT_IDS,
   OUTFIT_LABEL,
   REWARDS,
-  type CelebrationId,
   type Reward,
 } from '@/core/rewards';
 import { makeStyles, Spacing, THEMES, useTheme } from '@/constants/theme';
 import { THEME_IDS, type Settings } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
-import { Celebration, CelebrationPicture } from './Celebration';
 import { PorcupineIcon } from './PorcupineIcon';
 
 interface SettingsModalProps {
@@ -31,27 +27,17 @@ interface SettingsModalProps {
 
 export function SettingsModal({ visible, settings, onChange, onClose, rule }: SettingsModalProps) {
   const styles = useStyles();
-  // Plays a celebration when it is picked; `run` lets the same one play again.
-  const [preview, setPreview] = useState<{ readonly id: CelebrationId; readonly run: number }>({ id: 'hop', run: 0 });
-  const close = () => {
-    setPreview({ id: 'hop', run: 0 });
-    onClose();
-  };
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         {/* Beside the card, not around it: a touchable parent would fight the list for scroll gestures. */}
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Close settings" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close settings" />
         <View style={styles.card} accessibilityViewIsModal>
           <Text style={styles.title} accessibilityRole="header">
             Settings
           </Text>
           <ScrollView style={styles.list} contentContainerStyle={styles.cardContent}>
-            <Looks
-              settings={settings}
-              onChange={onChange}
-              onPreview={(id) => setPreview(({ run }) => ({ id, run: run + 1 }))}
-            />
+            <Looks settings={settings} onChange={onChange} />
 
             <SettingRow
               label="Auto-X"
@@ -97,25 +83,20 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
           </ScrollView>
           <View style={styles.footer}>
             <Pressable
-              onPress={close}
+              onPress={onClose}
               accessibilityRole="button"
               style={({ pressed }) => [styles.done, pressed && styles.pressed]}>
               <Text style={styles.doneLabel}>Done</Text>
             </Pressable>
           </View>
         </View>
-        <Celebration key={preview.run} id={preview.id} />
       </View>
     </Modal>
   );
 }
 
-interface LooksProps extends Pick<SettingsModalProps, 'settings' | 'onChange'> {
-  readonly onPreview: (id: CelebrationId) => void;
-}
-
-/** Theme, coat, outfit and celebration. Rewards show up once an achievement unlocks them. */
-function Looks({ settings, onChange, onPreview }: LooksProps) {
+/** Theme, coat and outfit. Rewards show up once an achievement unlocks them. */
+function Looks({ settings, onChange }: Pick<SettingsModalProps, 'settings' | 'onChange'>) {
   const styles = useStyles();
   const { progress } = useProgress();
   // Only what is earned: the rest stays a surprise.
@@ -124,7 +105,6 @@ function Looks({ settings, onChange, onPreview }: LooksProps) {
   const themes = THEME_IDS.filter((id) => !REWARDS.some((r) => r.id === id) || has('theme', id) || settings.theme === id);
   const outfits = OUTFIT_IDS.filter((id) => has('outfit', id));
   const coats = COAT_IDS.filter((id) => has('coat', id));
-  const celebrations = CELEBRATION_IDS.filter((id) => id === 'hop' || has('celebration', id));
   return (
     <>
       <Text style={styles.sectionTitle}>Theme</Text>
@@ -153,25 +133,6 @@ function Looks({ settings, onChange, onPreview }: LooksProps) {
             {(['none', ...outfits] as const).map((id) => (
               <LookOption key={id} label={OUTFIT_LABEL[id]} selected={settings.outfit === id} onSelect={() => onChange({ outfit: id })}>
                 <PorcupineIcon size={48} outfit={id} />
-              </LookOption>
-            ))}
-          </View>
-        </>
-      ) : null}
-      {celebrations.length > 1 ? (
-        <>
-          <Text style={styles.sectionTitle}>When you solve a puzzle</Text>
-          <View style={styles.outfits} accessibilityRole="radiogroup">
-            {celebrations.map((id) => (
-              <LookOption
-                key={id}
-                label={CELEBRATION_LABEL[id]}
-                selected={settings.celebration === id}
-                onSelect={() => {
-                  onChange({ celebration: id });
-                  onPreview(id);
-                }}>
-                {id === 'hop' ? <PorcupineIcon size={48} mood="happy" /> : <CelebrationPicture id={id} size={48} />}
               </LookOption>
             ))}
           </View>

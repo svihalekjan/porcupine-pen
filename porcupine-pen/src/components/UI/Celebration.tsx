@@ -13,12 +13,17 @@ import Animated, {
 import type { CelebrationId } from '@/core/rewards';
 import { useTheme, type Theme } from '@/constants/theme';
 
-type PartyId = Exclude<CelebrationId, 'hop'>;
+import { DiscoBallPicture, DiscoParty } from './DiscoParty';
 
-const DURATION_MS = 4000;
-const PIECES: Readonly<Record<PartyId, number>> = { leaves: 24, confetti: 36, fireflies: 22 };
+/** Celebrations made of many small pieces. */
+type PartyId = Exclude<CelebrationId, 'hop' | 'disco'>;
+
+const DURATION_MS = 5500;
+const PIECES: Readonly<Record<PartyId, number>> = { leaves: 26, confetti: 44, fireflies: 24 };
 /** Share of the time by which the last piece has started; each one then takes the rest. */
-const LAST_START = 0.4;
+const LAST_START: Readonly<Record<PartyId, number>> = { leaves: 0.4, confetti: 0.12, fireflies: 0.3 };
+/** About the middle of the board, as a share of the screen height. */
+const BOARD = 0.42;
 
 /** Looks random but is the same on every render: a value from 0 to 1 for piece `i`. */
 const scatter = (i: number, salt: number) => ((i + 1) * 0.618034 + salt * 0.754878 + i * i * salt * 0.0137) % 1;
@@ -62,26 +67,46 @@ function Core({ kind }: { readonly kind: PartyId }) {
   return kind === 'fireflies' ? <View style={[styles.core, { backgroundColor: party.firefly }]} /> : null;
 }
 
-/** Plays once over everything around it, then stays invisible. Nothing with the system's Reduce Motion on. */
-export function Celebration({ id }: { readonly id: CelebrationId }) {
-  const reduceMotion = useReducedMotion();
-  return id === 'hop' || reduceMotion ? null : <Party key={id} kind={id} />;
+/**
+ * The clock of a celebration, from 0 to 1: runs once when `playing` turns on, and again when another
+ * celebration is picked meanwhile. Every `Celebration` with the same clock shows the same moment.
+ */
+export function useCelebrationClock(id: CelebrationId, playing: boolean): SharedValue<number> {
+  const clock = useSharedValue(0);
+  useEffect(() => {
+    if (!playing || id === 'hop') return;
+    clock.set(withTiming(1, { duration: DURATION_MS, easing: Easing.linear }));
+    return () => {
+      cancelAnimation(clock);
+      clock.set(0);
+    };
+  }, [clock, id, playing]);
+  return clock;
 }
 
-function Party({ kind }: { readonly kind: PartyId }) {
+interface CelebrationProps {
+  readonly id: CelebrationId;
+  readonly clock: SharedValue<number>;
+}
+
+/**
+ * Lies over the whole screen; invisible before and after it plays, and never shown with the system's Reduce Motion on.
+ * A dialog is a window of its own, so the game draws this twice, on the screen and in the win card. As both
+ * follow one clock, the pieces seem to move on from the board to the card.
+ */
+export function Celebration({ id, clock }: CelebrationProps) {
   const { width, height } = useWindowDimensions();
-  const progress = useSharedValue(0);
-
-  useEffect(() => {
-    progress.set(withTiming(1, { duration: DURATION_MS, easing: Easing.linear }));
-    return () => cancelAnimation(progress);
-  }, [progress]);
-
+  const reduceMotion = useReducedMotion();
+  if (id === 'hop' || reduceMotion) return null;
   return (
     <View style={styles.layer} aria-hidden>
-      {Array.from({ length: PIECES[kind] }, (_, i) => (
-        <Piece key={i} kind={kind} index={i} progress={progress} width={width} height={height} />
-      ))}
+      {id === 'disco' ? (
+        <DiscoParty clock={clock} width={width} height={height} />
+      ) : (
+        Array.from({ length: PIECES[id] }, (_, i) => (
+          <Piece key={`${id}${i}`} kind={id} index={i} clock={clock} width={width} height={height} />
+        ))
+      )}
     </View>
   );
 }
@@ -89,27 +114,43 @@ function Party({ kind }: { readonly kind: PartyId }) {
 interface PieceProps {
   readonly kind: PartyId;
   readonly index: number;
-  readonly progress: SharedValue<number>;
+  readonly clock: SharedValue<number>;
   readonly width: number;
   readonly height: number;
 }
 
-function Piece({ kind, index, progress, width, height }: PieceProps) {
+function Piece({ kind, index, clock, width, height }: PieceProps) {
   const { party } = useTheme();
-  const start = LAST_START * scatter(index, 1);
+  const last = LAST_START[kind];
+  const start = last * scatter(index, 1);
   const x = width * scatter(index, 2);
-  const sway = (kind === 'confetti' ? 14 : 36) * (index % 2 === 0 ? 1 : -1);
+  const sway = 36 * (index % 2 === 0 ? 1 : -1);
   const turns = 360 * (0.5 + scatter(index, 3)) * (index % 2 === 0 ? 1 : -1);
-  const home = height * (0.15 + 0.8 * scatter(index, 4));
+  const home = height * (BOARD - 0.2 + 0.5 * scatter(index, 4));
+  // Confetti: how hard it is thrown up, and how much of that gravity takes back to end below the screen.
+  const toss = height * (0.9 + scatter(index, 4));
+  const gravity = toss + height * (1.1 - BOARD);
 
   const animated = useAnimatedStyle(() => {
-    const t = Math.min(Math.max((progress.get() - start) / (1 - LAST_START), 0), 1);
+    const t = Math.min(Math.max((clock.get() - start) / (1 - last), 0), 1);
     const wave = Math.sin(t * Math.PI * 3);
     if (kind === 'fireflies') {
-      // Drift up from where they sit, glowing on and off.
+      // Rise from the board, glowing on and off.
       return {
         opacity: Math.sin(t * Math.PI) * (0.65 + 0.35 * Math.cos(t * Math.PI * 6)),
-        transform: [{ translateX: x + sway * wave }, { translateY: home - 140 * t }],
+        transform: [{ translateX: x + sway * wave }, { translateY: home - 180 * t }],
+      };
+    }
+    if (kind === 'confetti') {
+      // Bursts out of the board, then flutters down.
+      return {
+        opacity: t === 0 || t === 1 ? 0 : 1,
+        transform: [
+          { translateX: width / 2 + (x - width / 2) * 1.3 * Math.min(t * 2.2, 1) + 10 * wave },
+          { translateY: height * BOARD - toss * t + gravity * t * t },
+          { rotate: `${turns * t}deg` },
+          { scaleY: Math.cos(t * Math.PI * 7) },
+        ],
       };
     }
     return {
@@ -118,8 +159,6 @@ function Piece({ kind, index, progress, width, height }: PieceProps) {
         { translateX: x + sway * wave },
         { translateY: -40 + (height + 80) * t },
         { rotate: `${turns * t}deg` },
-        // Confetti turns over as it falls.
-        { scaleY: kind === 'confetti' ? Math.cos(t * Math.PI * 7) : 1 },
       ],
     };
   });
@@ -139,9 +178,10 @@ const STILL = [
   [0.66, 0.6],
 ] as const;
 
-/** A still picture of a celebration, for Settings and Achievements. */
-export function CelebrationPicture({ id, size }: { readonly id: PartyId; readonly size: number }) {
+/** A still picture of a celebration, for Achievements. */
+export function CelebrationPicture({ id, size }: { readonly id: Exclude<CelebrationId, 'hop'>; readonly size: number }) {
   const { party } = useTheme();
+  if (id === 'disco') return <DiscoBallPicture size={size} />;
   return (
     <View style={{ width: size, height: size }}>
       {STILL.map(([left, top], i) => (

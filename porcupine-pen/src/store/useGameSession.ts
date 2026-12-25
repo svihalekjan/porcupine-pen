@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
-import { winWaveMs } from '@/components/Board/winWave';
+import { CELEBRATION_MS, winWaveMs } from '@/components/Board/winWave';
 import { excludedCells } from '@/core/assist';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
 import { completePens } from '@/core/pens';
@@ -155,7 +155,8 @@ export function useGameSession(level: LevelDefinition): GameSession {
   const [revealedWin, setRevealedWin] = useState<string | null>(null);
   // Null again if the player undoes the winning move meanwhile.
   const activeWin = state.solved ? winKey : null;
-  const waveMs = reduceMotion ? 0 : winWaveMs(level.size * (level.quota ?? 1));
+  const partyMs = progress.settings.celebration === 'hop' ? 0 : CELEBRATION_MS;
+  const waveMs = reduceMotion ? 0 : winWaveMs(level.size * (level.quota ?? 1)) + partyMs;
   useEffect(() => {
     if (!activeWin) return;
     const timer = setTimeout(() => setRevealedWin(activeWin), waveMs);

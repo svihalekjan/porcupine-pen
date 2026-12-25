@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Celebration, useCelebrationClock } from '@/components/UI/Celebration';
 import { Icon } from '@/components/UI/Icon';
 import { RewardPicture, UseRewardButton } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
@@ -13,21 +15,32 @@ import { useProgress } from '@/store/ProgressContext';
 export default function AchievementsScreen() {
   const styles = useStyles();
   const navigation = useLevelNavigation();
-  const list = achievements(useProgress().progress, new Date());
+  const { progress } = useProgress();
+  const list = achievements(progress, new Date());
+  // Picking a celebration plays it.
+  const { celebration } = progress.settings;
+  const [picked, setPicked] = useState(false);
+  const clock = useCelebrationClock(celebration, picked);
   return (
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title="Achievements" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.intro}>Each one unlocks a surprise, mostly something for your hedgehog to wear.</Text>
         {list.map((item) => (
-          <Row key={item.reward.id} item={item} />
+          <Row key={item.reward.id} item={item} onUse={() => setPicked(item.reward.kind === 'celebration')} />
         ))}
       </ScrollView>
+      <Celebration id={celebration} clock={clock} />
     </SafeAreaView>
   );
 }
 
-function Row({ item: { reward, done, earned } }: { readonly item: Achievement }) {
+interface RowProps {
+  readonly item: Achievement;
+  readonly onUse: () => void;
+}
+
+function Row({ item: { reward, done, earned }, onUse }: RowProps) {
   const styles = useStyles();
   const theme = useTheme();
   return (
@@ -58,7 +71,7 @@ function Row({ item: { reward, done, earned } }: { readonly item: Achievement })
           </View>
         )}
       </View>
-      {earned ? <UseRewardButton reward={reward} /> : null}
+      {earned ? <UseRewardButton reward={reward} onUse={onUse} /> : null}
     </View>
   );
 }

@@ -156,6 +156,7 @@ describe('academy lessons', () => {
     const near = all.filter(
       (c) => Math.abs(puzzle.rowOf[c] - puzzle.rowOf[p]) <= 1 && Math.abs(puzzle.colOf[c] - puzzle.colOf[p]) <= 1,
     );
+    assert.ok(first.hideMarks, 'no × before the player learns to make them');
     assert.deepEqual(touching.targets, near);
     assert.deepEqual(lines.marks, near);
     const inLine = all.filter((c) => puzzle.rowOf[c] === puzzle.rowOf[p] || puzzle.colOf[c] === puzzle.colOf[p]);

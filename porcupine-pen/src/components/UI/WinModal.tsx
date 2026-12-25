@@ -1,11 +1,10 @@
+import type { ReactNode } from 'react';
 import { Modal, Pressable, Text, View } from 'react-native';
 
 import { formatDuration } from '@/core/format';
 import type { Reward } from '@/core/rewards';
 import { Spacing, makeStyles } from '@/constants/theme';
-import { useProgress } from '@/store/ProgressContext';
 
-import { Celebration } from './Celebration';
 import { Mascot } from './Mascot';
 import { RewardCard } from './RewardCard';
 
@@ -29,16 +28,24 @@ interface WinModalProps {
   readonly rewards: readonly Reward[];
   /** Opens the share sheet with the result; only dailies have one. */
   readonly onShare: (() => void) | null;
+  /** The running celebration, carried on from the board. */
+  readonly celebration: ReactNode;
   readonly onMenu: () => void;
   readonly onClose: () => void;
 }
 
-export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, rewards, onShare, onMenu, onClose }: WinModalProps) {
+export function WinModal({ visible, levelName, timeMs, bestMs, primary, challenge, note, rewards, onShare, celebration, onMenu, onClose }: WinModalProps) {
   const styles = useStyles();
-  const { celebration } = useProgress().progress.settings;
   const isBest = bestMs !== null && timeMs <= bestMs;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      // Covers the whole screen on Android too, so the celebration lines up with the one on the board.
+      statusBarTranslucent
+      navigationBarTranslucent
+      animationType="fade"
+      onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View style={styles.card} accessibilityViewIsModal>
           <Mascot size={110} mood="happy" hops={3} delayMs={250} />
@@ -95,7 +102,7 @@ export function WinModal({ visible, levelName, timeMs, bestMs, primary, challeng
           </View>
         </View>
         {/* In front of the card, which fills most of a small phone. Touches pass through. */}
-        <Celebration id={celebration} />
+        {celebration}
       </View>
     </Modal>
   );

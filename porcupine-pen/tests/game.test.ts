@@ -607,6 +607,7 @@ describe('achievements', () => {
     check('gold', easy(250), input(levels('classic-6-hard', 200)));
     check('brown', easy(60), input(dailies(1, 10)));
     check('confetti', easy(149), easy(150));
+    check('disco', easy(199), easy(200));
     check('fireflies', easy(120), input(levels('twins-9-easy', 100)));
     check('winter', input(dailies(1, 29)), input(dailies(1, 30)));
     check('autumn', easy(249), easy(250));

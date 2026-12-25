@@ -47,14 +47,15 @@ export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter'] as const;
 export type RewardThemeId = (typeof REWARD_THEME_IDS)[number];
 const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter' };
 
-/** What plays over the win card; the hedgehogs always hop. */
-export const CELEBRATION_IDS = ['hop', 'leaves', 'confetti', 'fireflies'] as const;
+/** What plays when a puzzle is solved; the hedgehogs always hop. */
+export const CELEBRATION_IDS = ['hop', 'leaves', 'confetti', 'fireflies', 'disco'] as const;
 export type CelebrationId = (typeof CELEBRATION_IDS)[number];
 export const CELEBRATION_LABEL: Readonly<Record<CelebrationId, string>> = {
   hop: 'Just the hop',
   leaves: 'Falling leaves',
   confetti: 'Confetti',
   fireflies: 'Fireflies',
+  disco: 'Disco',
 };
 
 /** The parts of the saved progress that achievements are made from. */
@@ -155,6 +156,7 @@ export const REWARDS: readonly Reward[] = [
   wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
   theme('winter', 'Frosty mornings', 'Solve 30 daily puzzles', 30, 'dailies'),
   party('confetti', 'Party time', 'Solve 150 puzzles', 150, 'solved'),
+  party('disco', 'Dance floor', 'Solve 200 puzzles', 200, 'solved'),
   party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
   party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
   theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),

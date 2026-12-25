@@ -67,7 +67,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               {settings.doubleTap
                 ? 'Tap a cell to add or remove ×. Double-tap to place a hedgehog, tap it to pick it up.'
                 : 'Tap a cell to cycle × → hedgehog → empty.'}{' '}
-              Drag across cells to mark many × at once.
+              Drag across cells to mark many × at once. Pinch the board to zoom in, and drag with two fingers to move it.
             </Text>
           </ScrollView>
           <View style={styles.footer}>

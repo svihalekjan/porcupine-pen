@@ -1,24 +1,26 @@
-import { StyleSheet } from 'react-native';
-import Svg, { Ellipse, G, Path } from 'react-native-svg';
+import { Ellipse, G, Path } from 'react-native-svg';
 
 import type { Tunnel } from '@/core/burrows';
 import { regionColor, useTheme } from '@/constants/theme';
+
+import { BoardSvg } from './BoardSvg';
 
 interface TunnelLayerProps {
   readonly tunnels: readonly Tunnel[];
   readonly size: number;
   readonly cellSize: number;
+  readonly detail: number;
 }
 
 /**
  * Burrows: a tunnel in the pen's colour from one part to the other, with a
  * burrow entrance at both ends. Drawn under the cells, so porcupines and × stay on top.
  */
-export function TunnelLayer({ tunnels, size, cellSize }: TunnelLayerProps) {
+export function TunnelLayer({ tunnels, size, cellSize, detail }: TunnelLayerProps) {
   const theme = useTheme();
   const side = size * cellSize;
   return (
-    <Svg width={side} height={side} style={styles.layer}>
+    <BoardSvg side={side} detail={detail}>
       {tunnels.map(({ pen, curve }) => {
         const [a, control, b] = curve.map(({ x, y }) => ({ x: x * cellSize, y: y * cellSize }));
         const path = `M${a.x} ${a.y}Q${control.x} ${control.y} ${b.x} ${b.y}`;
@@ -32,13 +34,6 @@ export function TunnelLayer({ tunnels, size, cellSize }: TunnelLayerProps) {
           </G>
         );
       })}
-    </Svg>
+    </BoardSvg>
   );
 }
-
-const styles = StyleSheet.create({
-  layer: {
-    ...StyleSheet.absoluteFill,
-    pointerEvents: 'none',
-  },
-});

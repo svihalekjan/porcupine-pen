@@ -7,12 +7,13 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
+import { Path } from 'react-native-svg';
 
 import { tunnelsOf } from '@/core/burrows';
 import type { CellIndex, Puzzle } from '@/core/types';
 import { makeStyles, regionColor, useTheme } from '@/constants/theme';
 
+import { BoardSvg } from './BoardSvg';
 import { boardPattern } from './penPatterns';
 import { TunnelLayer } from './TunnelLayer';
 
@@ -23,6 +24,8 @@ interface PenLayerProps {
   readonly complete: ReadonlySet<number>;
   /** Draw a texture on every pen, so they don't rely on colour. */
   readonly patterns: boolean;
+  /** See `BoardSvg`. */
+  readonly detail: number;
 }
 
 const rectOf = (cell: CellIndex, size: number, cellSize: number) => ({
@@ -33,7 +36,7 @@ const rectOf = (cell: CellIndex, size: number, cellSize: number) => ({
 });
 
 /** The bottom layer of the board: pen colours, optional textures, the glow of full pens, and tunnels. */
-export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps) {
+export function PenLayer({ puzzle, cellSize, complete, patterns, detail }: PenLayerProps) {
   const styles = useStyles();
   const { regionOf } = puzzle;
   const pens = useMemo(() => {
@@ -45,11 +48,11 @@ export function PenLayer({ puzzle, cellSize, complete, patterns }: PenLayerProps
 
   return (
     <View style={styles.layer}>
-      <PenFills puzzle={puzzle} cellSize={cellSize} patterns={patterns} />
+      <PenFills puzzle={puzzle} cellSize={cellSize} patterns={patterns} detail={detail} />
       {pens.map(([pen, cells]) => (
         <PenGlow key={pen} active={complete.has(pen)} cells={cells} size={puzzle.size} cellSize={cellSize} />
       ))}
-      {tunnels.length > 0 ? <TunnelLayer tunnels={tunnels} size={puzzle.size} cellSize={cellSize} /> : null}
+      {tunnels.length > 0 ? <TunnelLayer tunnels={tunnels} size={puzzle.size} cellSize={cellSize} detail={detail} /> : null}
     </View>
   );
 }
@@ -58,10 +61,11 @@ interface PenFillsProps {
   readonly puzzle: Puzzle;
   readonly cellSize: number;
   readonly patterns: boolean;
+  readonly detail: number;
 }
 
 /** Colours and textures. Memoized: they don't change while playing. */
-const PenFills = memo(function PenFills({ puzzle, cellSize, patterns }: PenFillsProps) {
+const PenFills = memo(function PenFills({ puzzle, cellSize, patterns, detail }: PenFillsProps) {
   const theme = useTheme();
   const styles = useStyles();
   const { size, regionOf } = puzzle;
@@ -76,10 +80,10 @@ const PenFills = memo(function PenFills({ puzzle, cellSize, patterns }: PenFills
         />
       ))}
       {pattern && (
-        <Svg width={side} height={side} style={styles.layer}>
+        <BoardSvg side={side} detail={detail}>
           <Path d={pattern.stroke} stroke={theme.patternInk} strokeWidth={cellSize * 0.03} fill="none" />
           <Path d={pattern.fill} fill={theme.patternInk} />
-        </Svg>
+        </BoardSvg>
       )}
     </>
   );

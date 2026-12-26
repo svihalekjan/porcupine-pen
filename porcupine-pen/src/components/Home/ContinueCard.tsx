@@ -2,6 +2,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { formatDuration } from '@/core/format';
 import type { Resume } from '@/core/resume';
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 
 const TITLE: Readonly<Record<Resume['kind'], string>> = {
@@ -25,6 +26,7 @@ export function ContinueCard({ resume, onPress }: ContinueCardProps) {
       accessibilityRole="button"
       accessibilityLabel={`${TITLE[resume.kind]}: ${resume.label}${time ? `, ${time} so far` : ''}`}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+      <Shade radius={18} lit />
       <View style={styles.text}>
         <Text style={styles.title}>{TITLE[resume.kind]}</Text>
         <Text style={styles.label} numberOfLines={1} adjustsFontSizeToFit>

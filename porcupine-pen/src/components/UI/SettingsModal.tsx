@@ -4,6 +4,7 @@ import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import type { Settings } from '@/services/storage';
 
 import { Looks } from './Looks';
+import { Shade } from './Shade';
 
 interface SettingsModalProps {
   readonly visible: boolean;
@@ -81,6 +82,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onPress={onClose}
               accessibilityRole="button"
               style={({ pressed }) => [styles.done, pressed && styles.pressed]}>
+              <Shade radius={14} lit />
               <Text style={styles.doneLabel}>Done</Text>
             </Pressable>
           </View>

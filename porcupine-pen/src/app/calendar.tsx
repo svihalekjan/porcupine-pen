@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DailyCard } from '@/components/Home/DailyCard';
 import { ArrowButton } from '@/components/UI/ArrowButton';
@@ -11,6 +10,7 @@ import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel } from '@/core/leve
 import { DAILY_MODES, MODES } from '@/core/packs';
 import { hasMoves } from '@/core/puzzle';
 import { computeStreak, onTimeIds } from '@/core/streak';
+import { Screen } from '@/components/UI/Screen';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useAnnouncement } from '@/hooks/useScreenReader';
@@ -86,7 +86,7 @@ export default function CalendarScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader title="Daily calendar" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
@@ -159,7 +159,7 @@ export default function CalendarScreen() {
           ) : null}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 

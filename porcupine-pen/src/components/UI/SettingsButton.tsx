@@ -3,6 +3,8 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { makeStyles, useTheme } from '@/constants/theme';
 
+import { Shade } from './Shade';
+
 /** Eight teeth around the middle of a 24×24 box. */
 const TEETH = Array.from({ length: 8 }, (_, i) => {
   const angle = (i * Math.PI) / 4;
@@ -28,6 +30,7 @@ export function SettingsButton({ onPress, disabled = false }: SettingsButtonProp
       accessibilityState={{ disabled }}
       hitSlop={8}
       style={({ pressed }) => [styles.button, pressed && styles.pressed, disabled && styles.disabled]}>
+      <Shade radius={24} />
       <Svg width={30} height={30} viewBox="0 0 24 24">
         <Path d={TEETH} stroke={theme.text} strokeWidth={3.8} />
         <Circle cx={12} cy={12} r={5.6} stroke={theme.text} strokeWidth={4} fill="none" />

@@ -92,7 +92,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     the choice is saved (`settings.theme`, `settings.benched`, `settings.celebration`). Its counts never go down, so nothing earned is lost: don't raise a
     `total` or change what counts. `ProgressContext.news` holds what the last win or lesson unlocked. Prizes stay a surprise:
     Settings shows only earned rewards (no celebrations), the Achievements screen shows goals but not the locked prizes (owner's wish).
-    The first unlocks come fast on purpose. The Neon theme needs the whole cyberpunk crew.
+    The first unlocks come fast on purpose. The Toxic theme needs the whole cyberpunk crew.
   - `academy.ts`: Street School lessons (positions on bundled levels, answers, texts) and step logic.
     `lessonForHint` links hints to lessons. "Start all lessons over" empties `lessonsDone` and sets `graduated`, which keeps the achievement
     (it takes `LESSONS_TO_GRADUATE`, seven, however many lessons there are).
@@ -116,14 +116,16 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `hooks/`: `useToday` (the date in components, see below), `useLevelNavigation`, `usePointerDrag` (taps and drags on the board).
 - `hooks/useScreenReader`: `useAnnouncement` reads out changes (not `accessibilityLiveRegion`, which is Android only), `useReaderFocus` moves to a
   heading. Squares need both `onAccessibilityTap` (iOS) and the `activate` action (Android). Texts that say "highlighted" or "outlined" need `describeMarks`.
-- `constants/theme.ts`: themes **Street / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter / Neon** (`REWARD_THEME_IDS`). Components get colours via
+- `constants/theme.ts`: themes **Street / Neon** (cyberpunk) **/ Noir / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter / Toxic / Sunset** (`REWARD_THEME_IDS`).
+  Each has a `scene` (gradient and drawing, `UI/scenes.ts`), drawn by `UI/Backdrop` behind every screen: use `UI/Screen`, not `SafeAreaView`. Buttons get `UI/Shade` as first child (`lit` for a main button). Contrast stays plain. Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `constants/winTiming.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
   cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip, level tiles, Endless, links), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   `UI/CrashScreen` replaces a screen that failed (`screenErrorBoundary` in `app/_layout.tsx`).
-  `UI/CharacterArt` draws the characters in a 100 × 100 box: an `outline` for the white sticker edge, which keeps them visible on every pen colour, and `draw(mood)`.
-  All show moods the same way through `Eyes` (calm, clash, asleep, happy). Their colours are `CAST` in `theme.ts`, the same in every theme.
+  `UI/CharacterArt` draws the characters in a 100 × 100 box: an `outline` for the one line around them (`theme.castEdge`, light in dark themes so they stand out), and `draw(mood)`.
+  The style is for adults (owner's wish): flat planes lit from the left, no ink lines inside, no cartoon eyes, never a second outline.
+  All show moods through what glows, mostly `Eyes`: red for a clash, dim when asleep, gold for a win. Their colours are `CAST` in `theme.ts`, the same in every theme.
   `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (`UI/logoArt.ts` has the name's outlines).
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
   It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).

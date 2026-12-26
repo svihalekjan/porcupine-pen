@@ -1,11 +1,12 @@
 import { usePathname, type ErrorBoundaryProps } from 'expo-router';
 import { Pressable, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 
 import { Mascot } from './Mascot';
+import { Screen } from './Screen';
+import { Shade } from './Shade';
 
 /** Shown in place of a screen that failed, with a way out. */
 export function CrashScreen({ retry }: ErrorBoundaryProps) {
@@ -13,7 +14,7 @@ export function CrashScreen({ retry }: ErrorBoundaryProps) {
   const navigation = useLevelNavigation();
   const isHome = usePathname() === '/';
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <Mascot size={110} mood="asleep" />
       <Text style={styles.title} accessibilityRole="header">
         Something went wrong
@@ -23,6 +24,7 @@ export function CrashScreen({ retry }: ErrorBoundaryProps) {
         onPress={() => void retry()}
         accessibilityRole="button"
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+        <Shade radius={14} lit />
         <Text style={styles.buttonLabel}>Try again</Text>
       </Pressable>
       {isHome ? null : (
@@ -33,7 +35,7 @@ export function CrashScreen({ retry }: ErrorBoundaryProps) {
           <Text style={styles.linkLabel}>Back to menu</Text>
         </Pressable>
       )}
-    </SafeAreaView>
+    </Screen>
   );
 }
 

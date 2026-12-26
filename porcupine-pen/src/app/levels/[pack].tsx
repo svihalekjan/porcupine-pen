@@ -1,7 +1,6 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/UI/Icon';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
@@ -21,6 +20,8 @@ import { POOL } from '@/core/pool';
 import { hasMoves } from '@/core/puzzle';
 import type { Difficulty } from '@/core/types';
 import { solvedCount } from '@/core/unlock';
+import { Screen } from '@/components/UI/Screen';
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -48,9 +49,9 @@ export default function PackScreen() {
 
   if (!mode || !POOL[pack]) {
     return (
-      <SafeAreaView style={styles.screen}>
+      <Screen style={styles.screen}>
         <ScreenHeader title="No levels here" onBack={navigation.back} />
-      </SafeAreaView>
+      </Screen>
     );
   }
 
@@ -62,7 +63,7 @@ export default function PackScreen() {
   const rowHeight = tileSize + Spacing.sm;
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader
         title={packTitle(mode, size)}
         subtitle={
@@ -88,6 +89,7 @@ export default function PackScreen() {
             onPress={() => navigation.openLevel(idOf(firstUnsolved))}
             accessibilityRole="button"
             style={({ pressed }) => [styles.continue, pressed && styles.pressed]}>
+            <Shade radius={14} lit />
             <Text style={styles.continueLabel}>
               {firstUnsolved === 1 ? 'Start' : 'Continue'} · level {firstUnsolved}
             </Text>
@@ -153,7 +155,7 @@ export default function PackScreen() {
           );
         }}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }
 

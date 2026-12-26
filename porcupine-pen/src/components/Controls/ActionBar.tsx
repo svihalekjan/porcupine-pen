@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/UI/Icon';
+import { Shade } from '@/components/UI/Shade';
 import { Spacing, makeStyles, useTheme } from '@/constants/theme';
 
 interface ActionBarProps {
@@ -76,6 +77,7 @@ function ActionButton({
         pressed && styles.buttonPressed,
         disabled && styles.buttonDisabled,
       ]}>
+      <Shade radius={12} />
       <Icon name={icon} color={active ? theme.onAccent : theme.text} />
       <Text style={[styles.label, active && styles.textActive]} numberOfLines={1}>
         {label}

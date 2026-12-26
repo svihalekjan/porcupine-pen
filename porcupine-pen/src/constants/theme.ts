@@ -4,28 +4,39 @@ import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'rea
 import type { DailyMode } from '@/core/packs';
 import type { ThemeId } from '@/services/storage';
 
-/** Colours of the characters: inked stickers, the same in every theme. */
+/** Colours of the characters: flat planes with light from the left, the same in every theme. */
 export const CAST = {
-  ink: '#141210',
-  coal: '#3B3733',
-  white: '#FFFFFF',
-  paper: '#F3EAD8',
-  pink: '#FF4F79',
-  blue: '#2E6BFF',
-  orange: '#FF7A2F',
-  green: '#35C28A',
-  olive: '#7B8F3F',
-  // The cyberpunk crew.
-  void: '#0C0616',
-  teal: '#2FF3E0',
-  rose: '#FF2D6F',
-  sun: '#FFE14A',
-  lilac: '#C9B8FF',
-  plum: '#3A2A66',
-  violet: '#5A3CFF',
-  skin: '#B87957',
+  black: '#0B0A10',
+  ink: '#1B1924',
+  coal: '#2B2935',
+  slate: '#4A4959',
+  steel: '#A9AFC0',
+  bone: '#E6DFCE',
+  sand: '#A89C80',
+  crimson: '#C4213A',
+  wine: '#7A1026',
+  magenta: '#DB1F62',
+  plum: '#861446',
+  tan: '#D29C78',
+  umber: '#5E3A2B',
+  brown: '#8F5F47',
+  rust: '#B3481E',
+  amber: '#F0A02C',
+  gold: '#FFC53A',
+  olive: '#5B6142',
+  moss: '#3A3F2C',
+  navy: '#33446E',
+  teal: '#0F7F7C',
+  cyan: '#22D3CF',
+  indigo: '#2A2168',
+  violet: '#6A4BE0',
+  /** Eyes: a clash, idle and a win. */
+  alert: '#FF2B3D',
+  off: '#77748A',
+  win: '#FFD84A',
   /** Behind the character in the logo and app icon. */
-  tile: '#FFD21F',
+  tile: '#FFC41A',
+  tileShade: '#E88A00',
 } as const;
 
 /** Win celebrations; the same in every theme, as they fall over light and dark alike. */
@@ -38,11 +49,33 @@ const PARTY = {
   glow: 'rgba(255, 190, 40, 0.35)',
 };
 
+/** Light and shadow laid over buttons (`UI/Shade`). */
+export const SHADE = { light: '#FFFFFF', dark: '#000000' } as const;
+
+/** What is drawn on the background: see `UI/Backdrop`. */
+export type SceneArt = 'halftone' | 'city' | 'rain' | 'hazard' | 'sun' | 'waves' | 'dust' | 'none';
+export interface Scene {
+  /** Top and bottom colour of the background. */
+  readonly from: string;
+  readonly to: string;
+  readonly art: SceneArt;
+  /** Lines and shapes of the drawing, faint enough to read text on. */
+  readonly ink: string;
+  /** A second colour, where the drawing has one. */
+  readonly glow?: string;
+}
+
 export interface Theme {
   readonly id: ThemeId;
   readonly name: string;
   readonly dark: boolean;
+  /** Plain background, also under `scene`. */
   readonly background: string;
+  readonly scene: Scene;
+  /** The one outline around the characters, to stand out on every pen. */
+  readonly castEdge: string;
+  /** Light around the board and the main buttons. */
+  readonly neon?: string;
   readonly surface: string;
   /** Soft background behind controls and borders of cards. */
   readonly well: string;
@@ -87,44 +120,46 @@ export interface Theme {
   readonly party: typeof PARTY;
 }
 
-/** The normal look: black ink on yellow. The id is from the first theme, Meadow, and is in saved settings. */
+/** The normal look: black on a yellow wall, with halftone dots. The id is from the first theme, Meadow, and is in saved settings. */
 const STREET: Theme = {
   id: 'meadow',
   name: 'Street',
   dark: false,
-  background: '#FFD21F',
+  background: '#F4B31C',
+  scene: { from: '#FFCB2E', to: '#E58E0A', art: 'halftone', ink: 'rgba(23, 21, 27, 0.13)' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
-  well: '#F6E6A6',
+  well: '#FFE3A0',
   text: '#141210',
-  textMuted: '#54471A',
-  accent: '#141210',
-  onAccent: '#FFD21F',
+  textMuted: '#4A3500',
+  accent: '#17151B',
+  onAccent: '#FFC93A',
   penBorder: '#141210',
   penBorderWidth: 4,
   cellLine: 'rgba(20, 18, 16, 0.24)',
   cellLineBold: 'rgba(20, 18, 16, 0.42)',
-  mark: '#3B3733',
+  mark: '#1D1B18',
   markShade: 'rgba(20, 18, 16, 0.12)',
   conflict: 'rgba(255, 255, 255, 0.85)',
   conflictRing: '#D4122F',
   success: '#17592C',
-  hint: '#1F4FE0',
-  hintDim: 'rgba(255, 246, 214, 0.84)',
-  hintText: '#1F4FE0',
+  hint: '#1F3FD0',
+  hintDim: 'rgba(250, 226, 170, 0.84)',
+  hintText: '#1B2FA8',
   backdrop: 'rgba(20, 18, 16, 0.55)',
   regions: [
-    '#FF9DB4', // gum
-    '#8FD0FF', // sky
-    '#FFF3C9', // paper
-    '#B5E3A1', // weeds
-    '#D8C4FF', // lilac
-    '#FFB27A', // brick
-    '#7FD9C8', // mint
-    '#D9B98C', // cardboard
-    '#F49AE0', // magenta
-    '#C9C4B8', // concrete
-    '#D7EA6B', // lime
-    '#9FB0F2', // denim
+    '#E8798F', // rust pink
+    '#6FB3DE', // sky
+    '#EFE3BE', // paper
+    '#93C47D', // weeds
+    '#B79BE8', // violet
+    '#E9925A', // brick
+    '#58BDB0', // copper green
+    '#BE9A68', // cardboard
+    '#D977BE', // magenta
+    '#A9A497', // concrete
+    '#C2D04E', // acid
+    '#7F92DE', // denim
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
@@ -139,6 +174,8 @@ const OCEAN: Theme = {
   name: 'Ocean',
   dark: false,
   background: '#EEF4F7',
+  scene: { from: '#F2F8FA', to: '#BFD9E6', art: 'waves', ink: 'rgba(31, 51, 64, 0.10)' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#DCE7EE',
   text: '#1F3340',
@@ -185,6 +222,8 @@ const NIGHT: Theme = {
   name: 'Night',
   dark: true,
   background: '#16151B',
+  scene: { from: '#24222E', to: '#0E0D12', art: 'dust', ink: 'rgba(241, 236, 230, 0.22)' },
+  castEdge: '#F1ECE6',
   surface: '#22212A',
   well: '#2E2C38',
   text: '#F1ECE6',
@@ -232,6 +271,8 @@ const CONTRAST: Theme = {
   name: 'Contrast',
   dark: false,
   background: '#FFFFFF',
+  scene: { from: '#FFFFFF', to: '#FFFFFF', art: 'none', ink: '#000000' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#D9D9D9',
   text: '#000000',
@@ -279,6 +320,8 @@ const BLOSSOM: Theme = {
   name: 'Blossom',
   dark: false,
   background: '#FDF3F6',
+  scene: { from: '#FFF3F6', to: '#F0C3D5', art: 'halftone', ink: 'rgba(84, 48, 74, 0.10)' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#F5DFE7',
   text: '#43253A',
@@ -326,6 +369,8 @@ const AUTUMN: Theme = {
   name: 'Autumn',
   dark: false,
   background: '#FAF0E1',
+  scene: { from: '#FBF0DD', to: '#E8BE86', art: 'waves', ink: 'rgba(61, 36, 23, 0.11)' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#EEDFC8',
   text: '#3D2417',
@@ -373,6 +418,8 @@ const WINTER: Theme = {
   name: 'Winter',
   dark: false,
   background: '#F0F4FA',
+  scene: { from: '#F4F8FD', to: '#B9C8E4', art: 'dust', ink: 'rgba(255, 255, 255, 0.95)' },
+  castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#DDE4F0',
   text: '#232C45',
@@ -414,22 +461,25 @@ const WINTER: Theme = {
   party: PARTY,
 };
 
-/** A city at night; a reward for the whole cyberpunk crew. */
+/** Cyberpunk: a city at night, with glowing borders. */
 const NEON: Theme = {
   id: 'neon',
   name: 'Neon',
   dark: true,
-  background: '#12081F',
-  surface: '#1E1033',
-  well: '#33204F',
+  background: '#0D0620',
+  scene: { from: '#1D0B45', to: '#0A0318', art: 'city', ink: '#FF2D9A', glow: '#26E6FF' },
+  castEdge: '#F2ECFF',
+  neon: '#FF2D9A',
+  surface: '#1B0F38',
+  well: '#2C1A55',
   text: '#F2ECFF',
-  textMuted: '#B3A3D1',
-  accent: '#2FF3E0',
-  onAccent: '#0C0616',
-  penBorder: '#0C0616',
-  penBorderWidth: 4,
-  cellLine: 'rgba(0, 0, 0, 0.35)',
-  cellLineBold: 'rgba(0, 0, 0, 0.5)',
+  textMuted: '#B9A8E0',
+  accent: '#FF2D9A',
+  onAccent: '#0D0620',
+  penBorder: '#26E6FF',
+  penBorderWidth: 3,
+  cellLine: 'rgba(150, 200, 255, 0.2)',
+  cellLineBold: 'rgba(150, 200, 255, 0.38)',
   mark: '#F2ECFF',
   markShade: 'rgba(0, 0, 0, 0.22)',
   conflict: 'rgba(255, 45, 111, 0.5)',
@@ -440,23 +490,170 @@ const NEON: Theme = {
   hintText: '#FFE14A',
   backdrop: 'rgba(0, 0, 0, 0.65)',
   regions: [
-    '#7A2F8F', // violet
-    '#1F6F9C', // rain
-    '#A83A55', // sign red
-    '#2F7D6A', // jade
-    '#8F6A22', // sodium
-    '#4A4AA8', // indigo
-    '#B0522C', // rust
-    '#4F8A34', // toxic
-    '#A8408F', // magenta
-    '#5F6478', // steel
-    '#2E93A8', // cyan
-    '#7C5648', // brick
+    '#4A1A80', // violet
+    '#0F4478', // rain
+    '#7A1848', // sign red
+    '#0E5E56', // jade
+    '#6B4E12', // sodium
+    '#2B2F8C', // indigo
+    '#7C3216', // rust
+    '#2F641C', // toxic
+    '#701876', // magenta
+    '#43475E', // steel
+    '#14708C', // cyan
+    '#5A3530', // brick
   ],
-  penGlow: '#F2ECFF',
+  penGlow: '#FF4DB0',
   glowRest: 0.2,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#C2246A', '#6E1450'], twins: ['#4B3AD0', '#261A7A'] },
+  daily: { classic: ['#D11F80', '#5A0F5E'], twins: ['#1B7FC4', '#2A1A86'] },
+  onDaily: '#FFFFFF',
+  party: PARTY,
+};
+
+/** Rain, smoke and one red light. */
+const NOIR: Theme = {
+  id: 'noir',
+  name: 'Noir',
+  dark: true,
+  background: '#121317',
+  scene: { from: '#2B2E38', to: '#08090B', art: 'rain', ink: 'rgba(220, 228, 245, 0.16)' },
+  castEdge: '#ECEDEF',
+  surface: '#1D1F26',
+  well: '#2D303A',
+  text: '#ECEDEF',
+  textMuted: '#A9ADB9',
+  accent: '#E5364C',
+  onAccent: '#FFFFFF',
+  penBorder: '#060709',
+  penBorderWidth: 4,
+  cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.5)',
+  mark: '#FFFFFF',
+  markShade: 'rgba(0, 0, 0, 0.24)',
+  conflict: 'rgba(255, 43, 61, 0.45)',
+  conflictRing: '#FF5C6A',
+  success: '#7FD6A4',
+  hint: '#FFC94D',
+  hintDim: 'rgba(12, 13, 16, 0.72)',
+  hintText: '#FFC94D',
+  backdrop: 'rgba(0, 0, 0, 0.65)',
+  regions: [
+    '#5B6270', // slate
+    '#7A6A5E', // smoke
+    '#4E6B6A', // verdigris
+    '#7C5560', // dried rose
+    '#6A6F4E', // moss
+    '#5A5480', // ink
+    '#8A8D96', // ash
+    '#3F5468', // harbour
+    '#7E7A45', // brass
+    '#6B4A3E', // leather
+    '#4D7158', // bottle
+    '#8C6B85', // mauve
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.2,
+  patternInk: 'rgba(255, 255, 255, 0.16)',
+  daily: { classic: ['#B01E33', '#4A0D18'], twins: ['#4A5162', '#1E222B'] },
+  onDaily: '#FFFFFF',
+  party: PARTY,
+};
+
+/** Acid green and warning tape; a reward for the whole cyberpunk crew. */
+const TOXIC: Theme = {
+  id: 'toxic',
+  name: 'Toxic',
+  dark: true,
+  background: '#0E1408',
+  scene: { from: '#26350F', to: '#060902', art: 'hazard', ink: 'rgba(182, 255, 46, 0.11)' },
+  castEdge: '#EEF7DD',
+  surface: '#19220F',
+  well: '#2A3818',
+  text: '#EEF7DD',
+  textMuted: '#AEBF92',
+  accent: '#B6FF2E',
+  onAccent: '#0E1408',
+  penBorder: '#050802',
+  penBorderWidth: 4,
+  cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.5)',
+  mark: '#FFFFFF',
+  markShade: 'rgba(0, 0, 0, 0.24)',
+  conflict: 'rgba(255, 43, 61, 0.45)',
+  conflictRing: '#FF5C6A',
+  success: '#8CF06A',
+  hint: '#FFD84A',
+  hintDim: 'rgba(10, 15, 6, 0.72)',
+  hintText: '#FFD84A',
+  backdrop: 'rgba(0, 0, 0, 0.65)',
+  regions: [
+    '#4A7A24', // slime
+    '#7A7616', // sulphur
+    '#1F6652', // pond
+    '#85521A', // rust
+    '#55498A', // cobalt
+    '#852846', // warning red
+    '#2F6A86', // coolant
+    '#93983E', // lichen
+    '#606C56', // lead
+    '#94421F', // oxide
+    '#329062', // algae
+    '#7D4784', // iodine
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.2,
+  patternInk: 'rgba(255, 255, 255, 0.16)',
+  daily: { classic: ['#6E9A12', '#2C4406'], twins: ['#9A6A10', '#46300A'] },
+  onDaily: '#FFFFFF',
+  party: PARTY,
+};
+
+/** A striped sun over the coast; a reward for 15 dailies. */
+const SUNSET: Theme = {
+  id: 'sunset',
+  name: 'Sunset',
+  dark: true,
+  background: '#351457',
+  scene: { from: '#2A1250', to: '#A82A6E', art: 'sun', ink: 'rgba(255, 179, 71, 0.22)' },
+  castEdge: '#FFF1E6',
+  surface: '#3A1A62',
+  well: '#56297F',
+  text: '#FFF1E6',
+  textMuted: '#E0C6EE',
+  accent: '#FFB347',
+  onAccent: '#2A1250',
+  penBorder: '#1C0A38',
+  penBorderWidth: 4,
+  cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.5)',
+  mark: '#FFFFFF',
+  markShade: 'rgba(0, 0, 0, 0.24)',
+  conflict: 'rgba(255, 43, 61, 0.45)',
+  conflictRing: '#FF5C6A',
+  success: '#8CF0B4',
+  hint: '#FFE14A',
+  hintDim: 'rgba(42, 18, 80, 0.72)',
+  hintText: '#FFE14A',
+  backdrop: 'rgba(0, 0, 0, 0.65)',
+  regions: [
+    '#C2477F', // pink
+    '#6A4BC4', // violet
+    '#D66E3E', // orange
+    '#2F8FB0', // lagoon
+    '#A03FA8', // orchid
+    '#C08C2C', // gold
+    '#3F5FC0', // blue
+    '#B83848', // cherry
+    '#3A9583', // palm
+    '#8F78D6', // lilac
+    '#A55A34', // clay
+    '#73833A', // cactus
+  ],
+  penGlow: '#FFFFFF',
+  glowRest: 0.2,
+  patternInk: 'rgba(255, 255, 255, 0.16)',
+  daily: { classic: ['#E8683A', '#A32660'], twins: ['#5E48D0', '#30207E'] },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -470,6 +667,9 @@ export const THEMES: Readonly<Record<ThemeId, Theme>> = {
   autumn: AUTUMN,
   winter: WINTER,
   neon: NEON,
+  noir: NOIR,
+  toxic: TOXIC,
+  sunset: SUNSET,
 };
 
 /**

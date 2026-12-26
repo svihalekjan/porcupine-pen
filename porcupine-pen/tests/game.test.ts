@@ -248,7 +248,7 @@ describe('board drawing', () => {
     assert.equal(PATTERN_COUNT, 12);
     // theme.ts can't be imported here (React Native), so count the colours in its source.
     const palettes = [...readFileSync(join(__dirname, '../src/constants/theme.ts'), 'utf8').matchAll(/regions: \[([^\]]*)\]/g)];
-    assert.equal(palettes.length, 8);
+    assert.equal(palettes.length, 11);
     for (const [, colors] of palettes) assert.equal(new Set(colors.match(/#[0-9A-F]{6}/g)).size, 12, 'and its own colour');
     assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 12);
     for (const p of drawn) assert.doesNotMatch(p.stroke + p.fill, /NaN|undefined/);
@@ -631,6 +631,7 @@ describe('achievements', () => {
     check('confetti', easy(149), easy(150));
     check('disco', easy(199), easy(200));
     check('fireflies', easy(120), input(levels('twins-9-easy', 100)));
+    check('sunset', input(dailies(1, 14)), input(dailies(1, 15)));
     check('winter', input(dailies(1, 29)), input(dailies(1, 30)));
     check('autumn', easy(249), easy(250));
     const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
@@ -640,15 +641,15 @@ describe('achievements', () => {
     check('filter', input({}, { lessonsDone: lessons.slice(0, 6) }), input({}, { lessonsDone: lessons.slice(0, 7) }));
   });
 
-  test('the neon theme needs the whole cyberpunk crew', () => {
+  test('the Toxic theme needs the whole cyberpunk crew', () => {
     const crew = {
       ...levels('classic-6-hard', 175, { hintsUsed: 0 }),
       ...levels('twins-9-easy', 100),
       ...levels('burrows-6-easy', 24),
     };
-    assert.ok(!earned(input(crew)).includes('neon'));
+    assert.ok(!earned(input(crew)).includes('toxic'));
     const all = input({ ...crew, 'burrows-6-easy-25': {} });
-    assert.ok(earned(all).includes('neon'));
+    assert.ok(earned(all).includes('toxic'));
     assert.ok(CYBER_CREW.every((id) => unlockedCharacters(all, day(1)).includes(id)));
   });
 

@@ -9,6 +9,7 @@ import { useProgress } from '@/store/ProgressContext';
 
 import { CelebrationPicture } from './Celebration';
 import { CharacterIcon } from './CharacterIcon';
+import { Shade } from './Shade';
 
 /** An unlocked character, a theme's turf colours, or a celebration. */
 export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
@@ -58,6 +59,7 @@ export function UseRewardButton({ reward, onUse }: UseRewardButtonProps) {
       accessibilityLabel={isCharacter ? `${reward.name} in the squad` : `${inUse ? 'Stop using' : 'Use'} ${reward.name}`}
       hitSlop={8}
       style={({ pressed }) => [styles.use, inUse && styles.inUse, pressed && styles.pressed]}>
+      <Shade radius={18} />
       <Text style={[styles.useLabel, inUse && styles.inUseLabel]}>
         {isCharacter ? (inUse ? 'In squad' : 'Benched') : inUse ? 'In use' : 'Use'}
       </Text>

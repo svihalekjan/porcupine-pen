@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Grid } from '@/components/Board/Grid';
 import { ActionBar } from '@/components/Controls/ActionBar';
@@ -19,6 +19,7 @@ import { dailyShareText } from '@/core/share';
 import { describeMarks, describeMove } from '@/core/speech';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
+import { Screen } from '@/components/UI/Screen';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useBoardZoom } from '@/hooks/useBoardZoom';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
@@ -123,7 +124,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
             : rule;
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <View
         style={[styles.content, { width: contentWidth }]}
         // Screen readers stay in the win card while it covers the screen.
@@ -240,7 +241,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         onClose={() => setSettingsOpen(false)}
         rule={rule}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }
 

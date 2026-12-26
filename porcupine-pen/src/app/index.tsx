@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ContinueCard } from '@/components/Home/ContinueCard';
 import { DailyCard } from '@/components/Home/DailyCard';
@@ -21,6 +20,7 @@ import { earnedRewards, REWARDS } from '@/core/rewards';
 import { findResume } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStreak, onTimeIds, recentDays } from '@/core/streak';
+import { Screen } from '@/components/UI/Screen';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useToday } from '@/hooks/useToday';
@@ -46,7 +46,7 @@ export default function HomeScreen() {
   const shareable = dailyShareText(dateKey(today), progress.completed, streak.current);
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScrollView contentContainerStyle={styles.scroll}>
         <View style={styles.content}>
           <View style={styles.topRow}>
@@ -140,7 +140,7 @@ export default function HomeScreen() {
         onChange={updateSettings}
         onClose={() => setSettingsOpen(false)}
       />
-    </SafeAreaView>
+    </Screen>
   );
 }
 

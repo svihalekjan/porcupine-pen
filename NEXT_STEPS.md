@@ -71,6 +71,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.2 Porcupine Academy** [Go, M]. Eight lessons: the basics, Last spot, No room, Fence, Big fence,
       Follow-through, Twins and Burrows (`core/academy.ts`). Hints link to the matching lesson. Possible later:
       practice puzzles per trick, a reward for finishing all lessons.
+- [ ] **1.3 Trick trainer** [Go, M]. Count which tricks a player needs hints for (hints already name them, but nothing is
+      saved yet) and offer short practice: "Big hedge caught you three times. Try five positions." Show each trick
+      growing from seed to flower.
 
 ### 2. Daily & sharing (growth)
 
@@ -85,6 +88,10 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **2.6 Pre-computed dailies** [Go, M]. 18 months of dailies ship with the app (Dec 22, 2026 to June 21, 2028)
       and then repeat, so everyone has the same puzzle on the same day whatever their app version.
       To add more, see `scripts/generate-dailies.ts`; do it before the repeats start.
+- [ ] **2.7 Sunday Burrows** [Go, S]. One special Burrows puzzle each Sunday, the same for everyone, with its own stamp in
+      the calendar. The published dailies stay unchanged.
+- [ ] **2.8 Daily reminder** [Go, S]. Off by default, offered after the second daily, at a time the player picks; skipped once
+      that day's puzzle is solved. Local notifications (`expo-notifications`); check first that they work in Expo Go on iOS.
 
 ### 3. Feel & polish
 
@@ -100,6 +107,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
 - [x] **3.6 Replace the remaining emoji** [Go, S]. Mostly plain text now; flame, snowflake and lock are line icons.
       The 🦔 and 🔥 in the shared text stay.
+- [ ] **3.7 Relaxed mode** [Go, S]. A setting that hides the timer and best times.
 
 ### 4. Accessibility
 

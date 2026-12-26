@@ -12,11 +12,12 @@ import Animated, {
 
 import type { Mood } from '@/components/UI/CharacterArt';
 import { CharacterIcon } from '@/components/UI/CharacterIcon';
+import { celebrationPose, poseStyle } from '@/components/UI/moves';
 import type { CharacterId } from '@/core/characters';
 import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
 
-import { HOP_MS } from '@/constants/winTiming';
+import { MOVE_MS } from '@/constants/winTiming';
 
 /** What a screen reader can do on a square: activate it, or pick one of the others from its actions menu. */
 export type CellAction = 'activate' | 'place' | 'unmark' | 'readPen' | 'readRow' | 'readColumn';
@@ -47,7 +48,7 @@ interface CellProps {
   /** Role in the current hint: where to look (focus) or what it's about (target, gets a ring). */
   readonly hint: 'focus' | 'target' | null;
   /**
-   * Outside the part to look at: its pen colour is washed out. Never lift this for a
+   * Outside the part to look at: its pen colour is washed out. Never move this for a
    * single cell, or its pen shows in two shades and looks like two pens.
    */
   readonly faded: boolean;
@@ -58,7 +59,7 @@ interface CellProps {
   readonly size: number;
   /** Draws the loner and × this many times bigger and shrinks them, so they stay sharp on a zoomed board. */
   readonly detail: number;
-  /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
+  /** Win animation: ms to wait before this porcupine does its move, or null when there is none. */
   readonly hopAfter: number | null;
   readonly accessibilityLabel: string;
   /** Screen readers get actions for direct moves (not in lessons). */
@@ -118,7 +119,7 @@ function CellView({
       onAccessibilityTap={() => onAction(index, 'activate')}>
       {faded && <View style={styles.fade} />}
       {state === 'porcupine' && (
-        <Hop after={hopAfter} height={size * 0.16} startled={mood === 'clash'}>
+        <Hop after={hopAfter} character={character} size={size * 0.84} startled={mood === 'clash'}>
           <View
             style={[
               styles.token,
@@ -150,21 +151,23 @@ function CellView({
 export const Cell = memo(CellView);
 
 /**
- * Moves a porcupine: one jump, `after` ms from when that is set (win animation),
+ * Moves a porcupine: its own celebration move, `after` ms from when that is set (win animation),
  * and a quick swell when it gets `startled` (a conflict).
  */
 function Hop({
   after,
-  height,
+  character,
+  size,
   startled,
   children,
 }: {
   readonly after: number | null;
-  readonly height: number;
+  readonly character: CharacterId;
+  readonly size: number;
   readonly startled: boolean;
   readonly children: ReactNode;
 }) {
-  const lift = useSharedValue(0);
+  const move = useSharedValue(0);
   const swell = useSharedValue(0);
 
   useEffect(() => {
@@ -173,25 +176,14 @@ function Hop({
 
   useEffect(() => {
     if (after === null) return;
-    const half = HOP_MS / 2;
-    lift.set(
-      withDelay(
-        after,
-        withSequence(
-          withTiming(1, { duration: half, easing: Easing.out(Easing.quad) }),
-          withTiming(0, { duration: half, easing: Easing.in(Easing.quad) }),
-        ),
-      ),
-    );
+    move.set(withDelay(after, withTiming(1, { duration: MOVE_MS, easing: Easing.linear })));
     return () => {
-      cancelAnimation(lift);
-      lift.set(0);
+      cancelAnimation(move);
+      move.set(0);
     };
-  }, [after, lift]);
+  }, [after, move]);
 
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ translateY: -height * lift.get() }, { scale: 1 + 0.22 * lift.get() + 0.3 * swell.get() }],
-  }));
+  const animated = useAnimatedStyle(() => poseStyle(celebrationPose(character, move.get()), size, 0.3 * swell.get()));
   return <Animated.View style={animated}>{children}</Animated.View>;
 }
 

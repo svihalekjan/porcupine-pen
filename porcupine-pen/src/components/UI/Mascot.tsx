@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { use, useEffect } from 'react';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -10,49 +10,55 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { MOVE_MS } from '@/constants/winTiming';
+import type { CharacterId } from '@/core/characters';
+
 import type { Mood } from './CharacterArt';
-import { CharacterIcon } from './CharacterIcon';
+import { CharacterIcon, SquadContext } from './CharacterIcon';
+import { celebrationPose, poseStyle } from './moves';
 
 interface MascotProps {
   readonly size: number;
   readonly mood?: Mood;
-  /** How many times it jumps when it appears. It then sits still, to save battery. */
+  /** The first of the squad if left out. */
+  readonly character?: CharacterId;
+  /** How many times it does its celebration move when it appears. It then sits still, to save battery. */
   readonly hops?: number;
   readonly delayMs?: number;
 }
 
-/** The first of the squad outside the board (home screen, win card). */
-export function Mascot({ size, mood = 'calm', hops = 0, delayMs = 0 }: MascotProps) {
-  const lift = useSharedValue(0);
+/** A character outside the board (home screen, win card). */
+export function Mascot({ size, mood = 'calm', character, hops = 0, delayMs = 0 }: MascotProps) {
+  const [lead] = use(SquadContext);
+  const who = character ?? lead;
+  const move = useSharedValue(0);
 
   useEffect(() => {
     if (hops === 0) return;
-    // With the system's Reduce Motion on, Reanimated skips straight to the end (0).
-    lift.set(
+    // With the system's Reduce Motion on, Reanimated skips straight to the end, the normal pose.
+    move.set(
       withDelay(
         delayMs,
         withRepeat(
           withSequence(
-            withTiming(1, { duration: 190, easing: Easing.out(Easing.quad) }),
-            withTiming(0, { duration: 190, easing: Easing.in(Easing.quad) }),
-            withTiming(0, { duration: 90 }),
+            withTiming(0, { duration: 0 }),
+            withTiming(1, { duration: MOVE_MS, easing: Easing.linear }),
+            withTiming(1, { duration: 160 }),
           ),
           hops,
         ),
       ),
     );
     return () => {
-      cancelAnimation(lift);
-      lift.set(0);
+      cancelAnimation(move);
+      move.set(0);
     };
-  }, [hops, delayMs, lift]);
+  }, [hops, delayMs, move]);
 
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ translateY: -size * 0.16 * lift.get() }, { rotate: `${-7 * lift.get()}deg` }],
-  }));
+  const animated = useAnimatedStyle(() => poseStyle(celebrationPose(who, move.get()), size));
   return (
     <Animated.View style={animated}>
-      <CharacterIcon size={size} mood={mood} />
+      <CharacterIcon size={size} mood={mood} character={who} />
     </Animated.View>
   );
 }

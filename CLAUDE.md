@@ -128,7 +128,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `UI/CharacterArt` draws the characters in a 100 × 100 box: an `outline` for the one line around them (`theme.castEdge`, light in dark themes so they stand out), and `draw(mood)`.
   The style is for adults (owner's wish): flat planes lit from the left, no ink lines inside, no cartoon eyes, never a second outline.
   All show moods through what glows, mostly `Eyes`: red for a clash, dim when asleep, gold for a win. Their colours are `CAST` in `theme.ts`, the same in every theme.
-  `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/Mascot` makes it hop, `UI/Logo` is Hood and the name on Home (`UI/logoArt.ts` has the name's outlines).
+  `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/moves.ts` gives each its own celebration move
+  (used on the board and by `UI/Mascot`; none rises above `MOVE_ROOM`, which the win card keeps free, as its folding part cuts off what sticks out), `UI/Logo` is Hood and the name on Home (`UI/logoArt.ts` has the name's outlines).
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
   It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

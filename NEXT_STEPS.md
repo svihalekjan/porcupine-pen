@@ -13,8 +13,8 @@ Where No Plus One (first called Porcupine Pen, then Hedge & Hog) stands, and wha
   Street and Neon looks. Twins is now Plus One, Burrows is Underpass, the Academy is Street School. Outfits and coats are gone.
   Older items below use the old names.
 - Classic (1 per pen), Twins (2 per pen: porcupine + porcupette) and Burrows (pens in two parts) modes
-- 47,300 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9–12×12, Burrows 6×6–10×10
-  (except Twins 12×12 hard: 300 so far), plus the retired Twins 8×8
+- 48,000 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9–12×12, Burrows 6×6–10×10,
+  plus the retired Twins 8×8
   (only two solutions exist on that board)
 - Explained hints: first tap shows *why* (spotlight on the pen/row/column), second tap applies it
 - Hints name their technique: Last spot, No room, Fence, Follow-through
@@ -43,8 +43,8 @@ These couldn't be tested in the browser:
 - [ ] **VoiceOver test (iPhone, about 2 minutes):** speech was only checked in code and in the browser.
       1. Say "Hey Siri, turn on VoiceOver". One tap selects, a double-tap presses.
       2. Open Classic 5×5, select a square and double-tap it: is the change read out once (not twice, not never)?
-      3. With a square selected, swipe up or down: are "Place a hedgehog" and "Read this garden / row / column" there, and do they work?
-      4. Press Hint: is the whole hint read out, with the garden and squares named?
+      3. With a square selected, swipe up or down: are "Place a loner" and "Read this turf / row / column" there, and do they work?
+      4. Press Hint: is the whole hint read out, with the turf and squares named?
       5. Solve the puzzle: does it jump to "Solved!"?
       6. Say "Hey Siri, turn off VoiceOver". On Android, the same with TalkBack, also with "Double-tap to place" on.
 - [ ] **Endless generation time:** Twins 9×9 Hard took ~0.5 s on a Mac; the phone may be 2–4×
@@ -72,7 +72,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 5.7 Fill Twins 12×12 hard.
+**Suggested next:** the phone checks above, starting with VoiceOver.
 
 ### 1. Teaching (our main edge)
 
@@ -137,8 +137,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **5.4 Fill Twins 10×10 to 1000** [Go, S].
 - [x] **5.6 Bigger Twins boards** [Go, L]. 11×11 and 12×12 (`scripts/twinsGenerator.ts`), with an 11th and 12th garden colour and pattern.
       13×13 is possible but slow (about half a minute per level, and squares of 26 pt on a small phone).
-- [ ] **5.7 Fill Twins 12×12 hard from 300 to 1000** [Go, S]. `npm run generate-pool -- --only twins` (about 6 hours of CPU), then
-      `npm run validate-pool` and a PR.
+- [x] **5.7 Fill Twins 12×12 hard from 300 to 1000** [Go, S]. Every list is now full.
 
 New modes plug into the rule list in `core/validator.ts`; the grader/generator need matching
 support before they can produce levels.

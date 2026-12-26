@@ -42,8 +42,8 @@ export interface LevelRecord {
   readonly late?: true;
 }
 
-export type ThemeId = 'meadow' | 'ocean' | 'night' | 'contrast' | RewardThemeId;
-export const THEME_IDS: readonly ThemeId[] = ['meadow', 'ocean', 'night', 'contrast', ...REWARD_THEME_IDS];
+export type ThemeId = 'meadow' | 'neon' | 'noir' | 'ocean' | 'night' | 'contrast' | RewardThemeId;
+export const THEME_IDS: readonly ThemeId[] = ['meadow', 'neon', 'noir', 'ocean', 'night', 'contrast', ...REWARD_THEME_IDS];
 
 export interface Settings {
   /** Show soft × on cells ruled out by placed porcupines. */

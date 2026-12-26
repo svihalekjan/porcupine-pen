@@ -1,5 +1,6 @@
 import { Pressable, Text } from 'react-native';
 
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 
 interface LinkCardProps {
@@ -22,6 +23,7 @@ export function LinkCard({ title, status, label = title, highlighted = false, on
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.link, highlighted && styles.linkOpen, pressed && styles.pressed]}>
+      <Shade radius={16} />
       <Text style={styles.linkTitle} numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </Text>

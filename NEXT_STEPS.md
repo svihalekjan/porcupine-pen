@@ -4,6 +4,8 @@ Where No Plus One (first called Porcupine Pen, then Hedge & Hog) stands, and wha
 
 ## Done so far
 
+- Grown-up look: all twelve characters redrawn with one outline and hard light, backgrounds with gradients and drawings, shaded buttons.
+  New themes Neon (now open from the start), Noir, Toxic and Sunset.
 - New theme: No Plus One. Loners on turfs instead of hedgehogs in gardens, a squad that grows from one character to twelve through achievements,
   Street and Neon looks. Twins is now Plus One, Burrows is Underpass, the Academy is Street School. Outfits and coats are gone.
   Older items below use the old names.

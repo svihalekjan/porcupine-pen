@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Svg, { G, Path, Rect } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { CAST, makeStyles, useTheme } from '@/constants/theme';
 import { STARTER } from '@/core/characters';
@@ -18,10 +18,16 @@ export function Logo() {
   return (
     <View style={styles.row} accessible accessibilityRole="header" accessibilityLabel="No Plus One">
       <Svg width={ICON_SIZE} height={ICON_SIZE} viewBox="0 0 100 100">
-        <Rect x={1.5} y={1.5} width={97} height={97} rx={22} fill={CAST.tile} stroke={CAST.ink} strokeWidth={3} />
+        <Defs>
+          <LinearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={CAST.tile} />
+            <Stop offset="1" stopColor={CAST.tileShade} />
+          </LinearGradient>
+        </Defs>
+        <Rect x={1.5} y={1.5} width={97} height={97} rx={22} fill="url(#tile)" stroke={CAST.black} strokeWidth={3} />
         <G transform="translate(15 15) scale(0.7)">
           {outline.map((d) => (
-            <Path key={d} d={d} fill={CAST.white} stroke={CAST.white} strokeWidth={13} strokeLinejoin="round" />
+            <Path key={d} d={d} fill={CAST.black} stroke={CAST.black} strokeWidth={6} strokeLinejoin="round" />
           ))}
           {draw('calm')}
         </G>

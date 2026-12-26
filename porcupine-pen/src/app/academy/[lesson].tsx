@@ -1,13 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { LessonPlayer } from '@/components/Academy/LessonPlayer';
 import { Mascot } from '@/components/UI/Mascot';
 import { RewardCard } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { lessonById, LESSONS, type Lesson } from '@/core/academy';
+import { Screen } from '@/components/UI/Screen';
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useReaderFocus } from '@/hooks/useScreenReader';
@@ -21,11 +22,11 @@ export default function LessonRoute() {
   const navigation = useLevelNavigation();
   const lesson = lessonById(id);
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader title={lesson?.title ?? 'Lesson not found'} onBack={navigation.back} />
       {/* `key` starts fresh when one lesson replaces another. */}
       {lesson ? <LessonContent key={lesson.id} lesson={lesson} fromHint={from === 'hint'} /> : null}
-    </SafeAreaView>
+    </Screen>
   );
 }
 
@@ -65,6 +66,7 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
           onPress={() => navigation.openLesson(next.id, { replace: true })}
           accessibilityRole="button"
           style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+          <Shade radius={14} />
           <Text style={styles.primaryLabel}>Next: {next.title}</Text>
         </Pressable>
       ) : null}
@@ -72,6 +74,7 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
         onPress={navigation.back}
         accessibilityRole="button"
         style={({ pressed }) => [next ? styles.secondary : styles.primary, pressed && styles.pressed]}>
+        <Shade radius={14} />
         <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>{fromHint ? 'Back to my puzzle' : 'All lessons'}</Text>
       </Pressable>
     </View>

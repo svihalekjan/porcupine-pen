@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Celebration, useCelebrationClock } from '@/components/UI/Celebration';
 import { Icon } from '@/components/UI/Icon';
 import { RewardPicture, UseRewardButton } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { achievements, type Achievement } from '@/core/rewards';
+import { Screen } from '@/components/UI/Screen';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useToday } from '@/hooks/useToday';
@@ -24,7 +24,7 @@ export default function AchievementsScreen() {
   const [picked, setPicked] = useState(false);
   const clock = useCelebrationClock(celebration, picked);
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader title="Achievements" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
         <Text style={styles.intro}>You start alone. Most of these add a character to your squad, and all of them are a surprise.</Text>
@@ -33,7 +33,7 @@ export default function AchievementsScreen() {
         ))}
       </ScrollView>
       <Celebration id={celebration} clock={clock} />
-    </SafeAreaView>
+    </Screen>
   );
 }
 

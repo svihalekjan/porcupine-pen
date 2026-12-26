@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/UI/Mascot';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { LESSONS } from '@/core/academy';
+import { Screen } from '@/components/UI/Screen';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -21,7 +21,7 @@ export default function AcademyScreen() {
   const allDone = LESSONS.every((lesson) => lessonsDone.includes(lesson.id));
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader title="Street School" onBack={navigation.back} />
       <ScrollView
         ref={list}
@@ -76,7 +76,7 @@ export default function AcademyScreen() {
           <TextButton label="Start all lessons over" onPress={() => setConfirming(true)} />
         )}
       </ScrollView>
-    </SafeAreaView>
+    </Screen>
   );
 }
 

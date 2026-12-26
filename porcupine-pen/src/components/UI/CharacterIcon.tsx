@@ -1,7 +1,7 @@
 import { createContext, memo, use } from 'react';
 import Svg, { Path } from 'react-native-svg';
 
-import { CAST } from '@/constants/theme';
+import { useTheme } from '@/constants/theme';
 import { STARTER, type CharacterId } from '@/core/characters';
 
 import { CHARACTER_ART, type Mood } from './CharacterArt';
@@ -18,12 +18,13 @@ interface CharacterIconProps {
 
 function CharacterIconView({ size, mood = 'calm', character }: CharacterIconProps) {
   const [lead] = use(SquadContext);
+  const { castEdge } = useTheme();
   const { outline, draw } = CHARACTER_ART[character ?? lead];
   return (
-    // Room around the 100 × 100 drawing for the light edge.
-    <Svg width={size} height={size} viewBox="-6 -6 112 112">
+    // Room around the 100 × 100 drawing for the outline.
+    <Svg width={size} height={size} viewBox="-5 -5 111 111">
       {outline.map((d) => (
-        <Path key={d} d={d} fill={CAST.white} stroke={CAST.white} strokeWidth={13} strokeLinejoin="round" />
+        <Path key={d} d={d} fill={castEdge} stroke={castEdge} strokeWidth={7} strokeLinejoin="round" />
       ))}
       {draw(mood)}
     </Svg>

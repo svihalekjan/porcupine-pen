@@ -4,9 +4,9 @@ import { dailyDateOf, levelInfo } from './levelRegistry';
 import { computeStreak, onTimeIds } from './streak';
 
 /** The themes that have to be earned. */
-export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter', 'neon'] as const;
+export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter', 'toxic', 'sunset'] as const;
 export type RewardThemeId = (typeof REWARD_THEME_IDS)[number];
-const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter', neon: 'Neon' };
+const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter', toxic: 'Toxic', sunset: 'Sunset' };
 
 /** What plays when a puzzle is solved; the characters always hop. */
 export const CELEBRATION_IDS = ['hop', 'leaves', 'confetti', 'fireflies', 'disco'] as const;
@@ -102,6 +102,7 @@ export const REWARDS: readonly Reward[] = [
   joins('bones', 'Seven days straight', 'Reach a 7-day streak', 7, 'bestStreak'),
   joins('drone', 'Underground', 'Solve 25 Underpass puzzles', 25, 'burrows'),
   joins('patch', 'No help needed', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
+  theme('sunset', 'Golden hour', 'Solve 15 daily puzzles', 15, 'dailies'),
   theme('winter', 'Cold front', 'Solve 30 daily puzzles', 30, 'dailies'),
   joins('visor', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
   joins('unit9', 'Two of a kind', 'Solve 50 Plus One puzzles', 50, 'twins'),
@@ -113,7 +114,7 @@ export const REWARDS: readonly Reward[] = [
   theme('autumn', 'Long walk home', 'Solve 250 puzzles', 250, 'solved'),
   joins('glitch', 'Night shift', 'Solve 300 puzzles', 300, 'solved'),
   theme('blossom', 'Soft side', 'Reach a 30-day streak', 30, 'bestStreak'),
-  theme('neon', 'Full crew', 'Unlock all six of the second crew', CYBER_CREW.length, 'crew'),
+  theme('toxic', 'Full crew', 'Unlock all six of the second crew', CYBER_CREW.length, 'crew'),
 ];
 
 function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Omit<Tally, 'crew'> {

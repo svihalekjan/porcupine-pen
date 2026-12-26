@@ -2,6 +2,8 @@ import { Pressable, Text } from 'react-native';
 
 import { makeStyles } from '@/constants/theme';
 
+import { Shade } from './Shade';
+
 interface ArrowButtonProps {
   readonly direction: 'back' | 'forward';
   readonly label: string;
@@ -27,6 +29,7 @@ export function ArrowButton({ direction, label, onPress, disabled = false, size 
         pressed && styles.pressed,
         disabled && styles.disabled,
       ]}>
+      <Shade radius={24} />
       <Text style={styles.glyph}>{direction === 'back' ? '‹' : '›'}</Text>
     </Pressable>
   );

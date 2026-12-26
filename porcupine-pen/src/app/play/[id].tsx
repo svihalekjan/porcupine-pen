@@ -1,11 +1,12 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, Text } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { GameScreen } from '@/components/Game/GameScreen';
 import { isInstant, resolveLevel } from '@/core/levelRegistry';
 import type { LevelDefinition } from '@/core/types';
+import { Screen } from '@/components/UI/Screen';
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 
@@ -33,20 +34,21 @@ export default function PlayRoute() {
 
   if (level === undefined) {
     return (
-      <SafeAreaView style={styles.screen}>
+      <Screen style={styles.screen}>
         <ActivityIndicator color={theme.accent} accessibilityLabel="Preparing puzzle" />
         <Text style={styles.muted}>Preparing your puzzle…</Text>
-      </SafeAreaView>
+      </Screen>
     );
   }
   if (!level) {
     return (
-      <SafeAreaView style={styles.screen}>
+      <Screen style={styles.screen}>
         <Text style={styles.message}>This puzzle couldn’t be found.</Text>
         <Pressable onPress={navigation.back} accessibilityRole="button" style={styles.button}>
+          <Shade radius={14} lit />
           <Text style={styles.buttonLabel}>Go back</Text>
         </Pressable>
-      </SafeAreaView>
+      </Screen>
     );
   }
   // `key` gives every level fresh game state, also when one replaces another.

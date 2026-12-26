@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Mascot } from '@/components/UI/Mascot';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
@@ -10,6 +9,7 @@ import { DAILY_MODES, DIFFICULTIES, DIFFICULTY_LABEL, MODE_LIST, MODES, type Mod
 import { computeStats, type Summary } from '@/core/stats';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
+import { Screen } from '@/components/UI/Screen';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useToday } from '@/hooks/useToday';
@@ -30,7 +30,7 @@ export default function StatsScreen() {
   const { daily, levels, endless: endlessRows } = stats.byMode[mode];
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen style={styles.screen}>
       <ScreenHeader title="Statistics" onBack={navigation.back} />
       {stats.solved === 0 ? (
         <View style={styles.empty}>
@@ -101,7 +101,7 @@ export default function StatsScreen() {
           <Text style={styles.note}>Average is the average of your best time on each puzzle.</Text>
         </ScrollView>
       )}
-    </SafeAreaView>
+    </Screen>
   );
 }
 

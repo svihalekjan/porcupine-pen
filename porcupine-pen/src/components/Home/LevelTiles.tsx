@@ -4,6 +4,7 @@ import { levelCount } from '@/core/levelRegistry';
 import { DIFFICULTIES, MODES, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
 import { solvedCount } from '@/core/unlock';
+import { Shade } from '@/components/UI/Shade';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -35,6 +36,7 @@ export function LevelTiles({ mode }: { readonly mode: Mode }) {
               { backgroundColor: regionColor(theme, i) },
               pressed && styles.pressed,
             ]}>
+            <Shade radius={16} />
             <Text style={styles.tileSize}>
               {size}×{size}
             </Text>

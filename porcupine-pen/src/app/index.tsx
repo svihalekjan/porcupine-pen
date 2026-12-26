@@ -28,7 +28,7 @@ import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
 
 const MAX_WIDTH = 520;
-const MODE_NOTE: Readonly<Record<Mode, string>> = { classic: '1 each', twins: '2 each', burrows: 'tunnels' };
+const MODE_NOTE: Readonly<Record<Mode, string>> = { classic: '1 each', twins: '2 each', burrows: '2 parts' };
 
 export default function HomeScreen() {
   const styles = useStyles();
@@ -102,9 +102,9 @@ export default function HomeScreen() {
 
           <View style={styles.links}>
             <LinkCard
-              title="Academy"
+              title="Street School"
               status={lessonsDone === LESSONS.length ? '✓' : `${lessonsDone}/${LESSONS.length}`}
-              label={`Hedgehog Academy, ${lessonsDone} of ${LESSONS.length} lessons done`}
+              label={`Street School, ${lessonsDone} of ${LESSONS.length} lessons done`}
               highlighted={lessonsDone < LESSONS.length}
               onPress={navigation.openAcademy}
             />

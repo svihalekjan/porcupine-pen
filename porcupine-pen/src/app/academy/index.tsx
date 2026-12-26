@@ -22,7 +22,7 @@ export default function AcademyScreen() {
 
   return (
     <SafeAreaView style={styles.screen}>
-      <ScreenHeader title="Hedgehog Academy" onBack={navigation.back} />
+      <ScreenHeader title="Street School" onBack={navigation.back} />
       <ScrollView
         ref={list}
         contentContainerStyle={styles.scroll}

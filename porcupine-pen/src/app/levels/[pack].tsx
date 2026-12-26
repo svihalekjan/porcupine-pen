@@ -67,8 +67,8 @@ export default function PackScreen() {
         title={packTitle(mode, size)}
         subtitle={
           mode === 'burrows'
-            ? 'Parts joined by a tunnel are one garden'
-            : `${MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and garden`
+            ? 'Parts joined by an underpass are one turf'
+            : `${MODES[mode].quota === 2 ? 'Two' : 'One'} per row, column and turf`
         }
         onBack={navigation.back}
       />

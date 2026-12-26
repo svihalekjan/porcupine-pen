@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Hedge & Hog",
+    "name": "No Plus One",
     "slug": "porcupine-pen",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -12,7 +12,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#86A57C",
+        "backgroundColor": "#FFD21F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -28,7 +28,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#FBF6EE",
+          "backgroundColor": "#FFD21F",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 180
         }

@@ -1,6 +1,6 @@
 /**
- * Core domain types for Hedge & Hog. In code, hedgehogs are still called porcupines and
- * gardens pens (the game's first name was Porcupine Pen; saved games use those words).
+ * Core domain types for No Plus One. In code, loners are still called porcupines and
+ * turfs pens (the game's first name was Porcupine Pen; saved games use those words).
  *
  * Everything in `src/core/` is pure TypeScript: no React, React Native or Expo
  * imports. That keeps the engine unit-testable and lets it move to a worker or
@@ -22,7 +22,7 @@ export type Board = readonly CellState[];
 
 /**
  * Porcupines required in every row, column and pen.
- * 1 = Classic; 2 = Twins (a porcupine and its porcupette share each pen).
+ * 1 = Classic; 2 = Plus One (a porcupine and its porcupette share each pen).
  */
 export type Quota = 1 | 2;
 
@@ -40,7 +40,7 @@ export interface LevelDefinition {
   readonly difficulty?: Difficulty;
   /**
    * Region (pen) id for every cell, in flat-index order. Ids are 0..size-1.
-   * Every region is one orthogonally connected area, except in Burrows levels,
+   * Every region is one orthogonally connected area, except in Underpass levels,
    * where some have two parts (see core/burrows.ts).
    */
   readonly regions: readonly number[];

@@ -1,30 +1,28 @@
-import type { ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { COAT_IDS, COAT_LABEL, earnedRewards, OUTFIT_IDS, OUTFIT_LABEL, REWARDS, type Reward } from '@/core/rewards';
+import { CHARACTER_NAME, toggleBench, type CharacterId } from '@/core/characters';
+import { earnedRewards, REWARDS, unlockedCharacters } from '@/core/rewards';
 import { makeStyles, Spacing, THEMES } from '@/constants/theme';
 import { useToday } from '@/hooks/useToday';
 import { THEME_IDS, type Settings, type ThemeId } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
-import { PorcupineIcon } from './PorcupineIcon';
+import { CharacterIcon } from './CharacterIcon';
 
 interface LooksProps {
   readonly settings: Settings;
   readonly onChange: (patch: Partial<Settings>) => void;
 }
 
-/** Theme, coat and outfit. Rewards show up once an achievement unlocks them. */
+/** Theme and squad. Rewards show up once an achievement unlocks them. */
 export function Looks({ settings, onChange }: LooksProps) {
   const today = useToday();
   const styles = useStyles();
   const { progress } = useProgress();
   // Only what is earned: the rest stays a surprise.
   const earned = earnedRewards(progress, today);
-  const has = (kind: Reward['kind'], id: string) => earned.some((r) => r.kind === kind && r.id === id);
-  const themes = THEME_IDS.filter((id) => !REWARDS.some((r) => r.id === id) || has('theme', id) || settings.theme === id);
-  const outfits = OUTFIT_IDS.filter((id) => has('outfit', id));
-  const coats = COAT_IDS.filter((id) => has('coat', id));
+  const themes = THEME_IDS.filter((id) => !REWARDS.some((r) => r.id === id) || earned.some((r) => r.id === id) || settings.theme === id);
+  const unlocked = unlockedCharacters(progress, today);
   return (
     <>
       <Text style={styles.sectionTitle} accessibilityRole="header">Theme</Text>
@@ -34,27 +32,18 @@ export function Looks({ settings, onChange }: LooksProps) {
         ))}
       </View>
 
-      {coats.length > 0 ? (
+      {unlocked.length > 1 ? (
         <>
-          <Text style={styles.sectionTitle} accessibilityRole="header">Your hedgehog’s coat</Text>
-          <View style={styles.outfits} accessibilityRole="radiogroup">
-            {(['green', ...coats] as const).map((id) => (
-              <LookOption key={id} label={COAT_LABEL[id]} selected={settings.coat === id} onSelect={() => onChange({ coat: id })}>
-                {/* Without the outfit, which can hide it. */}
-                <PorcupineIcon size={48} coat={id} outfit="none" />
-              </LookOption>
-            ))}
-          </View>
-        </>
-      ) : null}
-      {outfits.length > 0 ? (
-        <>
-          <Text style={styles.sectionTitle} accessibilityRole="header">Your hedgehog wears</Text>
-          <View style={styles.outfits} accessibilityRole="radiogroup">
-            {(['none', ...outfits] as const).map((id) => (
-              <LookOption key={id} label={OUTFIT_LABEL[id]} selected={settings.outfit === id} onSelect={() => onChange({ outfit: id })}>
-                <PorcupineIcon size={48} outfit={id} />
-              </LookOption>
+          <Text style={styles.sectionTitle} accessibilityRole="header">Your squad</Text>
+          <Text style={styles.note}>Tap to bench someone or bring them back. One always stays.</Text>
+          <View style={styles.squad}>
+            {unlocked.map((id) => (
+              <SquadMember
+                key={id}
+                id={id}
+                active={!settings.benched.includes(id)}
+                onToggle={() => onChange({ benched: toggleBench(unlocked, settings.benched, id) })}
+              />
             ))}
           </View>
         </>
@@ -63,24 +52,25 @@ export function Looks({ settings, onChange }: LooksProps) {
   );
 }
 
-interface LookOptionProps {
-  readonly label: string;
-  readonly selected: boolean;
-  readonly onSelect: () => void;
-  readonly children: ReactNode;
+interface SquadMemberProps {
+  readonly id: CharacterId;
+  readonly active: boolean;
+  readonly onToggle: () => void;
 }
 
-function LookOption({ label, selected, onSelect, children }: LookOptionProps) {
+function SquadMember({ id, active, onToggle }: SquadMemberProps) {
   const styles = useStyles();
   return (
     <Pressable
-      onPress={onSelect}
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
-      accessibilityLabel={label}
-      style={[styles.outfit, selected && styles.outfitSelected]}>
-      {children}
-      <Text style={styles.outfitName}>{label}</Text>
+      onPress={onToggle}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: active }}
+      accessibilityLabel={CHARACTER_NAME[id]}
+      style={[styles.member, active && styles.memberActive]}>
+      <View style={!active && styles.benched}>
+        <CharacterIcon size={52} character={id} mood={active ? 'calm' : 'asleep'} />
+      </View>
+      <Text style={styles.memberName}>{CHARACTER_NAME[id]}</Text>
     </Pressable>
   );
 }
@@ -149,12 +139,16 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 14,
     fontWeight: '700',
   },
-  outfits: {
+  note: {
+    fontSize: 14,
+    color: theme.textMuted,
+  },
+  squad: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Spacing.sm,
   },
-  outfit: {
+  member: {
     width: '31%',
     alignItems: 'center',
     gap: 2,
@@ -165,10 +159,13 @@ const useStyles = makeStyles((theme) => ({
     borderColor: theme.well,
     backgroundColor: theme.surface,
   },
-  outfitSelected: {
+  memberActive: {
     borderColor: theme.accent,
   },
-  outfitName: {
+  benched: {
+    opacity: 0.4,
+  },
+  memberName: {
     fontSize: 13,
     fontWeight: '700',
     color: theme.text,

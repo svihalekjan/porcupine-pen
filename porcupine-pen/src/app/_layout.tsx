@@ -1,10 +1,14 @@
+import { useMemo } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 
 import { CrashScreen } from '@/components/UI/CrashScreen';
-import { CoatContext, OutfitContext } from '@/components/UI/PorcupineIcon';
+import { SquadContext } from '@/components/UI/CharacterIcon';
 import { THEMES, ThemeContext } from '@/constants/theme';
+import { squadOf } from '@/core/characters';
+import { unlockedCharacters } from '@/core/rewards';
+import { useToday } from '@/hooks/useToday';
 import { ProgressProvider, useProgress } from '@/store/ProgressContext';
 
 // When a screen crashes, only that screen is replaced: the saved progress stays loaded.
@@ -24,11 +28,18 @@ export default function RootLayout() {
 function ThemedApp() {
   const { ready, progress } = useProgress();
   const theme = THEMES[progress.settings.theme];
+  const today = useToday();
+  const { completed, endless, lessonsDone, graduated, settings } = progress;
+  // Counting every solved puzzle is only worth it when one was solved, not on every move.
+  const unlocked = useMemo(
+    () => unlockedCharacters({ completed, endless, lessonsDone, graduated }, today),
+    [completed, endless, lessonsDone, graduated, today],
+  );
+  const squad = useMemo(() => squadOf(unlocked, settings.benched), [unlocked, settings.benched]);
 
   return (
     <ThemeContext value={theme}>
-      <OutfitContext value={progress.settings.outfit}>
-        <CoatContext value={progress.settings.coat}>
+      <SquadContext value={squad}>
           <StatusBar style={theme.dark ? 'light' : 'dark'} />
           {ready ? (
             <Stack
@@ -50,8 +61,7 @@ function ThemedApp() {
               <ActivityIndicator color={theme.accent} accessibilityLabel="Loading your progress" />
             </View>
           )}
-        </CoatContext>
-      </OutfitContext>
+      </SquadContext>
     </ThemeContext>
   );
 }

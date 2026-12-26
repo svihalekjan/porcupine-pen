@@ -10,7 +10,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PorcupineIcon, type PorcupineMood } from '@/components/UI/PorcupineIcon';
+import type { Mood } from '@/components/UI/CharacterArt';
+import { CharacterIcon } from '@/components/UI/CharacterIcon';
+import type { CharacterId } from '@/core/characters';
 import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
 
@@ -20,11 +22,11 @@ import { HOP_MS } from '@/constants/winTiming';
 export type CellAction = 'activate' | 'place' | 'unmark' | 'readPen' | 'readRow' | 'readColumn';
 
 const READ_ACTIONS: readonly { readonly name: CellAction; readonly label: string }[] = [
-  { name: 'readPen', label: 'Read this garden' },
+  { name: 'readPen', label: 'Read this turf' },
   { name: 'readRow', label: 'Read this row' },
   { name: 'readColumn', label: 'Read this column' },
 ];
-const PLACE_ACTION = { name: 'place', label: 'Place a hedgehog' } as const;
+const PLACE_ACTION = { name: 'place', label: 'Place a loner' } as const;
 const UNMARK_ACTION = { name: 'unmark', label: 'Remove the ×' } as const;
 /** Android needs activation as an action (`onAccessibilityTap` is iOS only); iOS would list it in the menu. */
 const ACTIVATE = Platform.OS === 'android' ? [{ name: 'activate' }] : [];
@@ -49,12 +51,12 @@ interface CellProps {
    * single cell, or its pen shows in two shades and looks like two pens.
    */
   readonly faded: boolean;
-  /** Second porcupine of its pen in Twins mode: drawn as the porcupette. */
-  readonly baby: boolean;
+  /** Who stands here if the cell is filled: one character per pen. */
+  readonly character: CharacterId;
   /** The porcupine's expression (ignored for cells without one). */
-  readonly mood: PorcupineMood;
+  readonly mood: Mood;
   readonly size: number;
-  /** Draws the hedgehog and × this many times bigger and shrinks them, so they stay sharp on a zoomed board. */
+  /** Draws the loner and × this many times bigger and shrinks them, so they stay sharp on a zoomed board. */
   readonly detail: number;
   /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
   readonly hopAfter: number | null;
@@ -66,8 +68,8 @@ interface CellProps {
 
 const STATE_LABEL: Record<CellState, string> = {
   empty: 'empty',
-  marked: 'marked as no hedgehog',
-  porcupine: 'hedgehog',
+  marked: 'marked as no loner',
+  porcupine: 'loner',
 };
 
 /**
@@ -83,7 +85,7 @@ function CellView({
   autoMarked,
   hint,
   faded,
-  baby,
+  character,
   mood,
   size,
   detail,
@@ -97,7 +99,7 @@ function CellView({
   const shrink = { transform: [{ scale: 1 / detail }] };
   const label = [
     accessibilityLabel,
-    state === 'porcupine' && baby ? 'hoglet' : STATE_LABEL[state],
+    STATE_LABEL[state],
     state === 'empty' && autoMarked ? 'ruled out' : null,
     conflict ? 'conflict' : null,
     hint === 'target' ? 'outlined' : hint === 'focus' ? 'highlighted' : null,
@@ -116,15 +118,15 @@ function CellView({
       onAccessibilityTap={() => onAction(index, 'activate')}>
       {faded && <View style={styles.fade} />}
       {state === 'porcupine' && (
-        <Hop after={hopAfter} height={size * 0.16} startled={mood === 'puffed'}>
+        <Hop after={hopAfter} height={size * 0.16} startled={mood === 'clash'}>
           <View
             style={[
               styles.token,
               shrink,
-              { width: drawn * 0.82, height: drawn * 0.82, borderRadius: drawn },
+              { width: drawn * 0.92, height: drawn * 0.92, borderRadius: drawn },
               conflict && [styles.tokenConflict, { borderWidth: 2 * detail }],
             ]}>
-            <PorcupineIcon size={drawn * 0.72} baby={baby} mood={mood} />
+            <CharacterIcon size={drawn * 0.84} character={character} mood={mood} />
           </View>
         </Hop>
       )}
@@ -149,7 +151,7 @@ export const Cell = memo(CellView);
 
 /**
  * Moves a porcupine: one jump, `after` ms from when that is set (win animation),
- * and a quick swell when it gets `startled` (its quills puff up on a conflict).
+ * and a quick swell when it gets `startled` (a conflict).
  */
 function Hop({
   after,

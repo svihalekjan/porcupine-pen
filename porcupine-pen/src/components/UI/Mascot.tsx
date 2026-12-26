@@ -10,19 +10,19 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { PorcupineIcon, type PorcupineMood } from './PorcupineIcon';
+import type { Mood } from './CharacterArt';
+import { CharacterIcon } from './CharacterIcon';
 
 interface MascotProps {
   readonly size: number;
-  readonly mood?: PorcupineMood;
-  readonly baby?: boolean;
+  readonly mood?: Mood;
   /** How many times it jumps when it appears. It then sits still, to save battery. */
   readonly hops?: number;
   readonly delayMs?: number;
 }
 
-/** The porcupine as a character outside the board (home screen, win card). */
-export function Mascot({ size, mood = 'calm', baby = false, hops = 0, delayMs = 0 }: MascotProps) {
+/** The first of the squad outside the board (home screen, win card). */
+export function Mascot({ size, mood = 'calm', hops = 0, delayMs = 0 }: MascotProps) {
   const lift = useSharedValue(0);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ export function Mascot({ size, mood = 'calm', baby = false, hops = 0, delayMs = 
   }));
   return (
     <Animated.View style={animated}>
-      <PorcupineIcon size={size} mood={mood} baby={baby} />
+      <CharacterIcon size={size} mood={mood} />
     </Animated.View>
   );
 }

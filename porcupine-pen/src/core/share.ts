@@ -18,9 +18,9 @@ function hintsLabel(hintsUsed: number | undefined): string {
  * Spoiler-free result of one day's puzzles (`day` is YYYY-MM-DD), or null if
  * neither is solved:
  *
- *   🦔 Hedge & Hog #142
+ *   🚷 No Plus One #142
  *   Classic 7×7 · 1:37 · no hints
- *   Twins 9×9 · 4:05 · 2 hints
+ *   Plus One 9×9 · 4:05 · 2 hints
  *   🔥 12 days
  *
  * Pass 0 for `streakDays` to leave the streak out (e.g. for a past day).
@@ -37,7 +37,7 @@ export function dailyShareText(
     return `${MODES[mode].label} ${size}×${size} · ${formatDuration(record.bestMs)}${hintsLabel(record.hintsUsed)}`;
   });
   if (results.length === 0) return null;
-  const lines = [`🦔 Hedge & Hog #${dayNumber(day) - dayNumber(FIRST_DAILY) + 1}`, ...results];
+  const lines = [`🚷 No Plus One #${dayNumber(day) - dayNumber(FIRST_DAILY) + 1}`, ...results];
   // A one-day streak isn't worth bragging about.
   if (streakDays > 1) lines.push(`🔥 ${streakDays} days`);
   return lines.join('\n');

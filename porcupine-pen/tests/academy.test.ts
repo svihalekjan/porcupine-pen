@@ -166,7 +166,7 @@ describe('academy lessons', () => {
     assert.deepEqual(open(puzzle, last.porcupines, last.focus[0]), last.targets);
   });
 
-  test('Twins: a full row, two last spots, and a pen that needs room for two', () => {
+  test('Plus One: a full row, two last spots, and a pen that needs room for two', () => {
     const [full, spots, room] = stepsOf('twins');
     const puzzle = puzzleOf(full);
     assert.equal(puzzle.quota, 2);
@@ -184,7 +184,7 @@ describe('academy lessons', () => {
     }
   });
 
-  test('Burrows: the other part of a full pen, a last spot at one end, and a cell that blocks both ends', () => {
+  test('Underpass: the other part of a full pen, a last spot at one end, and a cell that blocks both ends', () => {
     const [other, spot, room] = stepsOf('burrows');
     const puzzle = puzzleOf(other);
     const [large, small] = penParts(puzzle.regionOf, puzzle.size, other.focus[0].index);

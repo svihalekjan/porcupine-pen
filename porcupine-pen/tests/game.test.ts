@@ -15,7 +15,8 @@ import { firstUnsolvedLevelId, nextChallenge } from '@/core/challenge';
 import { closestEndless, endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from '@/core/unlock';
 import { addMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
 import { LESSONS } from '@/core/academy';
-import { CELEBRATION_IDS, COAT_IDS, earnedRewards, newRewards, OUTFIT_IDS, REWARD_THEME_IDS, REWARDS, type RewardInput } from '@/core/rewards';
+import { CHARACTER_IDS, characterFor, CYBER_CREW, squadOf, STARTER, toggleBench } from '@/core/characters';
+import { CELEBRATION_IDS, earnedRewards, newRewards, REWARD_THEME_IDS, REWARDS, unlockedCharacters, type RewardInput } from '@/core/rewards';
 import { addRecent, findResume, type ResumeInput } from '@/core/resume';
 import { dailyShareText } from '@/core/share';
 import { computeStats } from '@/core/stats';
@@ -95,7 +96,7 @@ describe('reducer', () => {
         if (name) names.add(name.replace('spots', 'spot'));
       }
     }
-    assert.deepEqual([...names].sort(), ['Big hedge', 'Follow-through', 'Hedge', 'Last spot', 'No room']);
+    assert.deepEqual([...names].sort(), ['Big takeover', 'Follow-through', 'Last spot', 'No room', 'Takeover']);
 
     const wrong = [...Array(36).keys()].find((cell) => !solution.includes(cell))!;
     const mistake = gameReducer(place(initialGameState(level), wrong), { type: 'hint', now: 0 });
@@ -140,7 +141,7 @@ describe('reducer', () => {
     assert.equal(initialGameState(level, toSavedGame(solved, 0)).solveCount, 0);
   });
 
-  test('works for Twins boards too', () => {
+  test('works for Plus One boards too', () => {
     const twins = resolveLevel('twins-8-easy-1')!;
     const twinsSolution = solve(createPuzzle(twins), 1).firstSolution!;
     const solved = twinsSolution.reduce((s, cell) => place(s, cell), initialGameState(twins));
@@ -225,7 +226,7 @@ describe('full pens', () => {
     assert.equal(fullPens(level, [0, 1]).size, 0);
   });
 
-  test('Twins: a pen needs both', () => {
+  test('Plus One: a pen needs both', () => {
     const twins = resolveLevel('twins-8-easy-1')!;
     const cells = solve(createPuzzle(twins), 1).firstSolution!;
     const pen = twins.regions[cells[0]];
@@ -247,7 +248,7 @@ describe('board drawing', () => {
     assert.equal(PATTERN_COUNT, 12);
     // theme.ts can't be imported here (React Native), so count the colours in its source.
     const palettes = [...readFileSync(join(__dirname, '../src/constants/theme.ts'), 'utf8').matchAll(/regions: \[([^\]]*)\]/g)];
-    assert.equal(palettes.length, 7);
+    assert.equal(palettes.length, 8);
     for (const [, colors] of palettes) assert.equal(new Set(colors.match(/#[0-9A-F]{6}/g)).size, 12, 'and its own colour');
     assert.equal(new Set(drawn.map((p) => `${p.stroke}|${p.fill}`)).size, 12);
     for (const p of drawn) assert.doesNotMatch(p.stroke + p.fill, /NaN|undefined/);
@@ -278,7 +279,7 @@ describe('saved progress', () => {
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
       graduated: true,
-      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, outfit: 'scarf', coat: 'snow', celebration: 'confetti' },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, benched: ['riot'], celebration: 'confetti' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -300,13 +301,12 @@ describe('saved progress', () => {
       doubleTap: true,
       penPatterns: true,
       boldLines: true,
-      outfit: 'scarf',
-      coat: 'snow',
+      benched: ['riot'],
       celebration: 'confetti',
     });
   });
 
-  test('progress of the Burrows trial moves to the new lists', async () => {
+  test('progress of the Underpass trial moves to the new lists', async () => {
     const { mem, repo } = memoryRepo();
     mem.set(
       'porcupine-pen/progress/v1',
@@ -340,8 +340,7 @@ describe('saved progress', () => {
     assert.equal(p.settings.doubleTap, false, 'settings added later get their default');
     assert.deepEqual(p.lessonsDone, []);
     assert.deepEqual(p.recent, ['classic-5-easy-1'], 'continues from the level solved last');
-    assert.equal(p.settings.outfit, 'none');
-    assert.equal(p.settings.coat, 'green');
+    assert.deepEqual(p.settings.benched, []);
     assert.equal(p.settings.celebration, 'hop');
     assert.equal(p.settings.sounds, true);
     assert.equal(p.settings.penPatterns, false);
@@ -354,7 +353,7 @@ describe('saved progress', () => {
     assert.deepEqual((await repo.load()).games, {});
     mem.set(
       'porcupine-pen/progress/v1',
-      JSON.stringify({ games: { x: { board: ['lava'], elapsedMs: 1 } }, settings: { autoX: 'yes', theme: 'neon' } }),
+      JSON.stringify({ games: { x: { board: ['lava'], elapsedMs: 1 } }, settings: { autoX: 'yes', theme: 'lava' } }),
     );
     const p = await repo.load();
     assert.equal(p.games.x, undefined);
@@ -417,14 +416,14 @@ describe('sharing a daily', () => {
     );
     assert.equal(
       text,
-      '🦔 Hedge & Hog #142\nClassic 7×7 · 1:37 · no hints\nTwins 9×9 · 4:05 · 2 hints\n🔥 12 days',
+      '🚷 No Plus One #142\nClassic 7×7 · 1:37 · no hints\nPlus One 9×9 · 4:05 · 2 hints\n🔥 12 days',
     );
   });
 
   test('says nothing about hints when they were not counted; null when unsolved', () => {
     assert.equal(
       dailyShareText('2026-12-22', { 'daily-2026-12-22': { bestMs: 60_000 } }, 1),
-      '🦔 Hedge & Hog #1\nClassic 7×7 · 1:00',
+      '🚷 No Plus One #1\nClassic 7×7 · 1:00',
     );
     assert.equal(dailyShareText('2026-12-22', { 'daily-2026-12-21': { bestMs: 1 } }, 3), null);
   });
@@ -565,12 +564,12 @@ describe('continue where you left off', () => {
     assert.equal(findResume(input({ ...solved, recent: [daily] })), null);
   });
 
-  test('a finished list leads to the next difficulty; a level of the Burrows trial to its new list', () => {
+  test('a finished list leads to the next difficulty; a level of the Underpass trial to its new list', () => {
     const all = done(...Array.from({ length: 1000 }, (_, i) => `classic-5-easy-${i + 1}`));
     const resume = findResume(input({ recent: ['classic-5-easy-1000'], completed: all }));
     assert.equal(resume?.kind === 'next' && resume.id, 'classic-5-medium-1');
     const burrows = findResume(input({ recent: ['burrows-1'], completed: done('burrows-6-easy-1') }));
-    assert.equal(burrows?.label, 'Burrows 6×6 · Easy · #2');
+    assert.equal(burrows?.label, 'Underpass 6×6 · Easy · #2');
   });
 
   test('endless: the current puzzle if started, else a new one', () => {
@@ -603,11 +602,9 @@ describe('achievements', () => {
   });
   const earned = (progress: RewardInput, at = day(1)) => earnedRewards(progress, at).map((r) => r.id);
 
-  test('every outfit, coat, celebration and earned theme has exactly one achievement, and nothing is earned at the start', () => {
-    const outfits = REWARDS.filter((r) => r.kind === 'outfit').map((r) => r.id);
-    assert.deepEqual([...outfits].sort(), OUTFIT_IDS.filter((id) => id !== 'none').sort());
-    const coats = REWARDS.filter((r) => r.kind === 'coat').map((r) => r.id);
-    assert.deepEqual([...coats].sort(), COAT_IDS.filter((id) => id !== 'green').sort());
+  test('every character but the first, celebration and earned theme has exactly one achievement, and nothing is earned at the start', () => {
+    const characters = REWARDS.filter((r) => r.kind === 'character').map((r) => r.id);
+    assert.deepEqual([...characters].sort(), CHARACTER_IDS.filter((id) => id !== STARTER).sort());
     const parties = REWARDS.filter((r) => r.kind === 'celebration').map((r) => r.id);
     assert.deepEqual([...parties].sort(), CELEBRATION_IDS.filter((id) => id !== 'hop').sort());
     const themes = REWARDS.filter((r) => r.kind === 'theme').map((r) => r.id);
@@ -622,68 +619,71 @@ describe('achievements', () => {
       assert.ok(earned(enough).includes(id as never), `${id} missing`);
     };
     const easy = (n: number, win?: object) => input(levels('classic-6-easy', n, win));
-    check('flower', easy(24), easy(25));
-    check('beanie', easy(99), easy(100));
-    check('wizard', easy(499), easy(500));
-    check('glasses', easy(50, { hintsUsed: 1 }), easy(50, { hintsUsed: 0 }));
-    check('bow', easy(60), input(levels('twins-9-easy', 50)));
-    check('headlamp', easy(60), input(levels('burrows-6-easy', 25)));
-    check('clay', easy(120), input(levels('burrows-7-medium', 100)));
-    check('knight', easy(120), input(levels('classic-10-easy', 100)));
-    check('glow', easy(250), input(levels('burrows-7-medium', 200)));
-    check('cactus', input(dailies(1, 59)), input(dailies(1, 60)));
-    check('ninja', easy(99, { bestMs: 1 }), easy(100, { bestMs: 1 }));
-    check('detective', easy(199, { hintsUsed: 0 }), easy(200, { hintsUsed: 0 }));
-    check('viking', input(levels('classic-6-hard', 99)), input(levels('classic-6-hard', 100)));
-    check('zebra', easy(200), input(levels('twins-9-easy', 150)));
-    check('pirate', easy(60), input(levels('classic-10-easy', 50)));
-    check('sunglasses', easy(30, { bestMs: 60_000 }), easy(25, { bestMs: 59_999 }));
-    check('astronaut', easy(749), easy(750));
-    check('galaxy', easy(999), easy(1000));
-    check('rainbow', input(dailies(1, 99)), input(dailies(1, 100)));
-    const both = (days: number) =>
-      input({ ...dailies(1, 20), ...Object.fromEntries(Array.from({ length: days }, (_, i) => [dailyLevelId('twins', day(i + 1)), {}])) });
-    check('hero', both(13), both(14));
-    check('hardhat', easy(60), input(levels('classic-6-hard', 50)));
-    check('strawhat', easy(60), input(levels('classic-10-easy', 25)));
-    check('midnight', easy(100, { hintsUsed: 1 }), easy(100, { hintsUsed: 0 }));
-    check('gold', easy(250), input(levels('classic-6-hard', 200)));
-    check('brown', easy(60), input(dailies(1, 10)));
+    check('riot', input({}), easy(1));
+    check('magpie', easy(4), easy(5));
+    check('static', easy(14), easy(15));
+    check('visor', easy(99), easy(100));
+    check('glitch', easy(299), easy(300));
+    check('patch', easy(50, { hintsUsed: 1 }), easy(50, { hintsUsed: 0 }));
+    check('unit9', easy(60), input(levels('twins-9-easy', 50)));
+    check('drone', easy(60), input(levels('burrows-6-easy', 25)));
+    check('oni', input(levels('classic-6-hard', 99)), input(levels('classic-6-hard', 100)));
     check('confetti', easy(149), easy(150));
     check('disco', easy(199), easy(200));
     check('fireflies', easy(120), input(levels('twins-9-easy', 100)));
     check('winter', input(dailies(1, 29)), input(dailies(1, 30)));
     check('autumn', easy(249), easy(250));
     const slot = (solved: number) => input({}, { endless: { 'classic-6-easy': { solved } } });
-    check('snow', slot(24), slot(25));
-    check('headphones', slot(49), slot(50));
-    check('candy', slot(149), slot(150));
     check('leaves', slot(74), slot(75));
     const lessons = LESSONS.map((lesson) => lesson.id);
-    assert.ok(earned(input({}, { graduated: true })).includes('gradcap'), 'kept when the lessons are started over');
-    check('gradcap', input({}, { lessonsDone: lessons.slice(0, 6) }), input({}, { lessonsDone: lessons.slice(0, 7) }));
+    assert.ok(earned(input({}, { graduated: true })).includes('filter'), 'kept when the lessons are started over');
+    check('filter', input({}, { lessonsDone: lessons.slice(0, 6) }), input({}, { lessonsDone: lessons.slice(0, 7) }));
+  });
+
+  test('the neon theme needs the whole cyberpunk crew', () => {
+    const crew = {
+      ...levels('classic-6-hard', 175, { hintsUsed: 0 }),
+      ...levels('twins-9-easy', 100),
+      ...levels('burrows-6-easy', 24),
+    };
+    assert.ok(!earned(input(crew)).includes('neon'));
+    const all = input({ ...crew, 'burrows-6-easy-25': {} });
+    assert.ok(earned(all).includes('neon'));
+    assert.ok(CYBER_CREW.every((id) => unlockedCharacters(all, day(1)).includes(id)));
+  });
+
+  test('the squad starts with one, grows, and always keeps someone', () => {
+    assert.deepEqual(unlockedCharacters(input({}), day(1)), ['hood']);
+    const three = unlockedCharacters(input(levels('classic-6-easy', 5)), day(1));
+    assert.deepEqual(three, ['hood', 'riot', 'magpie']);
+    assert.deepEqual([0, 1, 2, 3].map((pen) => characterFor(three, pen)), ['hood', 'riot', 'magpie', 'hood']);
+    const benched = toggleBench(three, toggleBench(three, [], 'hood'), 'riot');
+    assert.deepEqual(squadOf(three, benched), ['magpie']);
+    assert.equal(toggleBench(three, benched, 'magpie'), benched, 'the last one stays');
+    assert.deepEqual(toggleBench(three, benched, 'hood'), ['riot']);
+    assert.deepEqual(squadOf(['hood'], ['hood']), ['hood']);
   });
 
   test('Endless counts', () => {
     const endless = (key: string, solved: number) => input({}, { endless: { [key]: { solved } } });
-    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['flower', 'bow', 'hardhat', 'snow', 'headphones']);
+    assert.deepEqual(earned(endless('twins-9-hard', 50)), ['riot', 'magpie', 'static', 'unit9']);
   });
 
   test('a run without hints still counts when a faster run used one', () => {
-    assert.ok(earned(input(levels('classic-6-easy', 50, { hintsUsed: 2, noHints: true }))).includes('glasses'));
+    assert.ok(earned(input(levels('classic-6-easy', 50, { hintsUsed: 2, noHints: true }))).includes('patch'));
   });
 
   test('streak rewards are announced once, on the day that earns them', () => {
     const announced: [number, string][] = [];
-    for (let n = 1; n <= 105; n++) {
+    for (let n = 1; n <= 40; n++) {
       for (const reward of newRewards(input(dailies(1, n - 1)), input(dailies(1, n)), day(n))) {
         if (reward.of === 'bestStreak') announced.push([n, reward.id]);
       }
     }
-    assert.deepEqual(announced, [[7, 'scarf'], [14, 'wings'], [30, 'blossom'], [60, 'flame'], [100, 'crown']]);
-    assert.ok(earned(input(dailies(1, 7)), day(60)).includes('scarf'), 'kept when the streak breaks');
+    assert.deepEqual(announced, [[7, 'bones'], [30, 'blossom']]);
+    assert.ok(earned(input(dailies(1, 7)), day(60)).includes('bones'), 'kept when the streak breaks');
     const late = { ...dailies(1, 6), [dailyLevelId('classic', day(7))]: { late: true } };
-    assert.ok(!earned(input(late), day(8)).includes('scarf'), 'a late daily is not part of a streak');
+    assert.ok(!earned(input(late), day(8)).includes('bones'), 'a late daily is not part of a streak');
   });
 });
 

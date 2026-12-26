@@ -27,7 +27,7 @@ export default function AchievementsScreen() {
     <SafeAreaView style={styles.screen}>
       <ScreenHeader title="Achievements" onBack={navigation.back} />
       <ScrollView contentContainerStyle={styles.scroll}>
-        <Text style={styles.intro}>Each one unlocks a surprise, mostly something for your hedgehog to wear.</Text>
+        <Text style={styles.intro}>You start alone. Most of these add a character to your squad, and all of them are a surprise.</Text>
         {list.map((item) => (
           <Row key={item.reward.id} item={item} onUse={() => setPicked(item.reward.kind === 'celebration')} />
         ))}

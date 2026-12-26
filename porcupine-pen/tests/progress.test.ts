@@ -212,13 +212,13 @@ describe('what the win card offers', () => {
 
   test('dailies: the other puzzle of that day, then nothing', () => {
     const both = ['daily-2026-12-25', 'daily-twins-2026-12-25'];
-    assert.equal(after(both[0], [both[0]]).next?.label, 'Play Daily Twins');
+    assert.equal(after(both[0], [both[0]]).next?.label, 'Play Daily Plus One');
     assert.equal(after(both[1], [both[1]]).next?.label, 'Play Daily Classic');
     assert.match(after(both[0], both).note!, /Come back tomorrow/);
     assert.match(after(both[0], both, new Date(2026, 11, 26, 12)).note!, /Dec 25/);
   });
 
-  test('endless and Burrows levels', () => {
+  test('endless and Underpass levels', () => {
     assert.deepEqual(after('endless-classic-5-easy-7', []).next, { kind: 'newEndless', label: 'New 5×5 puzzle' });
     assert.equal(after('burrows-6-easy-1', ['burrows-6-easy-1']).next?.label, 'Next: level 2');
     // Solved out of order in the trial: back to the gap.

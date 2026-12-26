@@ -1,12 +1,9 @@
+import { CHARACTER_IDS, type CharacterId } from '@/core/characters';
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
 import {
   CELEBRATION_IDS,
-  COAT_IDS,
-  OUTFIT_IDS,
   REWARD_THEME_IDS,
   type CelebrationId,
-  type CoatId,
-  type OutfitId,
   type RewardThemeId,
 } from '@/core/rewards';
 import type { Board, CellState } from '@/core/types';
@@ -60,11 +57,9 @@ export interface Settings {
   readonly penPatterns: boolean;
   /** Thicker lines between the squares (not the pen borders). */
   readonly boldLines: boolean;
-  /** What the porcupine wears; earned with achievements (see core/rewards.ts). */
-  readonly outfit: OutfitId;
-  /** The colour of its quills; earned the same way. */
-  readonly coat: CoatId;
-  /** What plays when a puzzle is solved; earned the same way. */
+  /** Unlocked characters the player doesn't want on the board (see core/characters.ts). */
+  readonly benched: readonly CharacterId[];
+  /** What plays when a puzzle is solved; earned with achievements (see core/rewards.ts). */
   readonly celebration: CelebrationId;
 }
 
@@ -100,8 +95,7 @@ export const DEFAULT_SETTINGS: Settings = {
   doubleTap: false,
   penPatterns: false,
   boldLines: false,
-  outfit: 'none',
-  coat: 'green',
+  benched: [],
   celebration: 'hop',
 };
 
@@ -269,6 +263,7 @@ function parseSettings(value: unknown): Settings {
     const on = saved[key];
     return typeof on === 'boolean' ? on : DEFAULT_SETTINGS[key];
   };
+  const benched: readonly unknown[] = Array.isArray(saved.benched) ? saved.benched : [];
   const choice = <T extends string>(options: readonly T[], chosen: unknown, fallback: T): T =>
     options.find((option) => option === chosen) ?? fallback;
   return {
@@ -279,8 +274,7 @@ function parseSettings(value: unknown): Settings {
     penPatterns: toggle('penPatterns'),
     boldLines: toggle('boldLines'),
     theme: choice(THEME_IDS, saved.theme, DEFAULT_SETTINGS.theme),
-    outfit: choice(OUTFIT_IDS, saved.outfit, DEFAULT_SETTINGS.outfit),
-    coat: choice(COAT_IDS, saved.coat, DEFAULT_SETTINGS.coat),
+    benched: benched.length > 0 ? CHARACTER_IDS.filter((id) => benched.includes(id)) : DEFAULT_SETTINGS.benched,
     celebration: choice(CELEBRATION_IDS, saved.celebration, DEFAULT_SETTINGS.celebration),
   };
 }

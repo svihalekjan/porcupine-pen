@@ -1,7 +1,7 @@
 import type { CellIndex, Puzzle } from './types';
 
 /**
- * Burrows: some pens are split into two parts joined by a tunnel. Both parts
+ * Underpass: some pens are split into two parts joined by an underpass. Both parts
  * have the same pen id, so the rules, solver, grader and hints treat them as one
  * pen without knowing about burrows. Only drawing and the generator need the parts.
  */
@@ -45,7 +45,7 @@ export interface Tunnel {
   readonly curve: readonly [Point, Point, Point];
 }
 
-/** How far the middle of a tunnel is from the straight line, so it doesn't look like a border. */
+/** How far the middle of an underpass is from the straight line, so it doesn't look like a border. */
 const BEND = 0.45;
 /** Tunnels closer than this look like they cross. */
 const CLEARANCE = 0.4;

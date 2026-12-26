@@ -67,7 +67,7 @@ export interface GameSession {
     tap(cell: CellIndex): void;
     /** The tap cycle regardless of the double-tap setting (for screen readers). */
     cycle(cell: CellIndex): void;
-    /** Places a hedgehog, or turns × on or off, whatever the tap settings (for screen readers). */
+    /** Places a loner, or turns × on or off, whatever the tap settings (for screen readers). */
     place(cell: CellIndex): void;
     toggleMark(cell: CellIndex): void;
     dragMark(cells: CellIndex[], strokeId: number): void;

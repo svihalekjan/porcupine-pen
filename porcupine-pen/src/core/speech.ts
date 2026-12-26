@@ -10,12 +10,12 @@ import { validate } from './validator';
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 
-const STATE_NAME: Record<CellState, string> = { empty: 'Empty', marked: '×', porcupine: 'Hedgehog' };
+const STATE_NAME: Record<CellState, string> = { empty: 'Empty', marked: '×', porcupine: 'Loner' };
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 function penName(pen: number): string {
-  return `${ORDINALS[pen] ?? pen + 1} garden`;
+  return `${ORDINALS[pen] ?? pen + 1} turf`;
 }
 
 function groupName({ kind, index }: GroupRef): string {
@@ -30,7 +30,7 @@ function cellName(puzzle: Puzzle, cell: CellIndex): string {
 export function cellLabels(puzzle: Puzzle): string[] {
   const split = new Set(tunnelsOf(puzzle).map(({ pen }) => pen));
   return puzzle.regionOf.map(
-    (pen, cell) => `${capitalize(cellName(puzzle, cell))}, ${penName(pen)}${split.has(pen) ? ' with a tunnel' : ''}`,
+    (pen, cell) => `${capitalize(cellName(puzzle, cell))}, ${penName(pen)}${split.has(pen) ? ' with an underpass' : ''}`,
   );
 }
 
@@ -62,14 +62,14 @@ function listCells(puzzle: Puzzle, { kind }: GroupRef, cells: readonly CellIndex
     .join('; ');
 }
 
-/** A row, column or pen read out: its hedgehogs and the squares still open. */
+/** A row, column or pen read out: its loners and the squares still open. */
 export function describeGroup(puzzle: Puzzle, board: Board, ruledOut: ReadonlySet<CellIndex>, group: GroupRef): string {
   const cells = groupCells(puzzle, group);
   const placed = cells.filter((cell) => board[cell] === 'porcupine');
   const open = cells.filter((cell) => board[cell] === 'empty' && !ruledOut.has(cell));
   return [
     `${capitalize(groupName(group))}, ${cells.length} ${cells.length === 1 ? 'square' : 'squares'}`,
-    `${placed.length} of ${puzzle.quota} ${puzzle.quota === 1 ? 'hedgehog' : 'hedgehogs'}${placed.length > 0 ? `: ${listCells(puzzle, group, placed)}` : ''}`,
+    `${placed.length} of ${puzzle.quota} ${puzzle.quota === 1 ? 'loner' : 'loners'}${placed.length > 0 ? `: ${listCells(puzzle, group, placed)}` : ''}`,
     open.length === 0 ? 'Nothing open' : `Open: ${listCells(puzzle, group, open)}`,
   ]
     .map((sentence) => `${sentence}.`)
@@ -107,7 +107,7 @@ export function describeMove(puzzle: Puzzle, before: Board, after: Board): strin
         case 'region':
           return `too many in the ${penName(puzzle.regionOf[cell])}`;
         case 'adjacency':
-          return 'touches another hedgehog';
+          return 'touches another loner';
       }
     });
   return problems.length === 0 ? place : `${place} Conflict: ${[...new Set(problems)].join(', ')}.`;

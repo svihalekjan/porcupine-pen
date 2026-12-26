@@ -2,25 +2,31 @@ import { createContext, use } from 'react';
 import { StyleSheet, type ImageStyle, type TextStyle, type ViewStyle } from 'react-native';
 
 import type { DailyMode } from '@/core/packs';
-import type { CoatId } from '@/core/rewards';
 import type { ThemeId } from '@/services/storage';
 
-/** The same in every theme: outlined in the hedgehog's eye colour, they stand out on all of them. */
-const WEAR = {
-  red: '#D8433F',
-  gold: '#F5BC35',
-  blue: '#3F78A8',
-  purple: '#7A5AB8',
-  straw: '#E9CC83',
+/** Colours of the characters: inked stickers, the same in every theme. */
+export const CAST = {
+  ink: '#141210',
+  coal: '#3B3733',
   white: '#FFFFFF',
-  black: '#35333F',
-  steel: '#B4C0CC',
-  horn: '#F6E7C6',
-  glass: '#BFE6F7',
-  tweed: '#B98A55',
-  tweedDark: '#8A6038',
-  pink: '#E77FA8',
-};
+  paper: '#F3EAD8',
+  pink: '#FF4F79',
+  blue: '#2E6BFF',
+  orange: '#FF7A2F',
+  green: '#35C28A',
+  olive: '#7B8F3F',
+  // The cyberpunk crew.
+  void: '#0C0616',
+  teal: '#2FF3E0',
+  rose: '#FF2D6F',
+  sun: '#FFE14A',
+  lilac: '#C9B8FF',
+  plum: '#3A2A66',
+  violet: '#5A3CFF',
+  skin: '#B87957',
+  /** Behind the character in the logo and app icon. */
+  tile: '#FFD21F',
+} as const;
 
 /** Win celebrations; the same in every theme, as they fall over light and dark alike. */
 const PARTY = {
@@ -30,109 +36,6 @@ const PARTY = {
   lights: ['#FF5FA8', '#4FB8FF', '#FFD23F', '#8A6BFF', '#4FDC9A', '#FF8A3D'],
   firefly: '#FFC21A',
   glow: 'rgba(255, 190, 40, 0.35)',
-};
-
-/** A coat: quills, their outline, and the eye, nose and hat outlines. */
-export interface Coat {
-  readonly body: string;
-  readonly edge: string;
-  readonly ink: string;
-  /**
-   * Rings of colour around the face instead of one colour: where each starts,
-   * from 0 (the middle of the face) to 1 (beyond the tips of the quills).
-   */
-  readonly rings?: readonly (readonly [at: number, color: string])[];
-  /** Whether the rings blend into each other. */
-  readonly blend?: true;
-  /** Drawn on the quills. */
-  readonly decor?: 'stars' | 'spines';
-  /** Light around the quills. */
-  readonly halo?: string;
-}
-type Coats = Readonly<Record<Exclude<CoatId, 'green'>, Coat>>;
-
-/** The coats with more than one colour look the same in every theme, except for their outline. */
-const RAINBOW = {
-  body: '#4F9A5B',
-  ink: '#2A2440',
-  rings: [[0, '#7A5AB8'], [0.5, '#3F78C8'], [0.58, '#45A85A'], [0.66, '#F5C935'], [0.74, '#F08A2E'], [0.82, '#DB4141']],
-} as const;
-const ZEBRA = {
-  body: '#F7F4EE',
-  ink: '#24222B',
-  rings: [[0, '#2B2932'], [0.5, '#F7F4EE'], [0.585, '#2B2932'], [0.67, '#F7F4EE'], [0.755, '#2B2932'], [0.84, '#F7F4EE']],
-} as const;
-const FLAME = {
-  body: '#E2602A',
-  ink: '#40140C',
-  blend: true,
-  rings: [[0.42, '#7E1F1A'], [0.58, '#D63A22'], [0.72, '#F5852A'], [0.88, '#FFD84A']],
-} as const;
-const GALAXY = {
-  body: '#4A3590',
-  ink: '#1E1740',
-  blend: true,
-  decor: 'stars',
-  rings: [[0.42, '#C04FA8'], [0.6, '#6A3FB0'], [0.8, '#2F2C7A'], [0.95, '#1C1D52']],
-} as const;
-
-const CANDY = {
-  body: '#A9DCCB',
-  ink: '#4A2A45',
-  blend: true,
-  rings: [[0.42, '#F27FB2'], [0.62, '#F9BFD6'], [0.76, '#BDEBDC'], [0.92, '#5FCDB0']],
-} as const;
-const CACTUS = {
-  body: '#5E9B4E',
-  ink: '#203A1E',
-  decor: 'spines',
-  rings: [[0, '#4C8842'], [0.5, '#72B05C'], [0.6, '#4C8842'], [0.7, '#72B05C'], [0.8, '#4C8842'], [0.9, '#72B05C']],
-} as const;
-
-const COATS: Coats = {
-  brown: { body: '#75492D', edge: '#75492D', ink: '#3A2519' },
-  snow: { body: '#FFFFFF', edge: '#566B7A', ink: '#33434F' },
-  midnight: { body: '#2C3C70', edge: '#2C3C70', ink: '#1D2850' },
-  gold: { body: '#E3A523', edge: '#80560A', ink: '#4F3505' },
-  clay: { body: '#A8432B', edge: '#A8432B', ink: '#4A1A10' },
-  zebra: { ...ZEBRA, edge: '#2B2932' },
-  rainbow: { ...RAINBOW, edge: '#4B3A6E' },
-  flame: { ...FLAME, edge: '#A8341C' },
-  galaxy: { ...GALAXY, edge: '#2A2560' },
-  candy: { ...CANDY, edge: '#B4517F' },
-  glow: { body: '#D3F07A', edge: '#6F9423', ink: '#31420F', halo: '#C4F04A' },
-  cactus: { ...CACTUS, edge: '#2F5B2C' },
-};
-
-/** Lighter, to stand out on dark cells. */
-const NIGHT_COATS: Coats = {
-  brown: { body: '#C2916A', edge: '#C2916A', ink: '#2B1A10' },
-  snow: { body: '#FFFFFF', edge: '#9DB2C2', ink: '#1F2B34' },
-  midnight: { body: '#8DA4DC', edge: '#8DA4DC', ink: '#141C38' },
-  gold: { body: '#F0BC3C', edge: '#F0BC3C', ink: '#33230A' },
-  clay: { body: '#E2795C', edge: '#E2795C', ink: '#33120B' },
-  zebra: { ...ZEBRA, edge: '#D9D5CC' },
-  rainbow: { ...RAINBOW, edge: '#EDE6F7' },
-  flame: { ...FLAME, edge: '#FFB45A' },
-  galaxy: { ...GALAXY, edge: '#A99BEA' },
-  candy: { ...CANDY, edge: '#FBD3E4' },
-  glow: { body: '#DCFF72', edge: '#F4FFC9', ink: '#24330A', halo: '#B9FF3A' },
-  cactus: { ...CACTUS, edge: '#A6D691' },
-};
-
-const CONTRAST_COATS: Coats = {
-  brown: { body: '#75492D', edge: '#000000', ink: '#000000' },
-  snow: { body: '#FFFFFF', edge: '#000000', ink: '#000000' },
-  midnight: { body: '#1B2F8A', edge: '#000000', ink: '#000000' },
-  gold: { body: '#F5BC35', edge: '#000000', ink: '#000000' },
-  clay: { body: '#B3321A', edge: '#000000', ink: '#000000' },
-  zebra: { ...ZEBRA, edge: '#000000', ink: '#000000' },
-  rainbow: { ...RAINBOW, edge: '#000000', ink: '#000000' },
-  flame: { ...FLAME, edge: '#000000', ink: '#000000' },
-  galaxy: { ...GALAXY, edge: '#000000', ink: '#000000' },
-  candy: { ...CANDY, edge: '#000000', ink: '#000000' },
-  glow: { body: '#CCFF33', edge: '#000000', ink: '#000000' },
-  cactus: { ...CACTUS, edge: '#000000', ink: '#000000' },
 };
 
 export interface Theme {
@@ -151,8 +54,6 @@ export interface Theme {
   /** Thick borders between pens and around the board. */
   readonly penBorder: string;
   readonly penBorderWidth: number;
-  /** The logo on Home: the icon's colours, then the name and its "&". */
-  readonly logo: Readonly<Record<'tile' | 'grid' | 'quills' | 'cream' | 'name' | 'and', string>>;
   /** Hairlines between cells of the same pen. */
   readonly cellLine: string;
   /** The same lines with the "Bolder squares" setting. */
@@ -183,73 +84,54 @@ export interface Theme {
   readonly daily: Readonly<Record<DailyMode, readonly [string, string]>>;
   /** Text on the daily cards. */
   readonly onDaily: string;
-  readonly porcupine: {
-    readonly body: string;
-    readonly face: string;
-    readonly eye: string;
-    readonly eyeWhite: string;
-    /** Two of the things it can wear; the others use `wear`. */
-    readonly scarf: string;
-    readonly crown: string;
-  };
-  /** Colours of hats and other things the hedgehog wears. */
-  readonly wear: typeof WEAR;
   readonly party: typeof PARTY;
-  /** Quill colours it can earn; the normal ones are in `porcupine`. */
-  readonly coats: Coats;
 }
 
-/** The app icon's colours, the same in every theme. */
-const LOGO_ICON = { tile: '#86A57C', grid: '#A3BC99', quills: '#3E5641', cream: '#FBF3DF' } as const;
-
-const MEADOW: Theme = {
+/** The normal look: black ink on yellow. The id is from the first theme, Meadow, and is in saved settings. */
+const STREET: Theme = {
   id: 'meadow',
-  name: 'Meadow',
+  name: 'Street',
   dark: false,
-  background: '#FBF6EE',
+  background: '#FFD21F',
   surface: '#FFFFFF',
-  well: '#EFE6DA',
-  text: '#3B2F2A',
-  textMuted: '#7D6E66',
-  accent: '#B5683A',
-  onAccent: '#FFFFFF',
-  penBorder: '#4A3B35',
-  penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
-  cellLine: 'rgba(74, 59, 53, 0.18)',
-  cellLineBold: 'rgba(74, 59, 53, 0.3)',
-  mark: '#7D6E66',
-  markShade: 'rgba(59, 47, 42, 0.11)',
-  conflict: 'rgba(229, 72, 77, 0.38)',
-  conflictRing: '#D9434A',
-  success: '#4F8A4B',
-  hint: '#E0A100',
-  hintDim: 'rgba(251, 246, 238, 0.82)',
-  hintText: '#8A6400',
-  backdrop: 'rgba(59, 47, 42, 0.45)',
+  well: '#F6E6A6',
+  text: '#141210',
+  textMuted: '#54471A',
+  accent: '#141210',
+  onAccent: '#FFD21F',
+  penBorder: '#141210',
+  penBorderWidth: 4,
+  cellLine: 'rgba(20, 18, 16, 0.24)',
+  cellLineBold: 'rgba(20, 18, 16, 0.42)',
+  mark: '#3B3733',
+  markShade: 'rgba(20, 18, 16, 0.12)',
+  conflict: 'rgba(255, 255, 255, 0.85)',
+  conflictRing: '#D4122F',
+  success: '#17592C',
+  hint: '#1F4FE0',
+  hintDim: 'rgba(255, 246, 214, 0.84)',
+  hintText: '#1F4FE0',
+  backdrop: 'rgba(20, 18, 16, 0.55)',
   regions: [
-    '#F4B6B6', // rose
-    '#F9D7A6', // apricot
-    '#F3E89A', // butter
-    '#BFE3B4', // mint
-    '#A9DCD6', // teal
-    '#B7D3F2', // sky
-    '#D3C4F0', // lavender
-    '#F2C6E0', // pink
-    '#E6C3A8', // clay
-    '#DDEB9F', // lime
-    '#C4C2B4', // stone
-    '#7BCFAA', // jade
+    '#FF9DB4', // gum
+    '#8FD0FF', // sky
+    '#FFF3C9', // paper
+    '#B5E3A1', // weeds
+    '#D8C4FF', // lilac
+    '#FFB27A', // brick
+    '#7FD9C8', // mint
+    '#D9B98C', // cardboard
+    '#F49AE0', // magenta
+    '#C9C4B8', // concrete
+    '#D7EA6B', // lime
+    '#9FB0F2', // denim
   ],
   penGlow: '#FFFFFF',
   glowRest: 0.45,
-  patternInk: 'rgba(74, 59, 53, 0.2)',
-  daily: { classic: ['#CB6F35', '#94471F'], twins: ['#5C8F55', '#38663F'] },
+  patternInk: 'rgba(20, 18, 16, 0.2)',
+  daily: { classic: ['#E8325F', '#B3123E'], twins: ['#2E5FE8', '#173CA8'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: COATS,
 };
 
 const OCEAN: Theme = {
@@ -265,7 +147,6 @@ const OCEAN: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#1F3340',
   penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(31, 51, 64, 0.16)',
   cellLineBold: 'rgba(31, 51, 64, 0.28)',
   mark: '#4E6676',
@@ -296,10 +177,7 @@ const OCEAN: Theme = {
   patternInk: 'rgba(31, 51, 64, 0.19)',
   daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: COATS,
 };
 
 const NIGHT: Theme = {
@@ -315,7 +193,6 @@ const NIGHT: Theme = {
   onAccent: '#1A1410',
   penBorder: '#050407',
   penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#FBF3DF', and: '#86A57C' },
   cellLine: 'rgba(0, 0, 0, 0.35)',
   cellLineBold: 'rgba(0, 0, 0, 0.48)',
   mark: '#ECE6DE',
@@ -341,16 +218,12 @@ const NIGHT: Theme = {
     '#984A31', // rust
     '#74757F', // slate
   ],
-  // Light porcupine so it stands out on dark cells and the dark background.
   penGlow: '#FFE3B8',
   glowRest: 0.22,
   patternInk: 'rgba(255, 255, 255, 0.16)',
   daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#A3BC99', face: '#FBF3DF', eye: '#1E2B20', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: NIGHT_COATS,
 };
 
 /** High contrast: black on white, strong pen colours and thicker pen borders. */
@@ -367,7 +240,6 @@ const CONTRAST: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#000000',
   penBorderWidth: 5,
-  logo: { ...LOGO_ICON, name: '#000000', and: '#000000' },
   cellLine: 'rgba(0, 0, 0, 0.55)',
   cellLineBold: 'rgba(0, 0, 0, 0.7)',
   mark: '#000000',
@@ -398,10 +270,7 @@ const CONTRAST: Theme = {
   patternInk: 'rgba(0, 0, 0, 0.3)',
   daily: { classic: ['#003C9E', '#003C9E'], twins: ['#5A0091', '#5A0091'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#000000', face: '#FFFFFF', eye: '#000000', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: CONTRAST_COATS,
 };
 
 /** Soft pink and lilac; a reward for a 30-day streak. */
@@ -418,7 +287,6 @@ const BLOSSOM: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#54304A',
   penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(84, 48, 74, 0.18)',
   cellLineBold: 'rgba(84, 48, 74, 0.3)',
   mark: '#7D5A70',
@@ -449,10 +317,7 @@ const BLOSSOM: Theme = {
   patternInk: 'rgba(67, 37, 58, 0.16)',
   daily: { classic: ['#C2487A', '#8A2C55'], twins: ['#7A5AB8', '#4C3585'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F8F8A', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: COATS,
 };
 
 /** Fallen leaves: rust, wheat and moss; a reward for 250 puzzles. */
@@ -469,7 +334,6 @@ const AUTUMN: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#4E2E1D',
   penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(61, 36, 23, 0.18)',
   cellLineBold: 'rgba(61, 36, 23, 0.3)',
   mark: '#74543F',
@@ -500,10 +364,7 @@ const AUTUMN: Theme = {
   patternInk: 'rgba(61, 36, 23, 0.18)',
   daily: { classic: ['#B8471D', '#7A2A12'], twins: ['#7C7A2C', '#4C4E1C'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#2F7F86', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: COATS,
 };
 
 /** Ice, frost and candlelight; a reward for 30 dailies. */
@@ -520,7 +381,6 @@ const WINTER: Theme = {
   onAccent: '#FFFFFF',
   penBorder: '#2A3454',
   penBorderWidth: 3,
-  logo: { ...LOGO_ICON, name: '#3E5641', and: '#86A57C' },
   cellLine: 'rgba(35, 44, 69, 0.18)',
   cellLineBold: 'rgba(35, 44, 69, 0.3)',
   mark: '#55607C',
@@ -551,27 +411,72 @@ const WINTER: Theme = {
   patternInk: 'rgba(35, 44, 69, 0.18)',
   daily: { classic: ['#4C6BB8', '#2C3F80'], twins: ['#3B8388', '#1F5359'] },
   onDaily: '#FFFFFF',
-  porcupine: { body: '#3E5641', face: '#FBF3DF', eye: '#3E5641', eyeWhite: '#FFFFFF', scarf: '#D8433F', crown: '#F5BC35' },
-  wear: WEAR,
   party: PARTY,
-  coats: COATS,
+};
+
+/** A city at night; a reward for the whole cyberpunk crew. */
+const NEON: Theme = {
+  id: 'neon',
+  name: 'Neon',
+  dark: true,
+  background: '#12081F',
+  surface: '#1E1033',
+  well: '#33204F',
+  text: '#F2ECFF',
+  textMuted: '#B3A3D1',
+  accent: '#2FF3E0',
+  onAccent: '#0C0616',
+  penBorder: '#0C0616',
+  penBorderWidth: 4,
+  cellLine: 'rgba(0, 0, 0, 0.35)',
+  cellLineBold: 'rgba(0, 0, 0, 0.5)',
+  mark: '#F2ECFF',
+  markShade: 'rgba(0, 0, 0, 0.22)',
+  conflict: 'rgba(255, 45, 111, 0.5)',
+  conflictRing: '#FF5C8F',
+  success: '#5CF0A0',
+  hint: '#FFE14A',
+  hintDim: 'rgba(18, 8, 31, 0.7)',
+  hintText: '#FFE14A',
+  backdrop: 'rgba(0, 0, 0, 0.65)',
+  regions: [
+    '#7A2F8F', // violet
+    '#1F6F9C', // rain
+    '#A83A55', // sign red
+    '#2F7D6A', // jade
+    '#8F6A22', // sodium
+    '#4A4AA8', // indigo
+    '#B0522C', // rust
+    '#4F8A34', // toxic
+    '#A8408F', // magenta
+    '#5F6478', // steel
+    '#2E93A8', // cyan
+    '#7C5648', // brick
+  ],
+  penGlow: '#F2ECFF',
+  glowRest: 0.2,
+  patternInk: 'rgba(255, 255, 255, 0.16)',
+  daily: { classic: ['#C2246A', '#6E1450'], twins: ['#4B3AD0', '#261A7A'] },
+  onDaily: '#FFFFFF',
+  party: PARTY,
 };
 
 export const THEMES: Readonly<Record<ThemeId, Theme>> = {
-  meadow: MEADOW,
+  meadow: STREET,
   ocean: OCEAN,
   night: NIGHT,
   contrast: CONTRAST,
   blossom: BLOSSOM,
   autumn: AUTUMN,
   winter: WINTER,
+  neon: NEON,
 };
 
 /**
  * The active theme. Its value only changes when the player picks another
  * theme, so reading it doesn't make memoized components re-render during play.
  */
-export const ThemeContext = createContext<Theme>(MEADOW);
+export const ThemeContext = createContext<Theme>(STREET);
 
 export function useTheme(): Theme {
   return use(ThemeContext);

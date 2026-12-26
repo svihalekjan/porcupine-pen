@@ -64,7 +64,7 @@ describe('codec', () => {
     assert.equal(decodeRegions('???', 9), null);
   });
 
-  test('Burrows: also keeps which parts belong together', () => {
+  test('Underpass: also keeps which parts belong together', () => {
     const { encode, decode, length } = codecOf('burrows');
     for (const size of [6, 8, 10]) {
       const { regions } = generateBurrowLevel({ size, seed: 3 })!;
@@ -150,7 +150,7 @@ describe('daily puzzles', () => {
     });
   }
 
-  test('after the last bundled day they repeat, skipping the old 8×8 Twins', () => {
+  test('after the last bundled day they repeat, skipping the old 8×8 Plus One', () => {
     const regionsOn = (id: string) => resolveLevel(id)!.regions;
     assert.deepEqual(regionsOn('daily-2028-06-22'), regionsOn('daily-2026-12-22'));
     assert.deepEqual(regionsOn('daily-2028-06-23'), regionsOn('daily-2026-12-23'));
@@ -190,7 +190,7 @@ describe('determinism (reference layouts)', () => {
 describe('generator', () => {
   const configs: [Quota, number][] = [[1, 5], [1, 7], [1, 9], [2, 8], [2, 9]];
   for (const [quota, size] of configs) {
-    test(`${quota === 1 ? 'Classic' : 'Twins'} ${size}×${size}: unique, connected, graded as asked`, () => {
+    test(`${quota === 1 ? 'Classic' : 'Plus One'} ${size}×${size}: unique, connected, graded as asked`, () => {
       for (const difficulty of ['easy', 'medium', 'hard'] as const) {
         const level = generateLevel({ size, quota, difficulty, seed: size * 1000 + quota })!;
         assert.ok(level);

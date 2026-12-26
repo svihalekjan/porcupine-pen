@@ -3,8 +3,8 @@ import type { Explanation, GroupRef } from './explain';
 import type { Board, CellIndex, Puzzle } from './types';
 
 /**
- * Porcupine Academy: short interactive lessons: the rules, one per technique that
- * hints name (see `techniqueName`), Twins and Burrows. Every step is a position on a small bundled level
+ * Street School: short interactive lessons: the rules, one per technique that
+ * hints name (see `techniqueName`), Plus One and Underpass. Every step is a position on a small bundled level
  * plus the cells the player has to find. `tests/academy.test.ts` proves each
  * answer is right and complete, so change positions only together with the tests.
  */
@@ -72,9 +72,9 @@ export const LESSONS: readonly Lesson[] = [
         hideMarks: true,
         action: 'place',
         targets: [17],
-        prompt: 'Each coloured area is a garden, and every garden needs one hedgehog. The highlighted garden has just one cell. Tap it!',
+        prompt: 'Each coloured area is a turf, and every turf needs one loner. The highlighted turf has just one cell. Tap it!',
         nudge: 'Look for the outlined cell.',
-        done: 'Your first hedgehog is home.',
+        done: 'Your first loner has their spot.',
       },
       {
         levelId: 'classic-5-easy-13',
@@ -84,9 +84,9 @@ export const LESSONS: readonly Lesson[] = [
         hideMarks: true,
         action: 'cross',
         targets: [11, 12, 13, 16, 18, 21, 22, 23],
-        prompt: 'Hedgehogs are prickly: they can’t touch, not even diagonally. Cross out all the cells around it. You can drag, too.',
-        nudge: 'Cross out the outlined cells around the hedgehog.',
-        done: 'Nobody gets pricked now. A × means: no hedgehog here.',
+        prompt: 'Loners can’t stand company: they can’t touch, not even diagonally. Cross out all the cells around it. You can drag, too.',
+        nudge: 'Cross out the outlined cells around the loner.',
+        done: 'Now everyone has their space. A × means: no loner here.',
       },
       {
         levelId: 'classic-5-easy-13',
@@ -97,9 +97,9 @@ export const LESSONS: readonly Lesson[] = [
         hideMarks: true,
         action: 'cross',
         targets: [2, 7, 15, 19],
-        prompt: 'Every row and every column gets just one hedgehog as well. Cross out what is left of its row and column.',
+        prompt: 'Every row and every column gets just one loner as well. Cross out what is left of its row and column.',
         nudge: 'Look for cells without a × in the marked row and column.',
-        done: 'One hedgehog rules out a lot of cells!',
+        done: 'One loner rules out a lot of cells!',
       },
       {
         levelId: 'classic-5-easy-13',
@@ -109,9 +109,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'place',
         targets: [24],
-        prompt: 'Almost done: one hedgehog is missing. Where does it go?',
-        nudge: 'Not there. The highlighted garden is still empty. Which cell has no ×?',
-        done: 'Solved! One in every row, column and garden, and none of them touch.',
+        prompt: 'Almost done: one loner is missing. Where does it go?',
+        nudge: 'Not there. The highlighted turf is still empty. Which cell has no ×?',
+        done: 'Solved! One in every row, column and turf, and none of them touch.',
       },
     ],
   },
@@ -129,7 +129,7 @@ export const LESSONS: readonly Lesson[] = [
         action: 'place',
         targets: [23],
         prompt:
-          'The small × show where no hedgehog can go any more. The highlighted garden has one open cell left, and every garden needs a hedgehog. Tap it!',
+          'The small × show where no loner can go any more. The highlighted turf has one open cell left, and every turf needs a loner. Tap it!',
         nudge: 'Look for the outlined cell.',
         done: 'That’s a Last spot. No guessing needed: there was nowhere else to go.',
       },
@@ -140,9 +140,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'place',
         targets: [5],
-        prompt: 'It works for rows too. Where does the hedgehog go in the marked row?',
+        prompt: 'It works for rows too. Where does the loner go in the marked row?',
         nudge: 'Find the cell without a × in the marked row.',
-        done: 'Right! Rows, columns and gardens all need their hedgehog.',
+        done: 'Right! Rows, columns and turfs all need their loner.',
       },
       {
         levelId: 'classic-5-easy-4',
@@ -154,14 +154,14 @@ export const LESSONS: readonly Lesson[] = [
         targets: [3],
         prompt: 'Now without help. One column has a single spot left. Can you find it?',
         nudge: 'Not there. Look at the marked column: only one cell has no ×.',
-        done: 'Well spotted! After every hedgehog you place, look for new last spots.',
+        done: 'Well spotted! After every loner you place, look for new last spots.',
       },
     ],
   },
   {
     id: 'no-room',
     title: 'No room',
-    summary: 'Rule out cells that would leave a garden without space.',
+    summary: 'Rule out cells that would leave a turf without space.',
     outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “No room”.',
     steps: [
       {
@@ -172,9 +172,9 @@ export const LESSONS: readonly Lesson[] = [
         action: 'cross',
         targets: [6],
         prompt:
-          'Hedgehogs can’t touch. One on the outlined cell would touch the whole highlighted garden and leave it without room. Tap to cross it out.',
+          'Loners can’t touch. One on the outlined cell would touch the whole highlighted turf and leave it without room. Tap to cross it out.',
         nudge: 'Look for the outlined cell.',
-        done: 'You ruled out a cell on an empty board. Small gardens are a great place to start.',
+        done: 'You ruled out a cell on an empty board. Small turfs are a great place to start.',
       },
       {
         levelId: 'classic-5-easy-9',
@@ -183,8 +183,8 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [18, 21],
-        prompt: 'Your turn. Two cells would leave the highlighted garden without room. Cross out both.',
-        nudge: 'With a hedgehog there, the garden would still have a free cell. Look for cells that touch or line up with all of it.',
+        prompt: 'Your turn. Two cells would leave the highlighted turf without room. Cross out both.',
+        nudge: 'With a loner there, the turf would still have a free cell. Look for cells that touch or line up with all of it.',
         done: 'Exactly. Touching a cell takes its room away, and so does sharing its row or column.',
       },
       {
@@ -194,17 +194,17 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [5, 7, 16, 21],
-        prompt: 'A straight garden blocks even more. Find all four cells that would leave it without room.',
-        nudge: 'The garden would still have a free cell. Try the cells beside its middle, and those in line with it.',
-        done: 'All four! For straight gardens, look right beside them and along their line.',
+        prompt: 'A straight turf blocks even more. Find all four cells that would leave it without room.',
+        nudge: 'The turf would still have a free cell. Try the cells beside its middle, and those in line with it.',
+        done: 'All four! For straight turfs, look right beside them and along their line.',
       },
     ],
   },
   {
     id: 'fence',
-    title: 'Hedge',
-    summary: 'Two gardens can fill up two rows on their own.',
-    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “Hedge”.',
+    title: 'Takeover',
+    summary: 'Two turfs can fill up two rows on their own.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for “Takeover”.',
     steps: [
       {
         levelId: 'classic-5-easy-175',
@@ -214,9 +214,9 @@ export const LESSONS: readonly Lesson[] = [
         action: 'cross',
         targets: [9],
         prompt:
-          'These two gardens lie completely in the top two rows. Their two hedgehogs fill both rows, so nothing else fits there. Cross out the outlined cell.',
+          'These two turfs lie completely in the top two rows. Their two loners fill both rows, so nothing else fits there. Cross out the outlined cell.',
         nudge: 'Look for the outlined cell.',
-        done: 'That’s a Hedge: two gardens, two rows, no space for anyone else.',
+        done: 'That’s a Takeover: two turfs, two rows, no space for anyone else.',
       },
       {
         levelId: 'classic-5-easy-154',
@@ -225,9 +225,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [21],
-        prompt: 'Columns work the same way. The highlighted gardens fill two columns. Which other cell in those columns must stay empty?',
-        nudge: 'Look in the first two columns, for a cell outside the highlighted gardens.',
-        done: 'Yes! You don’t know yet where the two hedgehogs go, but you know where nobody else can.',
+        prompt: 'Columns work the same way. The highlighted turfs fill two columns. Which other cell in those columns must stay empty?',
+        nudge: 'Look in the first two columns, for a cell outside the highlighted turfs.',
+        done: 'Yes! You don’t know yet where the two loners go, but you know where nobody else can.',
       },
       {
         levelId: 'classic-6-hard-267',
@@ -236,17 +236,17 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [25, 26, 29, 32],
-        prompt: 'Two gardens lie completely in the marked rows and fill them. Cross out the cells there that belong to other gardens.',
-        nudge: 'Find the two gardens that lie completely in the marked rows. The answers are the other cells in those rows.',
-        done: 'Four cells gone at once! Hedges are the key to many hard puzzles.',
+        prompt: 'Two turfs lie completely in the marked rows and fill them. Cross out the cells there that belong to other turfs.',
+        nudge: 'Find the two turfs that lie completely in the marked rows. The answers are the other cells in those rows.',
+        done: 'Four cells gone at once! Takeovers are the key to many hard puzzles.',
       },
     ],
   },
   {
     id: 'big-fence',
-    title: 'Big hedge',
-    summary: 'Three gardens can fill up three rows.',
-    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for a “Big hedge”.',
+    title: 'Big takeover',
+    summary: 'Three turfs can fill up three rows.',
+    outro: 'In a puzzle, tap Hint when you’re stuck. The hint tells you when it’s time for a “Big takeover”.',
     steps: [
       {
         levelId: 'classic-6-hard-111',
@@ -255,9 +255,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: true,
         action: 'cross',
         targets: [18, 19],
-        prompt: 'A Hedge works with three gardens, too. These three lie completely in the bottom three rows and fill them. Cross out the outlined cells.',
+        prompt: 'A Takeover works with three turfs, too. These three lie completely in the bottom three rows and fill them. Cross out the outlined cells.',
         nudge: 'Look for the outlined cells.',
-        done: 'Three gardens, three rows: nobody else fits.',
+        done: 'Three turfs, three rows: nobody else fits.',
       },
       {
         levelId: 'classic-6-medium-14',
@@ -266,9 +266,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [7, 8, 14],
-        prompt: 'Now with columns. The highlighted gardens fill the first three columns. Cross out the three other cells there.',
-        nudge: 'Look in the first three columns, for cells outside the highlighted gardens.',
-        done: 'Exactly! These are easy to miss, because three gardens cover a lot of the board.',
+        prompt: 'Now with columns. The highlighted turfs fill the first three columns. Cross out the three other cells there.',
+        nudge: 'Look in the first three columns, for cells outside the highlighted turfs.',
+        done: 'Exactly! These are easy to miss, because three turfs cover a lot of the board.',
       },
       {
         levelId: 'classic-6-medium-34',
@@ -277,9 +277,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [12, 15, 16, 17],
-        prompt: 'Three gardens lie completely in the marked rows. Which ones? Cross out the cells there that belong to other gardens.',
-        nudge: 'That garden fits completely in the marked rows. Look for gardens that also reach further down.',
-        done: 'Great eye! Look for big hedges when small ones run out.',
+        prompt: 'Three turfs lie completely in the marked rows. Which ones? Cross out the cells there that belong to other turfs.',
+        nudge: 'That turf fits completely in the marked rows. Look for turfs that also reach further down.',
+        done: 'Great eye! Look for big takeovers when small ones run out.',
       },
     ],
   },
@@ -297,7 +297,7 @@ export const LESSONS: readonly Lesson[] = [
         action: 'place',
         targets: [15],
         whatIf: true,
-        prompt: 'Sometimes you have to ask “what if?”. Let’s pretend there’s a hedgehog on the outlined cell. Tap it.',
+        prompt: 'Sometimes you have to ask “what if?”. Let’s pretend there’s a loner on the outlined cell. Tap it.',
         nudge: 'Look for the outlined cell.',
         done: 'We’re only pretending. Let’s see what it would lead to.',
       },
@@ -309,10 +309,10 @@ export const LESSONS: readonly Lesson[] = [
         action: 'place',
         targets: [6],
         whatIf: true,
-        prompt: 'If that were true, the highlighted garden would have only one spot left. Where?',
-        nudge: 'Find the cell without a × in the highlighted garden.',
+        prompt: 'If that were true, the highlighted turf would have only one spot left. Where?',
+        nudge: 'Find the cell without a × in the highlighted turf.',
         doneFocus: [pen(1)],
-        done: 'But now the highlighted garden has no room at all! So our first idea was wrong, and that cell must stay empty. That’s a Follow-through.',
+        done: 'But now the highlighted turf has no room at all! So our first idea was wrong, and that cell must stay empty. That’s a Follow-through.',
       },
       {
         levelId: 'classic-5-medium-393',
@@ -322,7 +322,7 @@ export const LESSONS: readonly Lesson[] = [
         action: 'place',
         targets: [7],
         whatIf: true,
-        prompt: 'Once more, with less help. What if there were a hedgehog here?',
+        prompt: 'Once more, with less help. What if there were a loner here?',
         nudge: 'Look for the outlined cell.',
         done: 'Now look closely at what it rules out.',
       },
@@ -334,18 +334,18 @@ export const LESSONS: readonly Lesson[] = [
         action: 'place',
         targets: [0],
         whatIf: true,
-        prompt: 'The highlighted garden now has a single spot left. Place its hedgehog.',
-        nudge: 'Find the cell without a × in the highlighted garden.',
+        prompt: 'The highlighted turf now has a single spot left. Place its loner.',
+        nudge: 'Find the cell without a × in the highlighted turf.',
         doneFocus: [pen(2)],
-        done: 'Again a garden without any room, so the first hedgehog can’t be there. Now you know all the tricks the hints use!',
+        done: 'Again a turf without any room, so the first loner can’t be there. Now you know all the tricks the hints use!',
       },
     ],
   },
   {
     id: 'twins',
-    title: 'Twins',
-    summary: 'The same tricks with two hedgehogs per garden.',
-    outro: 'You’re ready for Twins! Switch to it on the home screen, and start with an easy 9×9.',
+    title: 'Plus One',
+    summary: 'The same tricks with two loners per turf.',
+    outro: 'You’re ready for Plus One! Switch to it on the home screen, and start with an easy 9×9.',
     steps: [
       {
         levelId: 'twins-8-easy-14',
@@ -355,9 +355,9 @@ export const LESSONS: readonly Lesson[] = [
         hideMarks: true,
         action: 'cross',
         targets: [40, 41, 42, 43, 45, 47],
-        prompt: 'In Twins, every row, column and garden holds two hedgehogs. This row has both, so it’s full. Cross out the rest of it.',
+        prompt: 'In Plus One, every row, column and turf holds two loners. This row has both, so it’s full. Cross out the rest of it.',
         nudge: 'Cross out the outlined cells in the marked row.',
-        done: 'With just one hedgehog, the row would still have space. Always count to two!',
+        done: 'With just one loner, the row would still have space. Always count to two!',
       },
       {
         levelId: 'twins-8-easy-14',
@@ -366,9 +366,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'place',
         targets: [34, 50],
-        prompt: 'The highlighted garden needs two hedgehogs, and it has exactly two open cells left. Fill both!',
-        nudge: 'Find the two cells without a × in the highlighted garden.',
-        done: 'Two at once! In Twins, two open cells can be last spots.',
+        prompt: 'The highlighted turf needs two loners, and it has exactly two open cells left. Fill both!',
+        nudge: 'Find the two cells without a × in the highlighted turf.',
+        done: 'Two at once! In Plus One, two open cells can be last spots.',
       },
       {
         levelId: 'twins-8-easy-34',
@@ -377,17 +377,17 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'cross',
         targets: [25, 41],
-        prompt: 'No room comes sooner, too: one free cell isn’t enough for two. Which two cells touch so much of this garden that only one cell would be left?',
-        nudge: 'The garden would still have two free cells. Try right beside its middle.',
-        done: 'Exactly. Two hedgehogs need more room, so you can rule out more.',
+        prompt: 'No room comes sooner, too: one free cell isn’t enough for two. Which two cells touch so much of this turf that only one cell would be left?',
+        nudge: 'The turf would still have two free cells. Try right beside its middle.',
+        done: 'Exactly. Two loners need more room, so you can rule out more.',
       },
     ],
   },
   {
     id: 'burrows',
-    title: 'Burrows',
-    summary: 'Two parts and a tunnel are one garden.',
-    outro: 'You’re ready for Burrows! Switch to it on the home screen, and start with an easy 6×6.',
+    title: 'Underpass',
+    summary: 'Two parts and an underpass are one turf.',
+    outro: 'You’re ready for Underpass! Switch to it on the home screen, and start with an easy 6×6.',
     steps: [
       {
         levelId: 'burrows-6-easy-2',
@@ -397,9 +397,9 @@ export const LESSONS: readonly Lesson[] = [
         hideMarks: true,
         action: 'cross',
         targets: [18, 24, 25, 30, 31],
-        prompt: 'This garden has two parts, joined by a tunnel. They still share just one hedgehog, and it is here. Cross out the whole other part.',
-        nudge: 'Cross out the outlined cells at the other end of the tunnel.',
-        done: 'One hedgehog fills both parts, however far apart they are.',
+        prompt: 'This turf has two parts, joined by an underpass. They still share just one loner, and it is here. Cross out the whole other part.',
+        nudge: 'Cross out the outlined cells at the other end of the underpass.',
+        done: 'One loner fills both parts, however far apart they are.',
       },
       {
         levelId: 'burrows-6-easy-2',
@@ -408,9 +408,9 @@ export const LESSONS: readonly Lesson[] = [
         showAnswer: false,
         action: 'place',
         targets: [29],
-        prompt: 'No hedgehog in the highlighted garden yet. One end of the tunnel is all crossed out, so where does it live?',
-        nudge: 'Look at the other end of the tunnel. Which cell has no ×?',
-        done: 'Always check both ends of a tunnel before you decide.',
+        prompt: 'No loner in the highlighted turf yet. One end of the underpass is all crossed out, so where does it live?',
+        nudge: 'Look at the other end of the underpass. Which cell has no ×?',
+        done: 'Always check both ends of an underpass before you decide.',
       },
       {
         levelId: 'burrows-6-easy-193',
@@ -473,7 +473,7 @@ export function stepFocus(step: LessonStep, state: StepState): readonly GroupRef
 
 /** What to do, in a few words. */
 export function stepTask({ action, targets }: LessonStep): string {
-  if (action === 'place') return targets.length === 1 ? 'Place a hedgehog' : `Place ${targets.length} hedgehogs`;
+  if (action === 'place') return targets.length === 1 ? 'Place a loner' : `Place ${targets.length} loners`;
   return targets.length === 1 ? 'Cross out 1 cell' : `Cross out ${targets.length} cells`;
 }
 

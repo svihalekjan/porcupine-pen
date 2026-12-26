@@ -1,84 +1,14 @@
 import { LESSONS, LESSONS_TO_GRADUATE } from './academy';
-import { dailyDateOf, dailyIdForDay, levelInfo } from './levelRegistry';
-import { DAILY_MODES } from './packs';
+import { CHARACTER_IDS, CHARACTER_NAME, CYBER_CREW, STARTER, type CharacterId } from './characters';
+import { dailyDateOf, levelInfo } from './levelRegistry';
 import { computeStreak, onTimeIds } from './streak';
 
-/** What the porcupine wears. */
-export const OUTFIT_IDS = [
-  'none',
-  'flower',
-  'gradcap',
-  'beanie',
-  'glasses',
-  'bow',
-  'hardhat',
-  'strawhat',
-  'wizard',
-  'scarf',
-  'crown',
-  'headlamp',
-  'sunglasses',
-  'headphones',
-  'pirate',
-  'viking',
-  'hero',
-  'astronaut',
-  'ninja',
-  'detective',
-  'knight',
-  'wings',
-] as const;
-export type OutfitId = (typeof OUTFIT_IDS)[number];
-export const OUTFIT_LABEL: Readonly<Record<OutfitId, string>> = {
-  none: 'Nothing',
-  flower: 'Daisy',
-  gradcap: 'Graduation cap',
-  beanie: 'Woolly hat',
-  glasses: 'Round glasses',
-  bow: 'Bow tie',
-  hardhat: 'Hard hat',
-  strawhat: 'Straw hat',
-  wizard: 'Wizard hat',
-  scarf: 'Cosy scarf',
-  crown: 'Golden crown',
-  headlamp: 'Head lamp',
-  sunglasses: 'Sunglasses',
-  headphones: 'Headphones',
-  pirate: 'Pirate captain',
-  viking: 'Viking helmet',
-  hero: 'Superhero cape',
-  astronaut: 'Space helmet',
-  ninja: 'Ninja mask',
-  detective: 'Detective kit',
-  knight: 'Knight’s helmet',
-  wings: 'Butterfly wings',
-};
-
-/** The colour of its quills. */
-export const COAT_IDS = ['green', 'brown', 'snow', 'midnight', 'gold', 'clay', 'zebra', 'rainbow', 'flame', 'galaxy', 'candy', 'glow', 'cactus'] as const;
-export type CoatId = (typeof COAT_IDS)[number];
-export const COAT_LABEL: Readonly<Record<CoatId, string>> = {
-  green: 'Garden green',
-  brown: 'Chestnut brown',
-  snow: 'Snow white',
-  midnight: 'Midnight blue',
-  gold: 'Pure gold',
-  clay: 'Red clay',
-  zebra: 'Zebra stripes',
-  rainbow: 'Rainbow',
-  flame: 'Flames',
-  galaxy: 'Galaxy',
-  candy: 'Mint and pink',
-  glow: 'Glow in the dark',
-  cactus: 'Cactus',
-};
-
 /** The themes that have to be earned. */
-export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter'] as const;
+export const REWARD_THEME_IDS = ['blossom', 'autumn', 'winter', 'neon'] as const;
 export type RewardThemeId = (typeof REWARD_THEME_IDS)[number];
-const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter' };
+const THEME_LABEL: Readonly<Record<RewardThemeId, string>> = { blossom: 'Blossom', autumn: 'Autumn', winter: 'Winter', neon: 'Neon' };
 
-/** What plays when a puzzle is solved; the hedgehogs always hop. */
+/** What plays when a puzzle is solved; the characters always hop. */
 export const CELEBRATION_IDS = ['hop', 'leaves', 'confetti', 'fireflies', 'disco'] as const;
 export type CelebrationId = (typeof CELEBRATION_IDS)[number];
 export const CELEBRATION_LABEL: Readonly<Record<CelebrationId, string>> = {
@@ -92,7 +22,7 @@ export const CELEBRATION_LABEL: Readonly<Record<CelebrationId, string>> = {
 /** The parts of the saved progress that achievements are made from. */
 export interface RewardInput {
   readonly completed: Readonly<
-    Record<string, { readonly bestMs?: number; readonly hintsUsed?: number; readonly noHints?: true; readonly late?: boolean }>
+    Record<string, { readonly hintsUsed?: number; readonly noHints?: true; readonly late?: boolean }>
   >;
   readonly endless: Readonly<Record<string, { readonly solved: number }>>;
   readonly lessonsDone: readonly string[];
@@ -106,16 +36,13 @@ interface Tally {
   readonly twins: number;
   readonly burrows: number;
   readonly hard: number;
-  readonly big: number;
   readonly noHints: number;
-  /** Levels and dailies with a best time under FAST_MS. */
-  readonly fast: number;
   readonly dailies: number;
-  /** Days with every daily puzzle solved, on time or later. */
-  readonly fullDays: number;
   readonly endless: number;
   readonly lessons: number;
   readonly bestStreak: number;
+  /** Unlocked members of the cyberpunk crew. */
+  readonly crew: number;
 }
 
 /** An achievement and what it unlocks. Never raise a `total`: players would lose what they earned. */
@@ -127,33 +54,18 @@ export type Reward = {
   /** What it unlocks. */
   readonly name: string;
 } & (
-  | { readonly kind: 'outfit'; readonly id: OutfitId }
-  | { readonly kind: 'coat'; readonly id: CoatId }
+  | { readonly kind: 'character'; readonly id: Exclude<CharacterId, typeof STARTER> }
   | { readonly kind: 'theme'; readonly id: RewardThemeId }
   | { readonly kind: 'celebration'; readonly id: Exclude<CelebrationId, 'hop'> }
 );
 
-const FAST_MS = 60_000;
-
-const wear = (id: OutfitId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
-  kind: 'outfit',
-  id,
-  name: OUTFIT_LABEL[id],
-  title,
-  goal,
-  total,
-  of,
-});
-
-const coat = (id: CoatId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
-  kind: 'coat',
-  id,
-  name: `${COAT_LABEL[id]} coat`,
-  title,
-  goal,
-  total,
-  of,
-});
+const joins = (
+  id: Exclude<CharacterId, typeof STARTER>,
+  title: string,
+  goal: string,
+  total: number,
+  of: Exclude<keyof Tally, 'crew'>,
+): Reward => ({ kind: 'character', id, name: CHARACTER_NAME[id], title, goal, total, of });
 
 const theme = (id: RewardThemeId, title: string, goal: string, total: number, of: keyof Tally): Reward => ({
   kind: 'theme',
@@ -181,88 +93,56 @@ const party = (
   of,
 });
 
+/** The first ones come fast, so the squad starts growing right away; the cyberpunk crew comes later. */
 export const REWARDS: readonly Reward[] = [
-  wear('flower', 'Green fingers', 'Solve 25 puzzles', 25, 'solved'),
-  wear('gradcap', 'Graduate', 'Finish seven Academy lessons', LESSONS_TO_GRADUATE, 'lessons'),
-  wear('sunglasses', 'Too cool', 'Solve 25 levels or dailies in under a minute', 25, 'fast'),
-  wear('scarf', 'One cosy week', 'Reach a 7-day streak', 7, 'bestStreak'),
-  wear('wings', 'Spread your wings', 'Reach a 14-day streak', 14, 'bestStreak'),
-  coat('brown', 'Daily walk', 'Solve 10 daily puzzles', 10, 'dailies'),
-  wear('beanie', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
-  wear('glasses', 'Sharp eyes', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
-  wear('bow', 'Double trouble', 'Solve 50 Twins puzzles', 50, 'twins'),
-  wear('headlamp', 'Tunnel explorer', 'Solve 25 Burrows puzzles', 25, 'burrows'),
-  wear('hardhat', 'Tough nut', 'Solve 50 hard puzzles', 50, 'hard'),
-  coat('snow', 'Endless winter', 'Solve 25 Endless puzzles', 25, 'endless'),
-  wear('strawhat', 'Head gardener', 'Solve 25 puzzles on 10×10', 25, 'big'),
-  theme('winter', 'Frosty mornings', 'Solve 30 daily puzzles', 30, 'dailies'),
-  party('confetti', 'Party time', 'Solve 150 puzzles', 150, 'solved'),
-  party('disco', 'Dance floor', 'Solve 200 puzzles', 200, 'solved'),
-  wear('headphones', 'In the zone', 'Solve 50 Endless puzzles', 50, 'endless'),
-  wear('pirate', 'Treasure hunt', 'Solve 50 puzzles on 10×10', 50, 'big'),
-  wear('hero', 'Double duty', 'Solve both daily puzzles on 14 days', 14, 'fullDays'),
-  party('leaves', 'Leaf pile', 'Solve 75 Endless puzzles', 75, 'endless'),
-  party('fireflies', 'Little lights', 'Solve 100 Twins puzzles', 100, 'twins'),
-  coat('cactus', 'Prickly habit', 'Solve 60 daily puzzles', 60, 'dailies'),
-  wear('ninja', 'Swift and silent', 'Solve 100 levels or dailies in under a minute', 100, 'fast'),
-  coat('clay', 'Down to earth', 'Solve 100 Burrows puzzles', 100, 'burrows'),
-  theme('autumn', 'Rich harvest', 'Solve 250 puzzles', 250, 'solved'),
-  wear('knight', 'King of the castle', 'Solve 100 puzzles on 10×10', 100, 'big'),
-  coat('candy', 'Sweet tooth', 'Solve 150 Endless puzzles', 150, 'endless'),
-  wear('viking', 'Conqueror', 'Solve 100 hard puzzles', 100, 'hard'),
-  coat('zebra', 'Seeing double', 'Solve 150 Twins puzzles', 150, 'twins'),
-  theme('blossom', 'In full bloom', 'Reach a 30-day streak', 30, 'bestStreak'),
-  coat('midnight', 'In the dark', 'Solve 100 levels or dailies without hints', 100, 'noHints'),
-  wear('detective', 'Case closed', 'Solve 200 levels or dailies without hints', 200, 'noHints'),
-  coat('glow', 'Light in the tunnel', 'Solve 200 Burrows puzzles', 200, 'burrows'),
-  wear('wizard', 'Puzzle wizard', 'Solve 500 puzzles', 500, 'solved'),
-  coat('gold', 'Solid gold', 'Solve 200 hard puzzles', 200, 'hard'),
-  coat('rainbow', 'After the rain', 'Solve 100 daily puzzles', 100, 'dailies'),
-  wear('astronaut', 'Out of this world', 'Solve 750 puzzles', 750, 'solved'),
-  coat('flame', 'On fire', 'Reach a 60-day streak', 60, 'bestStreak'),
-  wear('crown', 'Garden royalty', 'Reach a 100-day streak', 100, 'bestStreak'),
-  coat('galaxy', 'Reach for the stars', 'Solve 1000 puzzles', 1000, 'solved'),
+  joins('riot', 'Warm-up', 'Solve your first puzzle', 1, 'solved'),
+  joins('magpie', 'Getting around', 'Solve 5 puzzles', 5, 'solved'),
+  joins('static', 'Good reception', 'Solve 15 puzzles', 15, 'solved'),
+  joins('filter', 'Street smart', 'Finish seven Street School lessons', LESSONS_TO_GRADUATE, 'lessons'),
+  joins('bones', 'Seven days straight', 'Reach a 7-day streak', 7, 'bestStreak'),
+  joins('drone', 'Underground', 'Solve 25 Underpass puzzles', 25, 'burrows'),
+  joins('patch', 'No help needed', 'Solve 50 levels or dailies without hints', 50, 'noHints'),
+  theme('winter', 'Cold front', 'Solve 30 daily puzzles', 30, 'dailies'),
+  joins('visor', 'One hundred', 'Solve 100 puzzles', 100, 'solved'),
+  joins('unit9', 'Two of a kind', 'Solve 50 Plus One puzzles', 50, 'twins'),
+  party('confetti', 'Party for one', 'Solve 150 puzzles', 150, 'solved'),
+  party('leaves', 'Out all day', 'Solve 75 Endless puzzles', 75, 'endless'),
+  party('disco', 'Dance alone', 'Solve 200 puzzles', 200, 'solved'),
+  joins('oni', 'Hard-wired', 'Solve 100 hard puzzles', 100, 'hard'),
+  party('fireflies', 'City lights', 'Solve 100 Plus One puzzles', 100, 'twins'),
+  theme('autumn', 'Long walk home', 'Solve 250 puzzles', 250, 'solved'),
+  joins('glitch', 'Night shift', 'Solve 300 puzzles', 300, 'solved'),
+  theme('blossom', 'Soft side', 'Reach a 30-day streak', 30, 'bestStreak'),
+  theme('neon', 'Full crew', 'Unlock all six of the second crew', CYBER_CREW.length, 'crew'),
 ];
 
-function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Tally {
-  let [solved, twins, burrows, hard, big, noHints, fast, dailies, fullDays, endlessSolved] = [
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-  ];
-  const add = (count: number, mode: string, size: number, difficulty: string | undefined) => {
+function tally({ completed, endless, lessonsDone, graduated }: RewardInput, today: Date): Omit<Tally, 'crew'> {
+  let [solved, twins, burrows, hard, noHints, dailies, endlessSolved] = [0, 0, 0, 0, 0, 0, 0];
+  const add = (count: number, mode: string, difficulty: string | undefined) => {
     solved += count;
     if (mode === 'twins') twins += count;
     if (mode === 'burrows') burrows += count;
     if (difficulty === 'hard') hard += count;
-    if (size === 10) big += count;
   };
   for (const [id, win] of Object.entries(completed)) {
     const info = levelInfo(id);
     if (!info) continue;
-    add(1, info.mode, info.size, info.difficulty);
+    add(1, info.mode, info.difficulty);
     if (win.noHints || win.hintsUsed === 0) noHints++;
-    if (win.bestMs !== undefined && win.bestMs < FAST_MS) fast++;
-    const day = dailyDateOf(id);
-    if (day) {
-      dailies++;
-      // Each day once, whichever of its puzzles comes first.
-      if (info.mode === DAILY_MODES[0] && DAILY_MODES.every((mode) => completed[dailyIdForDay(mode, day)])) fullDays++;
-    }
+    if (dailyDateOf(id)) dailies++;
   }
   for (const [key, record] of Object.entries(endless)) {
-    const [mode, size, difficulty] = key.split('-');
+    const [mode, , difficulty] = key.split('-');
     endlessSolved += record.solved;
-    add(record.solved, mode, Number(size), difficulty);
+    add(record.solved, mode, difficulty);
   }
   return {
     solved,
     twins,
     burrows,
     hard,
-    big,
     noHints,
-    fast,
     dailies,
-    fullDays,
     endless: endlessSolved,
     lessons: graduated ? LESSONS.length : LESSONS.filter((lesson) => lessonsDone.includes(lesson.id)).length,
     bestStreak: computeStreak(onTimeIds(completed), today).best,
@@ -277,7 +157,11 @@ export interface Achievement {
 }
 
 export function achievements(progress: RewardInput, today: Date): Achievement[] {
-  const counts = tally(progress, today);
+  const solved = tally(progress, today);
+  const crew = REWARDS.filter(
+    ({ id, of, total }) => CYBER_CREW.some((member) => member === id) && of !== 'crew' && solved[of] >= total,
+  ).length;
+  const counts: Tally = { ...solved, crew };
   return REWARDS.map((reward) => {
     const done = Math.min(counts[reward.of], reward.total);
     return { reward, done, earned: done >= reward.total };
@@ -289,6 +173,12 @@ export function earnedRewards(progress: RewardInput, today: Date): Reward[] {
   return achievements(progress, today)
     .filter(({ earned }) => earned)
     .map(({ reward }) => reward);
+}
+
+/** Everyone who can be in the squad, in squad order. */
+export function unlockedCharacters(progress: RewardInput, today: Date): CharacterId[] {
+  const earned = new Set<string>(earnedRewards(progress, today).map(({ id }) => id));
+  return CHARACTER_IDS.filter((id) => id === STARTER || earned.has(id));
 }
 
 /** What `after` has earned that `before` had not: the news to announce. */

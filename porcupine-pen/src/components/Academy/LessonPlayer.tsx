@@ -14,7 +14,6 @@ import {
   stepFocus,
   stepTask,
   tapStep,
-  type Lesson,
   type LessonStep,
   type StepState,
 } from '@/core/academy';
@@ -48,21 +47,24 @@ function messageFor(step: LessonStep, state: StepState): string {
 }
 
 interface LessonPlayerProps {
-  readonly lesson: Lesson;
-  /** Called after the last step. */
-  readonly onFinish: () => void;
+  readonly steps: readonly LessonStep[];
+  /** The last button, e.g. "Finish lesson". */
+  readonly finishLabel: string;
+  /** Called after the last step, with the number of steps solved without a wrong tap. */
+  readonly onFinish: (clean: number) => void;
 }
 
-/** Plays a lesson step by step: a position, a question, and feedback from the porcupine. */
-export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
+/** Plays a lesson or a round of practice step by step: a position, a question, and feedback from the porcupine. */
+export function LessonPlayer({ steps, finishLabel, onFinish }: LessonPlayerProps) {
   const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { settings } = useProgress().progress;
   const [stepIndex, setStepIndex] = useState(0);
+  const [clean, setClean] = useState(0);
   const [state, setState] = useState<StepState>(NEW_STEP);
 
-  const step = lesson.steps[stepIndex];
+  const step = steps[stepIndex];
   const puzzle = useMemo(() => {
     const level = resolveLevel(step.levelId);
     return level && createPuzzle(level);
@@ -79,7 +81,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
 
   const board = stepBoard(puzzle, step, state);
   const boardSize = Math.min(width - Spacing.md * 2, MAX_BOARD, height - insets.top - insets.bottom - CHROME_HEIGHT);
-  const isLast = stepIndex === lesson.steps.length - 1;
+  const isLast = stepIndex === steps.length - 1;
   const missed = state.lastTap === 'wrong' || state.lastTap === 'ruledOut';
 
   // An updater, so quick moves of one drag build on each other.
@@ -92,9 +94,11 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
   };
   const onTap = (cell: CellIndex) => answer((previous) => tapStep(puzzle, step, previous, cell));
   const onNext = () => {
+    const cleanNow = clean + (state.misses === 0 ? 1 : 0);
+    setClean(cleanNow);
     if (isLast) {
       feedback.success(settings);
-      onFinish();
+      onFinish(cleanNow);
       return;
     }
     setStepIndex(stepIndex + 1);
@@ -103,8 +107,8 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
 
   return (
     <View style={styles.container}>
-      <View style={styles.dots} accessible accessibilityLabel={`Step ${stepIndex + 1} of ${lesson.steps.length}`}>
-        {lesson.steps.map((_, i) => (
+      <View style={styles.dots} accessible accessibilityLabel={`Step ${stepIndex + 1} of ${steps.length}`}>
+        {steps.map((_, i) => (
           <View key={i} style={[styles.dot, i <= stepIndex && styles.dotReached]} />
         ))}
       </View>
@@ -147,7 +151,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         accessibilityRole="button"
         accessibilityState={{ disabled: !done }}
         style={({ pressed }) => [styles.next, !done && styles.nextOff, pressed && styles.pressed]}>
-        <Text style={styles.nextLabel}>{isLast ? 'Finish lesson' : 'Next'}</Text>
+        <Text style={styles.nextLabel}>{isLast ? finishLabel : 'Next'}</Text>
       </Pressable>
     </View>
   );

@@ -12,8 +12,9 @@ import { lessonForHint } from '@/core/academy';
 import { afterWin, type NextStep } from '@/core/afterWin';
 import { nextChallenge } from '@/core/challenge';
 import type { GroupRef } from '@/core/explain';
-import { dailyDateOf, levelInfo } from '@/core/levelRegistry';
+import { dailyDateOf, levelInfo, sundayDateOf } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, MODES } from '@/core/packs';
+import { suggestedTrick } from '@/core/practice';
 import { hasMoves } from '@/core/puzzle';
 import { dailyShareText } from '@/core/share';
 import { describeMarks, describeMove } from '@/core/speech';
@@ -82,14 +83,14 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   const info = levelInfo(level.id);
   const mode = info?.mode ?? 'classic';
-  const day = dailyDateOf(level.id);
+  const day = dailyDateOf(level.id) ?? sundayDateOf(level.id);
   const { rule } = MODES[mode];
 
   function shareDaily() {
     if (!day) return;
     const streak = computeStreak(onTimeIds(progress.completed), today);
     const late = progress.completed[level.id]?.late;
-    const text = dailyShareText(day, progress.completed, late ? 0 : streak.current);
+    const text = dailyShareText(day, progress.completed, late ? 0 : streak.current, settings.relaxed);
     if (text) shareText(text);
   }
 
@@ -106,6 +107,9 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   }
 
   const hintLesson = state.hint && lessonForHint(state.hint.explanation);
+  // Once the lesson is done and the trick still needs hints, practice helps more.
+  const practise = hintLesson !== null && progress.lessonsDone.includes(hintLesson) && suggestedTrick(progress.tricks) === hintLesson;
+  const pill = practise ? 'practise this trick' : 'learn this trick';
   const technique = state.hint && techniqueName(state.hint.explanation);
   const message = state.hint && hintMessage(state.hint.explanation, puzzle.quota);
   const apply = state.hint && applyLabel(state.hint.explanation);
@@ -134,6 +138,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           difficulty={level.difficulty ? DIFFICULTY_LABEL[level.difficulty] : null}
           placed={porcupineCount}
           total={puzzle.size * puzzle.quota}
+          relaxed={settings.relaxed}
           elapsedMs={state.elapsedMs}
           resumedAt={state.resumedAt}
           locked={session.finishing}
@@ -180,13 +185,14 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           <Pressable
             onPress={() => {
               actions.pause();
-              navigation.openLessonFromHint(hintLesson);
+              if (practise) navigation.openPractice(hintLesson, { fromHint: true });
+              else navigation.openLessonFromHint(hintLesson);
             }}
             accessibilityRole="button"
-            accessibilityLabel={`${technique}: learn this trick`}
+            accessibilityLabel={`${technique}: ${pill}`}
             hitSlop={6}
             style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
-            <Text style={styles.pillLabel}>{technique}: learn this trick ›</Text>
+            <Text style={styles.pillLabel}>{technique}: {pill} ›</Text>
           </Pressable>
         ) : null}
         {zoom.zoomed ? (
@@ -214,6 +220,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           levelName={level.name}
           timeMs={state.elapsedMs}
           bestMs={session.bestMs}
+          relaxed={settings.relaxed}
           primary={next && { label: next.label, onPress: () => goOn(next) }}
           challenge={
             // A new reward takes its place, so the card still fits small phones.

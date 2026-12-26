@@ -1,6 +1,7 @@
 import { formatDuration } from './format';
-import { dailyIdForDay, dailySize, dayNumber, FIRST_DAILY } from './levelRegistry';
+import { dailyIdForDay, dailySize, dayNumber, FIRST_DAILY, sundayIdForDay } from './levelRegistry';
 import { DAILY_MODES, MODES } from './packs';
+import { SUNDAY_SIZE } from './pool/sundays';
 
 interface SolvedDaily {
   readonly bestMs: number;
@@ -23,18 +24,25 @@ function hintsLabel(hintsUsed: number | undefined): string {
  *   Plus One 9×9 · 4:05 · 2 hints
  *   🔥 12 days
  *
+ * Relaxed players share no times.
+ *
  * Pass 0 for `streakDays` to leave the streak out (e.g. for a past day).
  */
 export function dailyShareText(
   day: string,
   completed: Readonly<Record<string, SolvedDaily>>,
   streakDays: number,
+  relaxed = false,
 ): string | null {
-  const results = DAILY_MODES.flatMap((mode) => {
-    const record = completed[dailyIdForDay(mode, day)];
-    if (!record) return [];
+  const puzzles: { id: string | null; name: string }[] = DAILY_MODES.map((mode) => {
     const size = dailySize(mode, day);
-    return `${MODES[mode].label} ${size}×${size} · ${formatDuration(record.bestMs)}${hintsLabel(record.hintsUsed)}`;
+    return { id: dailyIdForDay(mode, day), name: `${MODES[mode].label} ${size}×${size}` };
+  });
+  puzzles.push({ id: sundayIdForDay(day), name: `Sunday Underpass ${SUNDAY_SIZE}×${SUNDAY_SIZE}` });
+  const results = puzzles.flatMap(({ id, name }) => {
+    const record = id && completed[id];
+    if (!record) return [];
+    return `${name}${relaxed ? '' : ` · ${formatDuration(record.bestMs)}`}${hintsLabel(record.hintsUsed)}`;
   });
   if (results.length === 0) return null;
   const lines = [`🚷 No Plus One #${dayNumber(day) - dayNumber(FIRST_DAILY) + 1}`, ...results];

@@ -299,7 +299,9 @@ describe('saved progress', () => {
       recent: ['classic-6-easy-3'],
       lessonsDone: ['fence'],
       graduated: true,
-      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, benched: ['riot'], celebration: 'confetti' },
+      reminderOffered: true,
+      tricks: { fence: { hints: 2, rounds: 1, level: 1 } },
+      settings: { autoX: true, haptics: false, sounds: false, theme: 'contrast', doubleTap: true, penPatterns: true, boldLines: true, relaxed: true, reminder: 1140, benched: ['riot'], celebration: 'confetti' },
     });
     const back = await repo.load();
     assert.equal(back.games['classic-6-easy-3'].elapsedMs, 5000);
@@ -313,6 +315,8 @@ describe('saved progress', () => {
     assert.deepEqual(back.recent, ['classic-6-easy-3']);
     assert.deepEqual(back.lessonsDone, ['fence']);
     assert.equal(back.graduated, true);
+    assert.equal(back.reminderOffered, true);
+    assert.deepEqual(back.tricks, { fence: { hints: 2, rounds: 1, level: 1 } });
     assert.deepEqual(back.settings, {
       autoX: true,
       haptics: false,
@@ -321,6 +325,8 @@ describe('saved progress', () => {
       doubleTap: true,
       penPatterns: true,
       boldLines: true,
+      relaxed: true,
+      reminder: 1140,
       benched: ['riot'],
       celebration: 'confetti',
     });

@@ -4,6 +4,8 @@ Where No Plus One (first called Porcupine Pen, then Hedge & Hog) stands, and wha
 
 ## Done so far
 
+- Practice for the tricks a player needs hints for, a Sunday Underpass with its own calendar stamp, a daily reminder at a chosen time,
+  and Relaxed (no timer or best times).
 - Every character has its own celebration move, on the board and on the win card, which shows a different squad member from win to win.
 - Grown-up look: all twelve characters redrawn with one outline and hard light, backgrounds with gradients and faint drawings, flat minimal buttons and cards.
   New themes Neon (now open from the start), Noir, Toxic and Sunset.
@@ -77,9 +79,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **1.2 Porcupine Academy** [Go, M]. Eight lessons: the basics, Last spot, No room, Fence, Big fence,
       Follow-through, Twins and Burrows (`core/academy.ts`). Hints link to the matching lesson. Possible later:
       practice puzzles per trick, a reward for finishing all lessons.
-- [ ] **1.3 Trick trainer** [Go, M]. Count which tricks a player needs hints for (hints already name them, but nothing is
-      saved yet) and offer short practice: "Big hedge caught you three times. Try five positions." Show each trick
-      growing from seed to flower.
+- [x] **1.3 Trick trainer** [Go, M]. Count which tricks a player needs hints for (hints already name them, but nothing is
+      saved yet) and offer short practice: "Big hedge caught you three times. Try five positions." Done: practice
+      in Street School, with bars that rise from Rookie to Legend.
 
 ### 2. Daily & sharing (growth)
 
@@ -94,9 +96,9 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **2.6 Pre-computed dailies** [Go, M]. 18 months of dailies ship with the app (Dec 22, 2026 to June 21, 2028)
       and then repeat, so everyone has the same puzzle on the same day whatever their app version.
       To add more, see `scripts/generate-dailies.ts`; do it before the repeats start.
-- [ ] **2.7 Sunday Underpass** [Go, S]. One special Burrows puzzle each Sunday, the same for everyone, with its own stamp in
-      the calendar. The published dailies stay unchanged.
-- [ ] **2.8 Daily reminder** [Go, S]. Off by default, offered after the second daily, at a time the player picks; skipped once
+- [x] **2.7 Sunday Underpass** [Go, S]. One special Burrows puzzle each Sunday, the same for everyone, with its own stamp in
+      the calendar. The published dailies stay unchanged. Done: Underpass 9×9 medium, extra to the dailies (no effect on the streak).
+- [x] **2.8 Daily reminder** [Go, S]. Off by default, offered after the second daily, at a time the player picks; skipped once
       that day's puzzle is solved. Local notifications (`expo-notifications`); check first that they work in Expo Go on iOS.
 
 ### 3. Feel & polish
@@ -113,7 +115,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **3.5 "Double-tap to place" control mode** [Go, S] (from the original spec).
 - [x] **3.6 Replace the remaining emoji** [Go, S]. Mostly plain text now; flame, snowflake and lock are line icons.
       The 🦔 and 🔥 in the shared text stay.
-- [ ] **3.7 Relaxed mode** [Go, S]. A setting that hides the timer and best times.
+- [x] **3.7 Relaxed mode** [Go, S]. A setting that hides the timer and best times.
 
 ### 4. Accessibility
 

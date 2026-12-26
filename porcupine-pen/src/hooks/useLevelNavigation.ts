@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 
 import { endlessKey, endlessLevelId } from '@/core/levelRegistry';
 import { firstUnsolvedLevelId, type Challenge } from '@/core/challenge';
+import type { TrickId } from '@/core/academy';
 import { MODES, packId, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
 import { endlessUnlock } from '@/core/unlock';
@@ -46,6 +47,8 @@ export function useLevelNavigation() {
       /** Opens a lesson on top of a puzzle; finishing it leads back there. */
       openLessonFromHint: (id: string) => go(`/academy/${id}?from=hint`),
       openLesson: (id: string, { replace }: NavOptions = {}) => go(`/academy/${id}`, replace),
+      /** Opens a round of practice; from a hint it leads back to the puzzle. */
+      openPractice: (trick: TrickId, { fromHint = false } = {}) => go(`/practice/${trick}${fromHint ? '?from=hint' : ''}`),
       /** Continues the unfinished endless puzzle for this slot, or starts a new one. */
       openEndless,
       /**

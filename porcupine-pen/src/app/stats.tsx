@@ -5,7 +5,7 @@ import { Mascot } from '@/components/UI/Mascot';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { Segmented } from '@/components/UI/Segmented';
 import { formatDuration } from '@/core/format';
-import { DAILY_MODES, DIFFICULTIES, DIFFICULTY_LABEL, MODE_LIST, MODES, type Mode } from '@/core/packs';
+import { DIFFICULTIES, DIFFICULTY_LABEL, MODE_LIST, MODES, type Mode } from '@/core/packs';
 import { computeStats, type Summary } from '@/core/stats';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { Difficulty } from '@/core/types';
@@ -22,7 +22,8 @@ export default function StatsScreen() {
   const styles = useStyles();
   const today = useToday();
   const navigation = useLevelNavigation();
-  const { completed, endless } = useProgress().progress;
+  const { completed, endless, settings } = useProgress().progress;
+  const { relaxed } = settings;
   const [mode, setMode] = useState<Mode>('classic');
   const [difficulty, setDifficulty] = useState<Difficulty | 'all'>('all');
   const stats = useMemo(() => computeStats({ completed, endless }), [completed, endless]);
@@ -69,22 +70,22 @@ export default function StatsScreen() {
               value={difficulty}
               onChange={setDifficulty}
             />
-            <Row cells={['', 'Solved', 'Best', 'Average', 'No hints']} head />
+            <Row cells={summaryHead(relaxed)} head />
             {levels.map(({ size, total, by }) => (
-              <SummaryRow key={size} label={`${size}×${size}`} summary={difficulty === 'all' ? total : by[difficulty]} />
+              <SummaryRow key={size} label={`${size}×${size}`} summary={difficulty === 'all' ? total : by[difficulty]} relaxed={relaxed} />
             ))}
           </Card>
 
-          {DAILY_MODES.some((m) => m === mode) ? (
-            <Card title="Daily puzzles">
-              <Row cells={['', 'Solved', 'Best', 'Average', 'No hints']} head />
-              <SummaryRow label={MODES[mode].label} summary={daily} />
+          {mode !== 'burrows' || daily.solved > 0 ? (
+            <Card title={mode === 'burrows' ? 'Sunday puzzles' : 'Daily puzzles'}>
+              <Row cells={summaryHead(relaxed)} head />
+              <SummaryRow label={MODES[mode].label} summary={daily} relaxed={relaxed} />
             </Card>
           ) : null}
 
           {endlessRows.length > 0 ? (
             <Card title="Endless">
-              <Row cells={['', '', 'Solved', 'Best']} head />
+              <Row cells={relaxed ? ['', '', 'Solved'] : ['', '', 'Solved', 'Best']} head />
               {endlessRows.map((row) => (
                 <Row
                   key={`${row.size}-${row.difficulty}`}
@@ -92,13 +93,15 @@ export default function StatsScreen() {
                     `${row.size}×${row.size}`,
                     DIFFICULTY_LABEL[row.difficulty],
                     String(row.solved),
-                    time(row.bestMs),
+                    ...(relaxed ? [] : [time(row.bestMs)]),
                   ]}
                 />
               ))}
             </Card>
           ) : null}
-          <Text style={styles.note}>Average is the average of your best time on each puzzle.</Text>
+          {relaxed ? null : (
+            <Text style={styles.note}>Average is the average of your best time on each puzzle.</Text>
+          )}
         </ScrollView>
       )}
     </Screen>
@@ -127,16 +130,28 @@ function Card({ title, children }: { readonly title: string; readonly children: 
   );
 }
 
-function SummaryRow({ label, summary }: { readonly label: string; readonly summary: Summary }) {
+/** The columns of a `SummaryRow`; Relaxed has none for times. */
+function summaryHead(relaxed: boolean): readonly string[] {
+  return relaxed ? ['', 'Solved', 'No hints'] : ['', 'Solved', 'Best', 'Average', 'No hints'];
+}
+
+interface SummaryRowProps {
+  readonly label: string;
+  readonly summary: Summary;
+  readonly relaxed: boolean;
+}
+
+function SummaryRow({ label, summary, relaxed }: SummaryRowProps) {
   const { solved, bestMs, averageMs, withoutHints } = summary;
+  const times = relaxed ? [] : [time(bestMs), time(averageMs)];
   return (
     <Row
-      cells={[label, String(solved), time(bestMs), time(averageMs), solved > 0 ? String(withoutHints) : '–']}
+      cells={[label, String(solved), ...times, solved > 0 ? String(withoutHints) : '–']}
       faded={solved === 0}
       spoken={
         solved === 0
           ? `${label}: none solved`
-          : `${label}: ${solved} solved, best ${time(bestMs)}, average ${time(averageMs)}, ${withoutHints} without hints`
+          : `${label}: ${solved} solved, ${relaxed ? '' : `best ${time(bestMs)}, average ${time(averageMs)}, `}${withoutHints} without hints`
       }
     />
   );

@@ -12,13 +12,15 @@ const TITLE: Readonly<Record<Resume['kind'], string>> = {
 
 interface ContinueCardProps {
   readonly resume: Resume;
+  /** Leave the time out. */
+  readonly relaxed: boolean;
   readonly onPress: () => void;
 }
 
 /** One tap back to where the player left off. */
-export function ContinueCard({ resume, onPress }: ContinueCardProps) {
+export function ContinueCard({ resume, relaxed, onPress }: ContinueCardProps) {
   const styles = useStyles();
-  const time = resume.kind === 'unfinished' ? formatDuration(resume.elapsedMs) : null;
+  const time = resume.kind === 'unfinished' && !relaxed ? formatDuration(resume.elapsedMs) : null;
   return (
     <Pressable
       onPress={onPress}

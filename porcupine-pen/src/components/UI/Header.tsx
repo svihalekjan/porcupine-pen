@@ -13,6 +13,8 @@ interface HeaderProps {
   readonly difficulty: string | null;
   readonly placed: number;
   readonly total: number;
+  /** Hide the time (Relaxed). */
+  readonly relaxed: boolean;
   readonly elapsedMs: number;
   readonly resumedAt: number | null;
   /** No leaving or settings for a moment (while a win is celebrated). */
@@ -26,6 +28,7 @@ export function Header({
   difficulty,
   placed,
   total,
+  relaxed,
   elapsedMs,
   resumedAt,
   locked,
@@ -43,7 +46,7 @@ export function Header({
         <SettingsButton disabled={locked} onPress={onOpenSettings} />
       </View>
       <View style={styles.infoRow}>
-        <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
+        {relaxed ? null : <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />}
         {difficulty ? <Text style={styles.difficulty}>{difficulty}</Text> : null}
         <View style={styles.counter} accessible accessibilityLabel={`${placed} of ${total} loners placed`}>
           <CharacterIcon size={26} />

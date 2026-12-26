@@ -34,6 +34,8 @@ interface WinCardProps {
   readonly levelName: string;
   readonly timeMs: number;
   readonly bestMs: number | null;
+  /** Leave the times out. */
+  readonly relaxed: boolean;
   /** Main button (next level, new puzzle, …), if there is something to continue with. */
   readonly primary: WinAction | null;
   /** "Challenge me": what the harder puzzle is, e.g. "Hard 7×7". Null at the top. */
@@ -72,7 +74,7 @@ const MASCOT_ROOM = MASCOT_SIZE * MOVE_ROOM;
  * is docked, and iOS, which shows one modal at a time, can't refuse to open it.
  */
 export function WinCard(props: WinCardProps) {
-  const { docked, levelName, timeMs, bestMs, challenge, note, rewards, onShare, onMenu, onDock, onOpen } = props;
+  const { docked, levelName, timeMs, bestMs, relaxed, challenge, note, rewards, onShare, onMenu, onDock, onOpen } = props;
   const styles = useStyles();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -187,10 +189,12 @@ export function WinCard(props: WinCardProps) {
             Solved!
           </Text>
           <Text style={styles.body}>Every loner in {levelName} has its own space.</Text>
-          <Text style={styles.time}>
-            {formatDuration(timeMs)}
-            {isBest ? '  ·  New best!' : bestMs !== null ? `  ·  Best ${formatDuration(bestMs)}` : ''}
-          </Text>
+          {relaxed ? null : (
+            <Text style={styles.time}>
+              {formatDuration(timeMs)}
+              {isBest ? '  ·  New best!' : bestMs !== null ? `  ·  Best ${formatDuration(bestMs)}` : ''}
+            </Text>
+          )}
           <RewardCard rewards={rewards} />
           {note ? <Text style={styles.body}>{note}</Text> : null}
           <View style={styles.space} />

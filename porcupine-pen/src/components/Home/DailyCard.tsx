@@ -11,18 +11,27 @@ interface DailyCardProps {
   /** Date key (YYYY-MM-DD) of the puzzle. */
   readonly day: string;
   readonly bestMs: number | null;
+  /** Leave the time out. */
+  readonly relaxed: boolean;
   readonly started: boolean;
   readonly onPress: () => void;
 }
 
+/** What a puzzle's card shows and what screen readers say about it. */
+export function dailyStatus(bestMs: number | null, started: boolean, relaxed: boolean) {
+  if (bestMs === null) return started ? { action: 'Continue', status: 'in progress' } : { action: 'Play', status: 'ready to play' };
+  if (relaxed) return { action: '✓ Solved', status: 'solved' };
+  const time = formatDuration(bestMs);
+  return { action: `✓ ${time}`, status: `solved in ${time}` };
+}
+
 /** One of a day's puzzles: a flat card with a character and what to do. */
-export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProps) {
+export function DailyCard({ mode, day, bestMs, relaxed, started, onPress }: DailyCardProps) {
   const theme = useTheme();
   const styles = useStyles();
   const size = dailySize(mode, day);
   const solved = bestMs !== null;
-  const action = solved ? `✓ ${formatDuration(bestMs)}` : started ? 'Continue' : 'Play';
-  const status = solved ? `solved in ${formatDuration(bestMs)}` : started ? 'in progress' : 'ready to play';
+  const { action, status } = dailyStatus(bestMs, started, relaxed);
   const mood = solved ? 'happy' : 'calm';
   const hops = solved ? 0 : 2;
 

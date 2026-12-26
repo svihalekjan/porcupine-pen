@@ -427,8 +427,12 @@ export const LESSONS: readonly Lesson[] = [
   },
 ];
 
-/** The lesson about the technique behind a hint. Null for hints that aren't a deduction. */
-export function lessonForHint(explanation: Explanation): LessonId | null {
+/** The techniques hints explain. Each has a lesson and positions to practise on. */
+export const TRICK_IDS = ['last-spot', 'no-room', 'fence', 'big-fence', 'follow-through'] as const satisfies readonly LessonId[];
+export type TrickId = (typeof TRICK_IDS)[number];
+
+/** The technique behind a hint, which is also its lesson. Null for hints that aren't a deduction. */
+export function lessonForHint(explanation: Explanation): TrickId | null {
   switch (explanation.kind) {
     case 'forced':
       return 'last-spot';

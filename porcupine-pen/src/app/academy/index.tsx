@@ -1,9 +1,11 @@
 import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View, type ScrollViewInstance } from 'react-native';
 
+import { TrickLevel } from '@/components/Academy/TrickLevel';
 import { Mascot } from '@/components/UI/Mascot';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
-import { LESSONS } from '@/core/academy';
+import { LESSONS, TRICK_IDS } from '@/core/academy';
+import { HINTS_TO_SUGGEST, suggestedTrick, TOP_LEVEL, TRICK_LEVELS, trickRecord, trickTitle } from '@/core/practice';
 import { Screen } from '@/components/UI/Screen';
 import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
@@ -15,7 +17,8 @@ export default function AcademyScreen() {
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { progress, restartLessons } = useProgress();
-  const { lessonsDone } = progress;
+  const { lessonsDone, tricks } = progress;
+  const suggestion = suggestedTrick(tricks);
   const list = useRef<ScrollViewInstance>(null);
   const [confirming, setConfirming] = useState(false);
   const allDone = LESSONS.every((lesson) => lessonsDone.includes(lesson.id));
@@ -38,6 +41,20 @@ export default function AcademyScreen() {
               : 'Learn the tricks behind every puzzle. Each lesson takes about a minute.'}
           </Text>
         </View>
+        {suggestion ? (
+          <Pressable
+            onPress={() => navigation.openPractice(suggestion)}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.suggestion, pressed && styles.pressed]}>
+            <View style={styles.lessonText}>
+              <Text style={styles.suggestionTitle}>
+                {trickTitle(suggestion)} caught you {trickRecord(tricks, suggestion).hints} times
+              </Text>
+              <Text style={styles.suggestionText}>Try five positions.</Text>
+            </View>
+            <Text style={[styles.arrow, styles.onSuggestion]}>›</Text>
+          </Pressable>
+        ) : null}
         {LESSONS.map((lesson, i) => {
           const done = lessonsDone.includes(lesson.id);
           return (
@@ -53,6 +70,30 @@ export default function AcademyScreen() {
               <View style={styles.lessonText}>
                 <Text style={styles.title}>{lesson.title}</Text>
                 <Text style={styles.summary}>{lesson.summary}</Text>
+              </View>
+              <Text style={styles.arrow}>›</Text>
+            </Pressable>
+          );
+        })}
+        <Text style={styles.sectionTitle} accessibilityRole="header">
+          Practice
+        </Text>
+        <Text style={styles.sectionNote}>Five positions a round. Solve four without a slip to move up.</Text>
+        {TRICK_IDS.map((trick) => {
+          const { hints, level } = trickRecord(tricks, trick);
+          const name = TRICK_LEVELS[level];
+          const note = hints >= HINTS_TO_SUGGEST ? `${name} · needed ${hints} hints` : name;
+          return (
+            <Pressable
+              key={trick}
+              onPress={() => navigation.openPractice(trick)}
+              accessibilityRole="button"
+              accessibilityLabel={`Practise ${trickTitle(trick)}. Level ${level + 1} of ${TOP_LEVEL + 1}, ${note}`}
+              style={({ pressed }) => [styles.lesson, pressed && styles.pressed]}>
+              <TrickLevel level={level} />
+              <View style={styles.lessonText}>
+                <Text style={styles.title}>{trickTitle(trick)}</Text>
+                <Text style={styles.summary}>{note}</Text>
               </View>
               <Text style={styles.arrow}>›</Text>
             </Pressable>
@@ -153,6 +194,37 @@ const useStyles = makeStyles((theme) => ({
   },
   arrow: {
     fontSize: 28,
+    color: theme.textMuted,
+  },
+  suggestion: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 18,
+    backgroundColor: theme.accent,
+  },
+  suggestionTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.onAccent,
+  },
+  onSuggestion: {
+    color: theme.onAccent,
+  },
+  suggestionText: {
+    fontSize: 14,
+    color: theme.onAccent,
+  },
+  sectionTitle: {
+    marginTop: Spacing.md,
+    fontSize: 20,
+    fontWeight: '800',
+    color: theme.text,
+  },
+  sectionNote: {
+    marginTop: -6,
+    fontSize: 14,
     color: theme.textMuted,
   },
   confirm: {

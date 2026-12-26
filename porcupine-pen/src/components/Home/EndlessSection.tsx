@@ -78,7 +78,7 @@ export function EndlessSection({ mode }: { readonly mode: Mode }) {
               )}
               <Text style={styles.tileStats}>
                 {unlocked ? `${solved} solved` : `${towards}/${needed} levels`}
-                {unlocked && record?.bestMs != null ? `\nbest ${formatDuration(record.bestMs)}` : ''}
+                {unlocked && record?.bestMs != null && !progress.settings.relaxed ? `\nbest ${formatDuration(record.bestMs)}` : ''}
               </Text>
             </Pressable>
           );

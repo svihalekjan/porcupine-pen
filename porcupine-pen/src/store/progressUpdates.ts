@@ -1,5 +1,6 @@
-import { LESSONS, LESSONS_TO_GRADUATE } from '@/core/academy';
+import { LESSONS, LESSONS_TO_GRADUATE, type TrickId } from '@/core/academy';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
+import { withHintCounted, withRoundPractised } from '@/core/practice';
 import { hasMoves } from '@/core/puzzle';
 import { addRecent } from '@/core/resume';
 import { isLateDaily } from '@/core/streak';
@@ -105,4 +106,14 @@ export function withLessonsRestarted(progress: Progress): Progress {
       progress.graduated ||
       LESSONS.filter((lesson) => progress.lessonsDone.includes(lesson.id)).length >= LESSONS_TO_GRADUATE,
   };
+}
+
+/** Remembers that a hint explained `trick`, so practice can be offered. */
+export function withTrickHint(progress: Progress, trick: TrickId): Progress {
+  return { ...progress, tricks: withHintCounted(progress.tricks, trick) };
+}
+
+/** Records a round of practice in which `clean` positions were solved without help. */
+export function withPractice(progress: Progress, trick: TrickId, clean: number): Progress {
+  return { ...progress, tricks: withRoundPractised(progress.tricks, trick, clean) };
 }

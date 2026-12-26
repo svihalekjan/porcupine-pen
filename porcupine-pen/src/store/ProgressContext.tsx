@@ -1,11 +1,20 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
 
+import type { TrickId } from '@/core/academy';
 import { newRewards, type Reward } from '@/core/rewards';
 import { progressRepository } from '@/services/deviceStorage';
 import { EMPTY_PROGRESS, type Progress, type SavedGame, type Settings } from '@/services/storage';
 
-import { withEndlessStarted, withGame, withLessonDone, withLessonsRestarted, withWin } from './progressUpdates';
+import {
+  withEndlessStarted,
+  withGame,
+  withLessonDone,
+  withLessonsRestarted,
+  withPractice,
+  withTrickHint,
+  withWin,
+} from './progressUpdates';
 
 const SAVE_DELAY_MS = 400;
 
@@ -32,6 +41,12 @@ export interface ProgressApi {
   finishLesson(lessonId: string): void;
   /** Clears the ticks of all lessons; the achievement for them stays. */
   restartLessons(): void;
+  /** A hint explained this trick. */
+  countTrick(trick: TrickId): void;
+  /** Records a finished round of practice; `clean` counts the positions solved without help. */
+  finishPractice(trick: TrickId, clean: number): void;
+  /** The player answered the offer of a daily reminder on Home. */
+  dismissReminder(): void;
   updateSettings(patch: Partial<Settings>): void;
   /** Writes immediately (used when the app goes to the background). */
   flush(): void;
@@ -110,8 +125,19 @@ export function ProgressProvider({ children }: { readonly children: ReactNode })
       startEndless: (slot, levelId) => update((prev) => withEndlessStarted(prev, slot, levelId)),
       restartLessons: () => update(withLessonsRestarted),
       finishLesson: (lessonId) => achieve(lessonId, (prev) => withLessonDone(prev, lessonId)),
+      countTrick: (trick) => update((prev) => withTrickHint(prev, trick)),
+      finishPractice: (trick, clean) => {
+        update((prev) => withPractice(prev, trick, clean));
+        flush();
+      },
+      dismissReminder: () => update((prev) => ({ ...prev, reminderOffered: true })),
       updateSettings: (patch) =>
-        update((prev) => ({ ...prev, settings: { ...prev.settings, ...patch } })),
+        update((prev) => ({
+          ...prev,
+          settings: { ...prev.settings, ...patch },
+          // Whoever finds the reminder in the settings doesn't need the offer.
+          reminderOffered: prev.reminderOffered || patch.reminder !== undefined,
+        })),
     }),
     [ready, progress, news, flush, update, achieve],
   );

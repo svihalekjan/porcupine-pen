@@ -5,6 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { CELEBRATION_MS, winWaveMs } from '@/constants/winTiming';
 import { excludedCells } from '@/core/assist';
 import { endlessKey, levelInfo } from '@/core/levelRegistry';
+import { lessonForHint } from '@/core/academy';
 import { completePens } from '@/core/pens';
 import type { Board, CellIndex, CellState, LevelDefinition, Puzzle } from '@/core/types';
 import { conflictCells, validate } from '@/core/validator';
@@ -153,6 +154,13 @@ export function useGameSession(level: LevelDefinition): GameSession {
     feedback.success(api.progress.settings);
     api.recordWin(current.level.id, current.elapsedMs, current.hintsUsed);
   }, [winKey]);
+
+  // --- Remember which tricks need hints, to offer practice. ---
+  const explained = state.hint?.explanation;
+  useEffect(() => {
+    const trick = explained && lessonForHint(explained);
+    if (trick) latest.current.progressApi.countTrick(trick);
+  }, [explained]);
 
   // --- Let the porcupines hop before the win card covers the board. ---
   const reduceMotion = useReducedMotion();

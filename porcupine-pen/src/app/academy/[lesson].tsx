@@ -1,16 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
 
+import { FinishedView } from '@/components/Academy/FinishedView';
 import { LessonPlayer } from '@/components/Academy/LessonPlayer';
-import { Mascot } from '@/components/UI/Mascot';
 import { RewardCard } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { lessonById, LESSONS, type Lesson } from '@/core/academy';
 import { Screen } from '@/components/UI/Screen';
-import { makeStyles, Spacing } from '@/constants/theme';
+import { makeStyles } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
-import { useReaderFocus } from '@/hooks/useScreenReader';
 import { useProgress } from '@/store/ProgressContext';
 
 /** /academy/<lesson id>: plays one lesson, then offers the next one (or the way back to
@@ -30,16 +28,15 @@ export default function LessonRoute() {
 }
 
 function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly fromHint: boolean }) {
-  const styles = useStyles();
   const navigation = useLevelNavigation();
   const { finishLesson, news } = useProgress();
   const [finished, setFinished] = useState(false);
-  const title = useReaderFocus(finished);
 
   if (!finished) {
     return (
       <LessonPlayer
-        lesson={lesson}
+        steps={lesson.steps}
+        finishLabel="Finish lesson"
         onFinish={() => {
           finishLesson(lesson.id);
           setFinished(true);
@@ -51,30 +48,13 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
   // Opened from a hint: straight back to the puzzle.
   const next = fromHint ? undefined : LESSONS[LESSONS.indexOf(lesson) + 1];
   return (
-    <View style={styles.finished}>
-      <Mascot size={130} mood="happy" hops={3} delayMs={150} />
-      <Text ref={title} style={styles.title} accessibilityRole="header">
-        Lesson done!
-      </Text>
-      <Text style={styles.body}>
-        {fromHint ? 'Now try it in your puzzle. The hint is still there.' : lesson.outro}
-      </Text>
+    <FinishedView
+      title="Lesson done!"
+      body={fromHint ? 'Now try it in your puzzle. The hint is still there.' : lesson.outro}
+      primary={next ? { label: `Next: ${next.title}`, onPress: () => navigation.openLesson(next.id, { replace: true }) } : null}
+      back={{ label: fromHint ? 'Back to my puzzle' : 'All lessons', onPress: navigation.back }}>
       <RewardCard rewards={news?.from === lesson.id ? news.rewards : []} />
-      {next ? (
-        <Pressable
-          onPress={() => navigation.openLesson(next.id, { replace: true })}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
-          <Text style={styles.primaryLabel}>Next: {next.title}</Text>
-        </Pressable>
-      ) : null}
-      <Pressable
-        onPress={navigation.back}
-        accessibilityRole="button"
-        style={({ pressed }) => [next ? styles.secondary : styles.primary, pressed && styles.pressed]}>
-        <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>{fromHint ? 'Back to my puzzle' : 'All lessons'}</Text>
-      </Pressable>
-    </View>
+    </FinishedView>
   );
 }
 
@@ -82,53 +62,5 @@ const useStyles = makeStyles((theme) => ({
   screen: {
     flex: 1,
     backgroundColor: theme.background,
-  },
-  finished: {
-    flex: 1,
-    alignSelf: 'center',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '100%',
-    maxWidth: 420,
-    gap: Spacing.md,
-    padding: Spacing.lg,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: '800',
-    color: theme.text,
-  },
-  body: {
-    fontSize: 16,
-    lineHeight: 22,
-    color: theme.textMuted,
-    textAlign: 'center',
-  },
-  primary: {
-    alignSelf: 'stretch',
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 14,
-    backgroundColor: theme.accent,
-  },
-  primaryLabel: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: theme.onAccent,
-  },
-  secondary: {
-    alignSelf: 'stretch',
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryLabel: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: theme.accent,
-  },
-  pressed: {
-    opacity: 0.7,
   },
 }));

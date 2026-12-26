@@ -67,6 +67,9 @@ export interface GameSession {
     tap(cell: CellIndex): void;
     /** The tap cycle regardless of the double-tap setting (for screen readers). */
     cycle(cell: CellIndex): void;
+    /** Places a hedgehog, or turns × on or off, whatever the tap settings (for screen readers). */
+    place(cell: CellIndex): void;
+    toggleMark(cell: CellIndex): void;
     dragMark(cells: CellIndex[], strokeId: number): void;
     undo(): void;
     redo(): void;
@@ -199,8 +202,13 @@ export function useGameSession(level: LevelDefinition): GameSession {
       dispatch(action);
     };
     const cycle = (cell: CellIndex) => play({ type: 'tap', cell, now: Date.now() });
+    // Its own stroke, so it never joins an earlier tap.
+    const single = (type: 'doubleTap' | 'toggleMark', cell: CellIndex) =>
+      play({ type, cell, strokeId: --tapCounter.current, now: Date.now() });
     return {
       cycle,
+      place: (cell: CellIndex) => single('doubleTap', cell),
+      toggleMark: (cell: CellIndex) => single('toggleMark', cell),
       tap: (cell: CellIndex) => {
         if (!latest.current.progressApi.progress.settings.doubleTap) {
           cycle(cell);

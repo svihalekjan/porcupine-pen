@@ -20,8 +20,8 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
         {/* Beside the card, not around it: a touchable parent would fight the list for scroll gestures. */}
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Close settings" />
-        <View style={styles.card} accessibilityViewIsModal>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} />
+        <View style={styles.card} accessibilityViewIsModal onAccessibilityEscape={onClose}>
           <Text style={styles.title} accessibilityRole="header">
             Settings
           </Text>
@@ -65,7 +65,7 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onValueChange={(haptics) => onChange({ haptics })}
             />
 
-            <Text style={styles.sectionTitle}>How to play</Text>
+            <Text style={styles.sectionTitle} accessibilityRole="header">How to play</Text>
             <Text style={styles.body}>
               {rule ??
                 'Classic: one hedgehog in every row, column and garden. Twins: a hedgehog and its hoglet, two in each. Hedgehogs can’t touch, not even diagonally.'}
@@ -101,19 +101,27 @@ function SettingRow({ label, description, value, onValueChange }: SettingRowProp
   const styles = useStyles();
   const theme = useTheme();
   return (
-    <View style={styles.row}>
+    // The whole row is the switch: easier to hit, and one stop for screen readers instead of three.
+    <Pressable
+      style={styles.row}
+      onPress={() => onValueChange(!value)}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={label}
+      accessibilityHint={description}>
       <View style={styles.rowText}>
         <Text style={styles.rowLabel}>{label}</Text>
         <Text style={styles.rowDescription}>{description}</Text>
       </View>
-      <Switch
-        value={value}
-        onValueChange={onValueChange}
-        accessibilityLabel={label}
-        trackColor={{ true: theme.accent, false: theme.well }}
-        thumbColor="#FFFFFF"
-      />
-    </View>
+      {/* Only shows the value; the row takes the touches. */}
+      <View aria-hidden style={styles.switch}>
+        <Switch
+          value={value}
+          trackColor={{ true: theme.accent, false: theme.well }}
+          thumbColor="#FFFFFF"
+        />
+      </View>
+    </Pressable>
   );
 }
 
@@ -159,6 +167,9 @@ const useStyles = makeStyles((theme) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: Spacing.md,
+  },
+  switch: {
+    pointerEvents: 'none',
   },
   rowText: {
     flex: 1,

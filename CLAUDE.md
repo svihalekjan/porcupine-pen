@@ -101,6 +101,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `zoom.ts`: pinch-to-zoom maths (`hooks/useBoardZoom` holds the zoom, `usePointerDrag` feeds it). One finger marks, two zoom and move.
     The board zooms out for a new hint and on a win; `detail` redraws SVGs and × finer while zoomed, as scaled views get blurry.
   - `calendar.ts`: month grid (Monday first) for the daily calendar.
+  - `speech.ts`: what screen readers say about the board (squares, moves, a garden read out, what a hint highlights and outlines).
   - `share.ts`: spoiler-free text for a day's results (sent through `services/share.ts`).
 - `store/`: `gameStore.ts` (pure reducer: board, undo/redo, timer, hints, win; a run counts as won once, Clear after a win starts a new run),
   `useGameSession.ts` (one level on screen), `ProgressContext.tsx` (all saved progress; saves are debounced, wins and lessons are saved at once),
@@ -109,6 +110,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `deviceStorage.ts` (AsyncStorage binding), `haptics.ts`, `sounds.ts` (expo-audio; clips in `assets/sounds/` come
   from `scripts/generate-sounds.ts`), `feedback.ts` (both together: use this for moves).
 - `hooks/`: `useToday` (the date in components, see below), `useLevelNavigation`, `usePointerDrag` (taps and drags on the board).
+- `hooks/useScreenReader`: `useAnnouncement` reads out changes (not `accessibilityLiveRegion`, which is Android only), `useReaderFocus` moves to a
+  heading. Squares need both `onAccessibilityTap` (iOS) and the `activate` action (Android). Texts that say "highlighted" or "outlined" need `describeMarks`.
 - `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter** (`REWARD_THEME_IDS`). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens

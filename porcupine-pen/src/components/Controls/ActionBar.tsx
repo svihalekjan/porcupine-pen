@@ -34,6 +34,8 @@ export function ActionBar(props: ActionBarProps) {
         disabled={locked}
         onPress={props.onToggleAutoX}
         accessibilityRole="switch"
+        // The switch says itself whether it is on.
+        accessibilityLabel="Auto-X"
       />
     </View>
   );
@@ -46,6 +48,7 @@ interface ActionButtonProps {
   readonly disabled?: boolean;
   readonly active?: boolean;
   readonly accessibilityRole?: 'button' | 'switch';
+  readonly accessibilityLabel?: string;
 }
 
 function ActionButton({
@@ -55,6 +58,7 @@ function ActionButton({
   disabled = false,
   active,
   accessibilityRole = 'button',
+  accessibilityLabel = label,
 }: ActionButtonProps) {
   const theme = useTheme();
   const styles = useStyles();
@@ -63,7 +67,7 @@ function ActionButton({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole={accessibilityRole}
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityRole === 'switch' ? { checked: !!active, disabled } : { disabled }}
       hitSlop={4}
       style={({ pressed }) => [

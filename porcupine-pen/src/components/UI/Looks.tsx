@@ -27,7 +27,7 @@ export function Looks({ settings, onChange }: LooksProps) {
   const coats = COAT_IDS.filter((id) => has('coat', id));
   return (
     <>
-      <Text style={styles.sectionTitle}>Theme</Text>
+      <Text style={styles.sectionTitle} accessibilityRole="header">Theme</Text>
       <View style={styles.themes} accessibilityRole="radiogroup">
         {themes.map((id) => (
           <ThemeOption key={id} id={id} selected={settings.theme === id} onSelect={() => onChange({ theme: id })} />
@@ -36,7 +36,7 @@ export function Looks({ settings, onChange }: LooksProps) {
 
       {coats.length > 0 ? (
         <>
-          <Text style={styles.sectionTitle}>Your hedgehog’s coat</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">Your hedgehog’s coat</Text>
           <View style={styles.outfits} accessibilityRole="radiogroup">
             {(['green', ...coats] as const).map((id) => (
               <LookOption key={id} label={COAT_LABEL[id]} selected={settings.coat === id} onSelect={() => onChange({ coat: id })}>
@@ -49,7 +49,7 @@ export function Looks({ settings, onChange }: LooksProps) {
       ) : null}
       {outfits.length > 0 ? (
         <>
-          <Text style={styles.sectionTitle}>Your hedgehog wears</Text>
+          <Text style={styles.sectionTitle} accessibilityRole="header">Your hedgehog wears</Text>
           <View style={styles.outfits} accessibilityRole="radiogroup">
             {(['none', ...outfits] as const).map((id) => (
               <LookOption key={id} label={OUTFIT_LABEL[id]} selected={settings.outfit === id} onSelect={() => onChange({ outfit: id })}>
@@ -76,7 +76,7 @@ function LookOption({ label, selected, onSelect, children }: LookOptionProps) {
     <Pressable
       onPress={onSelect}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
       style={[styles.outfit, selected && styles.outfitSelected]}>
       {children}
@@ -101,7 +101,7 @@ function ThemeOption({
     <Pressable
       onPress={onSelect}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={`${preview.name} theme`}
       style={[
         styles.themeOption,

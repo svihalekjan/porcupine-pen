@@ -20,8 +20,10 @@ import {
 } from '@/core/academy';
 import { resolveLevel } from '@/core/levelRegistry';
 import { createPuzzle } from '@/core/puzzle';
+import { describeMarks } from '@/core/speech';
 import type { CellIndex } from '@/core/types';
 import { makeStyles, Spacing } from '@/constants/theme';
+import { useAnnouncement } from '@/hooks/useScreenReader';
 import { feedback } from '@/services/feedback';
 import { useProgress } from '@/store/ProgressContext';
 
@@ -65,12 +67,18 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
     const level = resolveLevel(step.levelId);
     return level && createPuzzle(level);
   }, [step.levelId]);
+  const done = isStepDone(step, state);
+  const outline = !done && (step.showAnswer || state.misses >= MISSES_BEFORE_HELP);
+  const outlined = outline ? step.targets.filter((cell) => !state.found.includes(cell)) : [];
+  const message = messageFor(step, state);
+  const marks = puzzle ? describeMarks(puzzle, stepFocus(step, state), outlined) : '';
+  const spoken = done ? message : `${message} ${marks}`;
+  // Also when the same nudge comes twice.
+  useAnnouncement(spoken, `${stepIndex} ${state.found.length} ${state.misses}`);
   if (!puzzle) return <Text style={styles.message}>This lesson couldn’t be loaded.</Text>;
 
-  const done = isStepDone(step, state);
   const board = stepBoard(puzzle, step, state);
   const boardSize = Math.min(width - Spacing.md * 2, MAX_BOARD, height - insets.top - insets.bottom - CHROME_HEIGHT);
-  const outline = !done && (step.showAnswer || state.misses >= MISSES_BEFORE_HELP);
   const isLast = stepIndex === lesson.steps.length - 1;
   const missed = state.lastTap === 'wrong' || state.lastTap === 'ruledOut';
 
@@ -108,7 +116,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         conflicts={NO_CELLS}
         autoMarks={stepAutoMarks(puzzle, step, state)}
         hintFocus={stepFocus(step, state)}
-        hintTargets={outline ? step.targets.filter((cell) => !state.found.includes(cell)) : []}
+        hintTargets={outlined}
         completePens={NO_CELLS}
         penPatterns={settings.penPatterns}
         boldLines={settings.boldLines}
@@ -128,8 +136,8 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         />
         <View style={styles.words}>
           {done ? null : <Text style={styles.task}>{stepTask(step)}</Text>}
-          <Text style={[styles.message, done && styles.messageDone]} accessibilityLiveRegion="polite">
-            {messageFor(step, state)}
+          <Text style={[styles.message, done && styles.messageDone]} accessibilityLabel={spoken}>
+            {message}
           </Text>
         </View>
       </ScrollView>

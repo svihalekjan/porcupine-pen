@@ -16,6 +16,8 @@ import { formatDuration } from '@/core/format';
 import type { Reward } from '@/core/rewards';
 import { Spacing, makeStyles } from '@/constants/theme';
 
+import { useReaderFocus } from '@/hooks/useScreenReader';
+
 import { Mascot } from './Mascot';
 import { RewardCard } from './RewardCard';
 
@@ -69,6 +71,7 @@ export function WinCard(props: WinCardProps) {
   const styles = useStyles();
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
+  const title = useReaderFocus(!docked);
   // 0 = in the middle, 1 = docked.
   const dock = useSharedValue(docked ? 1 : 0);
   const screenHeight = useSharedValue(window.height);
@@ -155,7 +158,7 @@ export function WinCard(props: WinCardProps) {
       <Animated.View pointerEvents={docked ? 'none' : 'auto'} style={[styles.backdrop, backdropStyle]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onDock} accessible={false} />
       </Animated.View>
-      <Animated.View style={[styles.card, cardStyle]} accessibilityViewIsModal={!docked}>
+      <Animated.View style={[styles.card, cardStyle]} accessibilityViewIsModal={!docked} onAccessibilityEscape={onDock}>
         <Animated.View style={[styles.handle, handleStyle]} aria-hidden={!docked}>
           <Pressable
             onPress={onOpen}
@@ -170,7 +173,7 @@ export function WinCard(props: WinCardProps) {
 
         <Collapsible dock={dock} docked={docked} width={openWidth - Spacing.lg * 2}>
           <Mascot size={110} mood="happy" hops={3} delayMs={250} />
-          <Text style={styles.title} accessibilityRole="header">
+          <Text ref={title} style={styles.title} accessibilityRole="header">
             Solved!
           </Text>
           <Text style={styles.body}>Every hedgehog in {levelName} has its own space.</Text>

@@ -155,12 +155,9 @@ const useStyles = makeStyles((theme) => ({
     paddingVertical: Spacing.sm,
     paddingHorizontal: 2,
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.well,
-    backgroundColor: theme.surface,
   },
   memberActive: {
-    borderColor: theme.accent,
+    backgroundColor: theme.surface,
   },
   benched: {
     opacity: 0.4,

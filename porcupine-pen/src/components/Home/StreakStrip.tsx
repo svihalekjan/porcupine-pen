@@ -88,8 +88,6 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: Spacing.md,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   row: {
     flexDirection: 'row',

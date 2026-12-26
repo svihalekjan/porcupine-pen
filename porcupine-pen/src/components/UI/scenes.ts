@@ -26,7 +26,7 @@ function halftone(width: number, height: number): SceneShapes {
     range(width / step + 1).flatMap((col) => {
       const x = (col + (row % 2) / 2) * step;
       const y = row * step;
-      const r = step * 0.62 * ((x / width) * 0.35 + (y / height) * 0.85 - 0.38);
+      const r = step * 0.62 * ((x / width) * 0.35 + (y / height) * 0.85 - 0.55);
       return r > 0.6 ? [dot(x, y, r)] : [];
     }),
   );
@@ -62,7 +62,7 @@ function rain(width: number, height: number): SceneShapes {
   return { line: line.join('') };
 }
 
-/** Warning tape across two corners. */
+/** Warning tape along the bottom. */
 function hazard(width: number, height: number): SceneShapes {
   const band = 46;
   const tape = (y: number) =>
@@ -71,7 +71,7 @@ function hazard(width: number, height: number): SceneShapes {
       return `M${round(x)} ${y + band}L${round(x + band)} ${y}h${band * 0.7}L${round(x + band * 0.7)} ${y + band}Z`;
     });
   const mesh = range((width + height) / 38).map((i) => `M${i * 38} 0L0 ${i * 38}`);
-  return { fill: [...tape(round(height * 0.1)), ...tape(round(height - band * 1.6))].join(''), line: mesh.join('') };
+  return { fill: tape(round(height - band * 1.6)).join(''), line: mesh.join('') };
 }
 
 /** A big sun cut into stripes, half behind the sea. */

@@ -8,7 +8,6 @@ import { endlessKey } from '@/core/levelRegistry';
 import { DIFFICULTIES, DIFFICULTY_LABEL, MODES, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
 import { closestEndless, endlessUnlock } from '@/core/unlock';
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -69,7 +68,6 @@ export function EndlessSection({ mode }: { readonly mode: Mode }) {
               accessibilityState={{ disabled: !unlocked }}
               accessibilityLabel={`Endless ${size} by ${size}, ${status}`}
               style={({ pressed }) => [styles.tile, !unlocked && styles.tileLocked, pressed && styles.pressed]}>
-              <Shade radius={18} />
               <Text style={styles.tileSize}>
                 {size}×{size}
               </Text>
@@ -106,12 +104,10 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.sm,
     borderRadius: 18,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   tileSize: {
     fontSize: 23,
-    fontWeight: '900',
+    fontWeight: '800',
     color: theme.text,
   },
   tileStats: {

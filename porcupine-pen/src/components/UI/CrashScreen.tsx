@@ -6,7 +6,6 @@ import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 
 import { Mascot } from './Mascot';
 import { Screen } from './Screen';
-import { Shade } from './Shade';
 
 /** Shown in place of a screen that failed, with a way out. */
 export function CrashScreen({ retry }: ErrorBoundaryProps) {
@@ -24,7 +23,6 @@ export function CrashScreen({ retry }: ErrorBoundaryProps) {
         onPress={() => void retry()}
         accessibilityRole="button"
         style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-        <Shade radius={14} lit />
         <Text style={styles.buttonLabel}>Try again</Text>
       </Pressable>
       {isHome ? null : (

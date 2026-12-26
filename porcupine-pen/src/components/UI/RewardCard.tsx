@@ -9,7 +9,6 @@ import { useProgress } from '@/store/ProgressContext';
 
 import { CelebrationPicture } from './Celebration';
 import { CharacterIcon } from './CharacterIcon';
-import { Shade } from './Shade';
 
 /** An unlocked character, a theme's turf colours, or a celebration. */
 export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
@@ -59,7 +58,6 @@ export function UseRewardButton({ reward, onUse }: UseRewardButtonProps) {
       accessibilityLabel={isCharacter ? `${reward.name} in the squad` : `${inUse ? 'Stop using' : 'Use'} ${reward.name}`}
       hitSlop={8}
       style={({ pressed }) => [styles.use, inUse && styles.inUse, pressed && styles.pressed]}>
-      <Shade radius={18} />
       <Text style={[styles.useLabel, inUse && styles.inUseLabel]}>
         {isCharacter ? (inUse ? 'In squad' : 'Benched') : inUse ? 'In use' : 'Use'}
       </Text>
@@ -110,8 +108,6 @@ const useStyles = makeStyles((theme) => ({
     gap: Spacing.xs,
     padding: 10,
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.hint,
     backgroundColor: theme.surface,
   },
   row: {
@@ -136,8 +132,6 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: 'center',
     paddingHorizontal: 14,
     borderRadius: 18,
-    borderWidth: 2,
-    borderColor: theme.accent,
     backgroundColor: theme.accent,
   },
   useLabel: {
@@ -146,10 +140,10 @@ const useStyles = makeStyles((theme) => ({
     color: theme.onAccent,
   },
   inUse: {
-    backgroundColor: theme.surface,
+    backgroundColor: theme.well,
   },
   inUseLabel: {
-    color: theme.accent,
+    color: theme.textMuted,
   },
   pressed: {
     opacity: 0.7,

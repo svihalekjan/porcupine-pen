@@ -202,8 +202,6 @@ const useStyles = makeStyles((theme) => ({
     paddingVertical: 12,
     borderRadius: 18,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   tileValue: {
     fontSize: 28,
@@ -226,8 +224,6 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.md,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   cardTitle: {
     fontSize: 18,

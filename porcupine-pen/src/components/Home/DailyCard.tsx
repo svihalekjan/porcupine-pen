@@ -1,6 +1,4 @@
-import { useId } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { Mascot } from '@/components/UI/Mascot';
 import { formatDuration } from '@/core/format';
@@ -17,40 +15,24 @@ interface DailyCardProps {
   readonly onPress: () => void;
 }
 
-/** One of a day's puzzles: a colourful poster with a character and a big call to action. */
+/** One of a day's puzzles: a flat card with a character and what to do. */
 export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProps) {
   const theme = useTheme();
   const styles = useStyles();
   const size = dailySize(mode, day);
-  const [from, to] = theme.daily[mode];
   const solved = bestMs !== null;
   const action = solved ? `✓ ${formatDuration(bestMs)}` : started ? 'Continue' : 'Play';
   const status = solved ? `solved in ${formatDuration(bestMs)}` : started ? 'in progress' : 'ready to play';
   const mood = solved ? 'happy' : 'calm';
   const hops = solved ? 0 : 2;
-  // Unique per card: on the web, two screens sharing an id would lose the gradient.
-  const gradientId = `daily${useId().replace(/\W/g, '')}`;
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Daily ${MODES[mode].label}, ${size} by ${size}, ${status}`}
-      style={({ pressed }) => [styles.card, { backgroundColor: to }, pressed && styles.pressed]}>
-      <View style={styles.art}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <LinearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0" stopColor={from} />
-              <Stop offset="1" stopColor={to} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-          <Circle cx="100%" cy="0" r={64} fill={theme.onDaily} opacity={0.1} />
-          <Circle cx="0" cy="100%" r={84} fill={theme.onDaily} opacity={0.07} />
-        </Svg>
-      </View>
-      <View style={[styles.disc, { backgroundColor: theme.regions[mode === 'classic' ? 2 : 1] }]}>
+      style={({ pressed }) => [styles.card, { backgroundColor: theme.daily[mode].card }, pressed && styles.pressed]}>
+      <View style={styles.cast}>
         {mode === 'classic' ? (
           <Mascot size={48} mood={mood} hops={hops} delayMs={400} />
         ) : (
@@ -66,9 +48,7 @@ export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProp
           {size}×{size} · {mode === 'classic' ? '1 each' : '2 each'}
         </Text>
       </View>
-      <View style={[styles.action, solved && styles.actionDone]}>
-        <Text style={[styles.actionLabel, { color: solved ? theme.onDaily : to }]}>{action}</Text>
-      </View>
+      <Text style={styles.action}>{action}</Text>
     </Pressable>
   );
 }
@@ -78,26 +58,15 @@ const useStyles = makeStyles((theme) => ({
     flex: 1,
     alignItems: 'center',
     gap: 6,
-    padding: 12,
+    padding: 14,
     borderRadius: 20,
-    overflow: 'hidden',
   },
   pressed: {
     transform: [{ scale: 0.97 }],
   },
-  art: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-  },
-  disc: {
-    width: 70,
-    height: 70,
-    alignItems: 'center',
+  cast: {
+    height: 56,
     justifyContent: 'center',
-    borderRadius: 35,
   },
   pair: {
     flexDirection: 'row',
@@ -109,30 +78,19 @@ const useStyles = makeStyles((theme) => ({
   },
   title: {
     fontSize: 19,
-    fontWeight: '900',
+    fontWeight: '800',
     color: theme.onDaily,
   },
   detail: {
     fontSize: 13,
-    fontWeight: '600',
     color: theme.onDaily,
+    opacity: 0.8,
   },
   action: {
-    alignSelf: 'stretch',
-    minHeight: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 18,
-    backgroundColor: theme.onDaily,
-  },
-  actionDone: {
-    backgroundColor: 'transparent',
-    borderWidth: 2,
-    borderColor: theme.onDaily,
-  },
-  actionLabel: {
+    marginTop: 4,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     fontVariant: ['tabular-nums'],
+    color: theme.onDaily,
   },
 }));

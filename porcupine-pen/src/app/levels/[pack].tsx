@@ -21,7 +21,6 @@ import { hasMoves } from '@/core/puzzle';
 import type { Difficulty } from '@/core/types';
 import { solvedCount } from '@/core/unlock';
 import { Screen } from '@/components/UI/Screen';
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
@@ -89,7 +88,6 @@ export default function PackScreen() {
             onPress={() => navigation.openLevel(idOf(firstUnsolved))}
             accessibilityRole="button"
             style={({ pressed }) => [styles.continue, pressed && styles.pressed]}>
-            <Shade radius={14} lit />
             <Text style={styles.continueLabel}>
               {firstUnsolved === 1 ? 'Start' : 'Continue'} · level {firstUnsolved}
             </Text>
@@ -204,15 +202,13 @@ const useStyles = makeStyles((theme) => ({
     justifyContent: 'center',
     borderRadius: 12,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   tileSolved: {
     backgroundColor: theme.accent,
     borderColor: theme.accent,
   },
   tileCurrent: {
-    borderWidth: 3,
+    borderWidth: 2,
     borderColor: theme.accent,
   },
   tileLocked: {

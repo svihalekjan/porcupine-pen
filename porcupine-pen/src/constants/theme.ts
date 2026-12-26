@@ -34,9 +34,6 @@ export const CAST = {
   alert: '#FF2B3D',
   off: '#77748A',
   win: '#FFD84A',
-  /** Behind the character in the logo and app icon. */
-  tile: '#FFC41A',
-  tileShade: '#E88A00',
 } as const;
 
 /** Win celebrations; the same in every theme, as they fall over light and dark alike. */
@@ -48,9 +45,6 @@ const PARTY = {
   firefly: '#FFC21A',
   glow: 'rgba(255, 190, 40, 0.35)',
 };
-
-/** Light and shadow laid over buttons (`UI/Shade`). */
-export const SHADE = { light: '#FFFFFF', dark: '#000000' } as const;
 
 /** What is drawn on the background: see `UI/Backdrop`. */
 export type SceneArt = 'halftone' | 'city' | 'rain' | 'hazard' | 'sun' | 'waves' | 'dust' | 'none';
@@ -74,7 +68,7 @@ export interface Theme {
   readonly scene: Scene;
   /** The one outline around the characters, to stand out on every pen. */
   readonly castEdge: string;
-  /** Light around the board and the main buttons. */
+  /** A soft light around the board. */
   readonly neon?: string;
   readonly surface: string;
   /** Soft background behind controls and borders of cards. */
@@ -113,8 +107,8 @@ export interface Theme {
   readonly glowRest: number;
   /** Lines and dots of the optional pen patterns. */
   readonly patternInk: string;
-  /** Top and bottom colour of the daily cards on the home screen. */
-  readonly daily: Readonly<Record<DailyMode, readonly [string, string]>>;
+  /** The dailies: their cards on Home, and their dots in the calendar. */
+  readonly daily: Readonly<Record<DailyMode, { readonly card: string; readonly dot: string }>>;
   /** Text on the daily cards. */
   readonly onDaily: string;
   readonly party: typeof PARTY;
@@ -126,7 +120,7 @@ const STREET: Theme = {
   name: 'Street',
   dark: false,
   background: '#F4B31C',
-  scene: { from: '#FFCB2E', to: '#E58E0A', art: 'halftone', ink: 'rgba(23, 21, 27, 0.13)' },
+  scene: { from: '#FFCB2E', to: '#F0A51C', art: 'halftone', ink: 'rgba(23, 21, 27, 0.07)' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#FFE3A0',
@@ -164,7 +158,7 @@ const STREET: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.45,
   patternInk: 'rgba(20, 18, 16, 0.2)',
-  daily: { classic: ['#E8325F', '#B3123E'], twins: ['#2E5FE8', '#173CA8'] },
+  daily: { classic: { card: '#B3123E', dot: '#E8325F' }, twins: { card: '#173CA8', dot: '#2E5FE8' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -174,7 +168,7 @@ const OCEAN: Theme = {
   name: 'Ocean',
   dark: false,
   background: '#EEF4F7',
-  scene: { from: '#F2F8FA', to: '#BFD9E6', art: 'waves', ink: 'rgba(31, 51, 64, 0.10)' },
+  scene: { from: '#F2F8FA', to: '#BFD9E6', art: 'waves', ink: 'rgba(31, 51, 64, 0.06)' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#DCE7EE',
@@ -212,7 +206,7 @@ const OCEAN: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.45,
   patternInk: 'rgba(31, 51, 64, 0.19)',
-  daily: { classic: ['#2C86AB', '#1B5470'], twins: ['#7567BE', '#483C8A'] },
+  daily: { classic: { card: '#1B5470', dot: '#2C86AB' }, twins: { card: '#483C8A', dot: '#7567BE' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -222,7 +216,7 @@ const NIGHT: Theme = {
   name: 'Night',
   dark: true,
   background: '#16151B',
-  scene: { from: '#24222E', to: '#0E0D12', art: 'dust', ink: 'rgba(241, 236, 230, 0.22)' },
+  scene: { from: '#24222E', to: '#0E0D12', art: 'dust', ink: 'rgba(241, 236, 230, 0.12)' },
   castEdge: '#F1ECE6',
   surface: '#22212A',
   well: '#2E2C38',
@@ -260,7 +254,7 @@ const NIGHT: Theme = {
   penGlow: '#FFE3B8',
   glowRest: 0.22,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#A85A28', '#6E3514'], twins: ['#3F7657', '#254A36'] },
+  daily: { classic: { card: '#6E3514', dot: '#A85A28' }, twins: { card: '#254A36', dot: '#3F7657' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -270,11 +264,11 @@ const CONTRAST: Theme = {
   id: 'contrast',
   name: 'Contrast',
   dark: false,
-  background: '#FFFFFF',
-  scene: { from: '#FFFFFF', to: '#FFFFFF', art: 'none', ink: '#000000' },
+  background: '#E6E6E6',
+  scene: { from: '#E6E6E6', to: '#E6E6E6', art: 'none', ink: '#000000' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
-  well: '#D9D9D9',
+  well: '#CFCFCF',
   text: '#000000',
   textMuted: '#333333',
   accent: '#003C9E',
@@ -309,7 +303,7 @@ const CONTRAST: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.45,
   patternInk: 'rgba(0, 0, 0, 0.3)',
-  daily: { classic: ['#003C9E', '#003C9E'], twins: ['#5A0091', '#5A0091'] },
+  daily: { classic: { card: '#003C9E', dot: '#003C9E' }, twins: { card: '#5A0091', dot: '#5A0091' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -320,7 +314,7 @@ const BLOSSOM: Theme = {
   name: 'Blossom',
   dark: false,
   background: '#FDF3F6',
-  scene: { from: '#FFF3F6', to: '#F0C3D5', art: 'halftone', ink: 'rgba(84, 48, 74, 0.10)' },
+  scene: { from: '#FFF3F6', to: '#F0C3D5', art: 'halftone', ink: 'rgba(84, 48, 74, 0.06)' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#F5DFE7',
@@ -358,7 +352,7 @@ const BLOSSOM: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.4,
   patternInk: 'rgba(67, 37, 58, 0.16)',
-  daily: { classic: ['#C2487A', '#8A2C55'], twins: ['#7A5AB8', '#4C3585'] },
+  daily: { classic: { card: '#8A2C55', dot: '#C2487A' }, twins: { card: '#4C3585', dot: '#7A5AB8' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -369,7 +363,7 @@ const AUTUMN: Theme = {
   name: 'Autumn',
   dark: false,
   background: '#FAF0E1',
-  scene: { from: '#FBF0DD', to: '#E8BE86', art: 'waves', ink: 'rgba(61, 36, 23, 0.11)' },
+  scene: { from: '#FBF0DD', to: '#E8BE86', art: 'waves', ink: 'rgba(61, 36, 23, 0.06)' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#EEDFC8',
@@ -407,7 +401,7 @@ const AUTUMN: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.45,
   patternInk: 'rgba(61, 36, 23, 0.18)',
-  daily: { classic: ['#B8471D', '#7A2A12'], twins: ['#7C7A2C', '#4C4E1C'] },
+  daily: { classic: { card: '#7A2A12', dot: '#B8471D' }, twins: { card: '#4C4E1C', dot: '#7C7A2C' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -418,7 +412,7 @@ const WINTER: Theme = {
   name: 'Winter',
   dark: false,
   background: '#F0F4FA',
-  scene: { from: '#F4F8FD', to: '#B9C8E4', art: 'dust', ink: 'rgba(255, 255, 255, 0.95)' },
+  scene: { from: '#F4F8FD', to: '#B9C8E4', art: 'dust', ink: 'rgba(255, 255, 255, 0.6)' },
   castEdge: '#0B0A10',
   surface: '#FFFFFF',
   well: '#DDE4F0',
@@ -456,7 +450,7 @@ const WINTER: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.45,
   patternInk: 'rgba(35, 44, 69, 0.18)',
-  daily: { classic: ['#4C6BB8', '#2C3F80'], twins: ['#3B8388', '#1F5359'] },
+  daily: { classic: { card: '#2C3F80', dot: '#4C6BB8' }, twins: { card: '#1F5359', dot: '#3B8388' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -506,7 +500,7 @@ const NEON: Theme = {
   penGlow: '#FF4DB0',
   glowRest: 0.2,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#D11F80', '#5A0F5E'], twins: ['#1B7FC4', '#2A1A86'] },
+  daily: { classic: { card: '#5A0F5E', dot: '#D11F80' }, twins: { card: '#2A1A86', dot: '#1B7FC4' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -517,7 +511,7 @@ const NOIR: Theme = {
   name: 'Noir',
   dark: true,
   background: '#121317',
-  scene: { from: '#2B2E38', to: '#08090B', art: 'rain', ink: 'rgba(220, 228, 245, 0.16)' },
+  scene: { from: '#2B2E38', to: '#08090B', art: 'rain', ink: 'rgba(220, 228, 245, 0.08)' },
   castEdge: '#ECEDEF',
   surface: '#1D1F26',
   well: '#2D303A',
@@ -555,7 +549,7 @@ const NOIR: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.2,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#B01E33', '#4A0D18'], twins: ['#4A5162', '#1E222B'] },
+  daily: { classic: { card: '#4A0D18', dot: '#B01E33' }, twins: { card: '#1E222B', dot: '#4A5162' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -566,7 +560,7 @@ const TOXIC: Theme = {
   name: 'Toxic',
   dark: true,
   background: '#0E1408',
-  scene: { from: '#26350F', to: '#060902', art: 'hazard', ink: 'rgba(182, 255, 46, 0.11)' },
+  scene: { from: '#26350F', to: '#060902', art: 'hazard', ink: 'rgba(182, 255, 46, 0.06)' },
   castEdge: '#EEF7DD',
   surface: '#19220F',
   well: '#2A3818',
@@ -604,7 +598,7 @@ const TOXIC: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.2,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#6E9A12', '#2C4406'], twins: ['#9A6A10', '#46300A'] },
+  daily: { classic: { card: '#2C4406', dot: '#6E9A12' }, twins: { card: '#46300A', dot: '#9A6A10' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };
@@ -615,7 +609,7 @@ const SUNSET: Theme = {
   name: 'Sunset',
   dark: true,
   background: '#351457',
-  scene: { from: '#2A1250', to: '#A82A6E', art: 'sun', ink: 'rgba(255, 179, 71, 0.22)' },
+  scene: { from: '#2A1250', to: '#A82A6E', art: 'sun', ink: 'rgba(255, 179, 71, 0.12)' },
   castEdge: '#FFF1E6',
   surface: '#3A1A62',
   well: '#56297F',
@@ -653,7 +647,7 @@ const SUNSET: Theme = {
   penGlow: '#FFFFFF',
   glowRest: 0.2,
   patternInk: 'rgba(255, 255, 255, 0.16)',
-  daily: { classic: ['#E8683A', '#A32660'], twins: ['#5E48D0', '#30207E'] },
+  daily: { classic: { card: '#A32660', dot: '#E8683A' }, twins: { card: '#30207E', dot: '#5E48D0' } },
   onDaily: '#FFFFFF',
   party: PARTY,
 };

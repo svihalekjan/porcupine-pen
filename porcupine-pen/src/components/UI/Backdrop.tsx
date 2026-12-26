@@ -23,14 +23,10 @@ export const Backdrop = memo(function Backdrop() {
         </Defs>
         <Rect width={width} height={height} fill={`url(#${id})`} />
         {glow && scene.glow ? (
-          // A wide faint line under a thin one looks like light, without a blur.
-          <>
-            <Path d={glow} stroke={scene.glow} strokeWidth={6} fill="none" opacity={0.08} />
-            <Path d={glow} stroke={scene.glow} strokeWidth={1.2} fill="none" opacity={0.32} />
-          </>
+          <Path d={glow} stroke={scene.glow} strokeWidth={1.2} fill="none" opacity={0.16} />
         ) : null}
-        {line ? <Path d={line} stroke={scene.ink} strokeWidth={1.2} fill="none" opacity={glow ? 0.3 : 1} /> : null}
-        {fill ? <Path d={fill} fill={scene.ink} opacity={glow ? 0.4 : 1} /> : null}
+        {line ? <Path d={line} stroke={scene.ink} strokeWidth={1.2} fill="none" opacity={glow ? 0.16 : 1} /> : null}
+        {fill ? <Path d={fill} fill={scene.ink} opacity={glow ? 0.18 : 1} /> : null}
       </Svg>
     </View>
   );

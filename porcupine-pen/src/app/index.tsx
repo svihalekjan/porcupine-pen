@@ -168,9 +168,6 @@ const useStyles = makeStyles((theme) => ({
   calendar: {
     minHeight: 36,
     justifyContent: 'center',
-    paddingHorizontal: 12,
-    borderRadius: 18,
-    backgroundColor: theme.well,
   },
   calendarLabel: {
     fontSize: 15,

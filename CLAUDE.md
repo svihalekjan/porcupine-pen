@@ -117,7 +117,9 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `hooks/useScreenReader`: `useAnnouncement` reads out changes (not `accessibilityLiveRegion`, which is Android only), `useReaderFocus` moves to a
   heading. Squares need both `onAccessibilityTap` (iOS) and the `activate` action (Android). Texts that say "highlighted" or "outlined" need `describeMarks`.
 - `constants/theme.ts`: themes **Street / Neon** (cyberpunk) **/ Noir / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter / Toxic / Sunset** (`REWARD_THEME_IDS`).
-  Each has a `scene` (gradient and drawing, `UI/scenes.ts`), drawn by `UI/Backdrop` behind every screen: use `UI/Screen`, not `SafeAreaView`. Buttons get `UI/Shade` as first child (`lit` for a main button). Contrast stays plain. Components get colours via
+  Each has a `scene` (gradient and drawing, `UI/scenes.ts`), drawn by `UI/Backdrop` behind every screen: use `UI/Screen`, not `SafeAreaView`. Contrast stays plain.
+  The theme lives in the background, board and characters; the UI itself is flat and minimal (owner's wish): no gradients, gloss, glow or borders on
+  buttons and cards, one filled `accent` button per screen, faint patterns. Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `constants/winTiming.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
@@ -126,7 +128,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   `UI/CharacterArt` draws the characters in a 100 × 100 box: an `outline` for the one line around them (`theme.castEdge`, light in dark themes so they stand out), and `draw(mood)`.
   The style is for adults (owner's wish): flat planes lit from the left, no ink lines inside, no cartoon eyes, never a second outline.
   All show moods through what glows, mostly `Eyes`: red for a clash, dim when asleep, gold for a win. Their colours are `CAST` in `theme.ts`, the same in every theme.
-  `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (`UI/logoArt.ts` has the name's outlines).
+  `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/Mascot` makes it hop, `UI/Logo` is Hood and the name on Home (`UI/logoArt.ts` has the name's outlines).
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
   It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

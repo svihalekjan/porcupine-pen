@@ -4,20 +4,18 @@ import { levelCount } from '@/core/levelRegistry';
 import { DIFFICULTIES, MODES, type Mode } from '@/core/packs';
 import type { Difficulty } from '@/core/types';
 import { solvedCount } from '@/core/unlock';
-import { Shade } from '@/components/UI/Shade';
-import { makeStyles, regionColor, Spacing, useTheme } from '@/constants/theme';
+import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useProgress } from '@/store/ProgressContext';
 
 /** A tile per board size, leading to its levels. */
 export function LevelTiles({ mode }: { readonly mode: Mode }) {
-  const theme = useTheme();
   const styles = useStyles();
   const navigation = useLevelNavigation();
   const { completed } = useProgress().progress;
   return (
     <View style={styles.tiles}>
-      {MODES[mode].packSizes.map((size, i) => {
+      {MODES[mode].packSizes.map((size) => {
         const sum = (count: (difficulty: Difficulty) => number) => DIFFICULTIES.reduce((n, d) => n + count(d), 0);
         const solved = sum((d) => solvedCount(completed, mode, size, d));
         const total = sum((d) => levelCount(mode, size, d));
@@ -29,18 +27,14 @@ export function LevelTiles({ mode }: { readonly mode: Mode }) {
             accessibilityLabel={`${MODES[mode].label} ${size} by ${size} levels, ${solved} of ${total} solved`}
             style={({ pressed }) => [
               styles.tile,
-              // Each size looks like a pen on the board.
-              styles.penTile,
               // Four sizes: two rows of two, instead of three and a wide one.
               MODES[mode].packSizes.length === 4 && styles.halfTile,
-              { backgroundColor: regionColor(theme, i) },
               pressed && styles.pressed,
             ]}>
-            <Shade radius={16} />
             <Text style={styles.tileSize}>
               {size}×{size}
             </Text>
-            <Text style={[styles.tileStats, styles.penTileStats]}>
+            <Text style={styles.tileStats}>
               {solved}/{total}
             </Text>
             <View style={styles.progressTrack}>
@@ -62,22 +56,20 @@ const useStyles = makeStyles((theme) => ({
   tile: {
     flexGrow: 1,
     flexBasis: '30%',
-    minHeight: 96,
+    minHeight: 88,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,
     padding: Spacing.sm,
     borderRadius: 18,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   halfTile: {
     flexBasis: '45%',
   },
   tileSize: {
     fontSize: 23,
-    fontWeight: '900',
+    fontWeight: '800',
     color: theme.text,
   },
   tileStats: {
@@ -86,21 +78,13 @@ const useStyles = makeStyles((theme) => ({
     color: theme.textMuted,
     textAlign: 'center',
   },
-  penTile: {
-    borderWidth: 2,
-    borderColor: theme.penBorder,
-  },
-  penTileStats: {
-    fontWeight: '600',
-    color: theme.text,
-  },
   progressTrack: {
     alignSelf: 'stretch',
-    height: 6,
-    marginTop: 4,
+    height: 4,
+    marginTop: 6,
     marginHorizontal: Spacing.sm,
-    borderRadius: 3,
-    backgroundColor: theme.surface,
+    borderRadius: 2,
+    backgroundColor: theme.well,
     overflow: 'hidden',
   },
   progressFill: {

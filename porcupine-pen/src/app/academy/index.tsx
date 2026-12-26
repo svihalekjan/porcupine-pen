@@ -124,8 +124,6 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.md,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   badge: {
     width: 48,
@@ -133,12 +131,10 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    borderWidth: 2,
-    borderColor: theme.penBorder,
   },
   badgeLabel: {
     fontSize: 22,
-    fontWeight: '900',
+    fontWeight: '800',
     color: theme.text,
   },
   lessonText: {
@@ -163,8 +159,6 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.md,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   choices: {
     flexDirection: 'row',

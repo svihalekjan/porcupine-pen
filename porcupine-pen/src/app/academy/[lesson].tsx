@@ -8,7 +8,6 @@ import { RewardCard } from '@/components/UI/RewardCard';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { lessonById, LESSONS, type Lesson } from '@/core/academy';
 import { Screen } from '@/components/UI/Screen';
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 import { useReaderFocus } from '@/hooks/useScreenReader';
@@ -66,7 +65,6 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
           onPress={() => navigation.openLesson(next.id, { replace: true })}
           accessibilityRole="button"
           style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
-          <Shade radius={14} />
           <Text style={styles.primaryLabel}>Next: {next.title}</Text>
         </Pressable>
       ) : null}
@@ -74,7 +72,6 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
         onPress={navigation.back}
         accessibilityRole="button"
         style={({ pressed }) => [next ? styles.secondary : styles.primary, pressed && styles.pressed]}>
-        <Shade radius={14} />
         <Text style={next ? styles.secondaryLabel : styles.primaryLabel}>{fromHint ? 'Back to my puzzle' : 'All lessons'}</Text>
       </Pressable>
     </View>

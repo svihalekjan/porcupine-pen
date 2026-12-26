@@ -4,6 +4,7 @@ import { generateLevel, type GenerateOptions } from './generator';
 import { DIFFICULTIES, listId, MODES, packId, packLevelId, type DailyMode, type Mode } from './packs';
 import { POOL } from './pool';
 import { DAILY_BLOCKS, type DailyBlock } from './pool/dailies';
+import { SUNDAY_LEVELS, SUNDAY_SIZE } from './pool/sundays';
 import type { Difficulty, LevelDefinition } from './types';
 
 /**
@@ -16,13 +17,14 @@ import type { Difficulty, LevelDefinition } from './types';
  *   twins-9-hard-3                        level 3 of the Plus One 9×9 hard list
  *   daily-2026-12-22                      Classic daily challenge for that local date
  *   daily-twins-2026-12-22                Plus One daily challenge
+ *   sunday-2026-12-27                     Sunday Underpass, on top of the dailies
  *   endless-classic-8-hard-123456789      endless puzzle: mode, size, difficulty, seed
  *
  * Older ids are still understood and migrated (see `migrateLevelId`):
  * starter-5/6/7, the 30-level packs (classic-6-12), endless-6-123 and the ten
  * levels of the Underpass trial (burrows-3).
  */
-export type LevelKind = 'pack' | 'daily' | 'endless';
+export type LevelKind = 'pack' | 'daily' | 'sunday' | 'endless';
 
 export const DAILY_DIFFICULTY: Difficulty = 'medium';
 
@@ -30,6 +32,7 @@ const PACK_PATTERN = /^(classic|twins|burrows)-(\d{1,2})-(easy|medium|hard)-(\d{
 /** The earlier 30-level packs: levels 1–10 easy, 11–20 medium, 21–30 hard. */
 const LEGACY_PACK_PATTERN = /^(classic|twins)-(\d{1,2})-(\d{1,2})$/;
 const DAILY_PATTERN = /^daily-(?:(twins)-)?(\d{4})-(\d{2})-(\d{2})$/;
+const SUNDAY_PATTERN = /^sunday-(\d{4}-\d{2}-\d{2})$/;
 const ENDLESS_PATTERN = /^endless-(classic|twins|burrows)-(\d{1,2})-(easy|medium|hard)-(\d{1,10})$/;
 const LEGACY_ENDLESS_PATTERN = /^endless-([5-7])-(\d{1,10})$/;
 const LEGACY_STARTER_PATTERN = /^starter-([5-7])$/;
@@ -109,6 +112,36 @@ export function dailyDateOf(id: string): string | null {
   return match ? `${match[2]}-${match[3]}-${match[4]}` : null;
 }
 
+/** The first Sunday with an Underpass of its own. */
+export const FIRST_SUNDAY = '2026-12-27';
+
+export function isSunday(key: string): boolean {
+  // Day 0 (1970-01-01) was a Thursday.
+  return dayNumber(key) % 7 === 3;
+}
+
+/**
+ * Id of the Sunday Underpass of a day, or null if that day has none. It comes on
+ * top of the dailies and is not one of them: it neither counts for the streak nor breaks it.
+ */
+export function sundayIdForDay(key: string): string | null {
+  return key >= FIRST_SUNDAY && isSunday(key) ? `sunday-${key}` : null;
+}
+
+/** The date key of a Sunday Underpass id, or null if it isn't one. */
+export function sundayDateOf(id: string): string | null {
+  const key = SUNDAY_PATTERN.exec(id)?.[1];
+  return key && sundayIdForDay(key) ? key : null;
+}
+
+/** The bundled layout of a Sunday. After the last one they repeat from the start. */
+function sundayRegions(key: string): number[] | null {
+  const codec = codecOf('burrows');
+  const width = codec.length(SUNDAY_SIZE);
+  const n = ((dayNumber(key) - dayNumber(FIRST_SUNDAY)) / 7) % (SUNDAY_LEVELS.length / width);
+  return codec.decode(SUNDAY_LEVELS.slice(n * width, (n + 1) * width), SUNDAY_SIZE);
+}
+
 export function endlessLevelId(mode: Mode, size: number, difficulty: Difficulty, seed: number): string {
   return `endless-${mode}-${size}-${difficulty}-${seed >>> 0}`;
 }
@@ -169,6 +202,7 @@ export function levelInfo(rawId: string): LevelInfo | null {
     const mode = dailyModeOf(id);
     return { kind: 'daily', mode, size: dailySize(mode, dailyDateOf(id) ?? ''), difficulty: DAILY_DIFFICULTY };
   }
+  if (sundayDateOf(id)) return { kind: 'sunday', mode: 'burrows', size: SUNDAY_SIZE, difficulty: DAILY_DIFFICULTY };
   const endless = ENDLESS_PATTERN.exec(id);
   if (endless) {
     const mode = endless[1] as Mode;
@@ -232,6 +266,13 @@ function build(id: string): LevelDefinition | null {
       difficulty: info.difficulty,
       regions,
     };
+  }
+
+  if (info.kind === 'sunday') {
+    const key = sundayDateOf(id) ?? '';
+    const regions = sundayRegions(key);
+    if (!regions) return null;
+    return { id, name: `Sunday · ${formatDayLabel(key)}`, size, difficulty: info.difficulty, regions };
   }
 
   if (info.kind === 'daily') {

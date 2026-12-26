@@ -1,5 +1,5 @@
 import { firstUnsolvedNumber, nextChallenge, type Challenge } from './challenge';
-import { dailyDateOf, endlessKey, formatDayLabel, levelInfo, resolveLevel, type LevelInfo } from './levelRegistry';
+import { dailyDateOf, endlessKey, formatDayLabel, levelInfo, resolveLevel, sundayDateOf, type LevelInfo } from './levelRegistry';
 import { DIFFICULTY_LABEL, MODES, packLevelId, type Mode } from './packs';
 import { createPuzzle, hasMoves } from './puzzle';
 import type { Board, Difficulty } from './types';
@@ -26,7 +26,7 @@ export type Resume = { readonly label: string } & (
 
 /** Levels with the same key belong together: a list, an endless slot, or the dailies. */
 function listKey({ kind, mode, size, difficulty }: LevelInfo): string {
-  if (kind === 'daily') return kind;
+  if (kind === 'daily' || kind === 'sunday') return kind;
   return `${kind}-${endlessKey(mode, size, difficulty)}`;
 }
 
@@ -49,6 +49,8 @@ function labelOf(id: string, info: LevelInfo): string {
       return `${board} · ${DIFFICULTY_LABEL[info.difficulty]} · #${info.number}`;
     case 'endless':
       return `Endless · ${board} · ${DIFFICULTY_LABEL[info.difficulty]}`;
+    case 'sunday':
+      return `Sunday Underpass · ${formatDayLabel(sundayDateOf(id) ?? '')}`;
     case 'daily':
       return `Daily ${MODES[info.mode].label} · ${formatDayLabel(dailyDateOf(id) ?? '')}`;
   }

@@ -1,6 +1,6 @@
 import { firstUnsolvedNumber } from './challenge';
-import { dailyDateOf, dailyIdForDay, dateKey, endlessKey, formatDayLabel, levelCount, type LevelInfo } from './levelRegistry';
-import { DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from './packs';
+import { dailyDateOf, dailyIdForDay, dateKey, endlessKey, formatDayLabel, levelCount, sundayDateOf, sundayIdForDay, type LevelInfo } from './levelRegistry';
+import { DAILY_MODES, DIFFICULTY_LABEL, LEVELS_PER_LIST, MODES, packLevelId } from './packs';
 import { endlessUnlock, isLevelUnlocked, LEVELS_TO_UNLOCK_ENDLESS } from './unlock';
 
 /** The parts of the saved progress that decide what comes after a win. */
@@ -30,7 +30,8 @@ export function afterWin(id: string, info: LevelInfo, progress: AfterWinInput, t
     case 'pack':
       return afterLevel(info, progress);
     case 'daily':
-      return afterDaily(id, info, progress, today);
+    case 'sunday':
+      return afterDaily(id, progress, today);
   }
 }
 
@@ -68,19 +69,23 @@ function afterLevel({ mode, size, difficulty, number = 1 }: LevelInfo, { complet
   };
 }
 
-/** Offers the same day's other puzzle if it's still open. */
-function afterDaily(id: string, { mode }: LevelInfo, { completed }: AfterWinInput, today: Date): AfterWin {
-  const day = dailyDateOf(id) ?? dateKey(today);
-  const other = mode === 'classic' ? 'twins' : 'classic';
-  const otherId = dailyIdForDay(other, day);
-  if (!completed[otherId]) {
-    return { next: { kind: 'level', label: `Play Daily ${MODES[other].label}`, id: otherId } };
+/** Offers the same day's other puzzles while one is still open: the dailies first, then Sunday's extra. */
+function afterDaily(id: string, { completed }: AfterWinInput, today: Date): AfterWin {
+  const day = dailyDateOf(id) ?? sundayDateOf(id) ?? dateKey(today);
+  const open = DAILY_MODES.find((mode) => !completed[dailyIdForDay(mode, day)]);
+  if (open) {
+    return { next: { kind: 'level', label: `Play Daily ${MODES[open].label}`, id: dailyIdForDay(open, day) } };
   }
+  const sunday = sundayIdForDay(day);
+  if (sunday && !completed[sunday]) {
+    return { next: { kind: 'level', label: 'Play Sunday Underpass', id: sunday } };
+  }
+  const all = sunday ? 'All three' : 'Both';
   return {
     next: null,
     note:
       day < dateKey(today)
-        ? `Both puzzles of ${formatDayLabel(day)} are done!`
-        : 'Both dailies done! Come back tomorrow for new ones.',
+        ? `${all} puzzles of ${formatDayLabel(day)} are done!`
+        : `${sunday ? 'All three puzzles' : 'Both dailies'} done! Come back tomorrow for new ones.`,
   };
 }

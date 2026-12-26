@@ -25,6 +25,7 @@ export interface EndlessRow {
 }
 
 export interface ModeStats {
+  /** For Underpass, the Sunday puzzles. */
   readonly daily: Summary;
   readonly levels: readonly { readonly size: number; readonly total: Summary; readonly by: Readonly<Record<Difficulty, Summary>> }[];
   /** Only the endless puzzles that were played. Endless keeps no averages or hint counts. */
@@ -60,7 +61,7 @@ export function computeStats({ completed, endless }: StatsInput): Stats {
   for (const [id, win] of Object.entries(completed)) {
     const info = levelInfo(id);
     if (!info) continue;
-    const key = info.kind === 'daily' ? `${info.mode}-daily` : `${info.mode}-${info.size}-${info.difficulty}`;
+    const key = info.kind === 'daily' || info.kind === 'sunday' ? `${info.mode}-daily` : `${info.mode}-${info.size}-${info.difficulty}`;
     const group = groups.get(key);
     if (group) group.push(win);
     else groups.set(key, [win]);

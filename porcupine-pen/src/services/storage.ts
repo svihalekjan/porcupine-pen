@@ -1,5 +1,7 @@
 import { CHARACTER_IDS, type CharacterId } from '@/core/characters';
 import { levelInfo, migrateLevelId } from '@/core/levelRegistry';
+import { parseTricks, type TrickLog } from '@/core/practice';
+import { isReminderTime } from '@/core/reminder';
 import {
   CELEBRATION_IDS,
   REWARD_THEME_IDS,
@@ -57,6 +59,10 @@ export interface Settings {
   readonly penPatterns: boolean;
   /** Thicker lines between the squares (not the pen borders). */
   readonly boldLines: boolean;
+  /** No timer and no best times anywhere. They are still kept, so nothing is lost when it's turned off. */
+  readonly relaxed: boolean;
+  /** When to remind the player of the dailies, in minutes after midnight. Null when off. */
+  readonly reminder: number | null;
   /** Unlocked characters the player doesn't want on the board (see core/characters.ts). */
   readonly benched: readonly CharacterId[];
   /** What plays when a puzzle is solved; earned with achievements (see core/rewards.ts). */
@@ -84,6 +90,10 @@ export interface Progress {
   readonly lessonsDone: readonly string[];
   /** Enough lessons were done to graduate before the player started them over, so that achievement stays. */
   readonly graduated: boolean;
+  /** The reminder was offered on Home once, or found in the settings first. */
+  readonly reminderOffered: boolean;
+  /** Hints and practice per trick (see core/practice.ts). */
+  readonly tricks: TrickLog;
   readonly settings: Settings;
 }
 
@@ -95,6 +105,8 @@ export const DEFAULT_SETTINGS: Settings = {
   doubleTap: false,
   penPatterns: false,
   boldLines: false,
+  relaxed: false,
+  reminder: null,
   benched: [],
   celebration: 'hop',
 };
@@ -106,6 +118,8 @@ export const EMPTY_PROGRESS: Progress = {
   recent: [],
   lessonsDone: [],
   graduated: false,
+  reminderOffered: false,
+  tricks: {},
   settings: DEFAULT_SETTINGS,
 };
 
@@ -259,7 +273,7 @@ function parseRecent(value: unknown, completed: Progress['completed']): readonly
 
 function parseSettings(value: unknown): Settings {
   const saved = isRecord(value) ? value : {};
-  const toggle = (key: 'autoX' | 'haptics' | 'sounds' | 'doubleTap' | 'penPatterns' | 'boldLines'): boolean => {
+  const toggle = (key: 'autoX' | 'haptics' | 'sounds' | 'doubleTap' | 'penPatterns' | 'boldLines' | 'relaxed'): boolean => {
     const on = saved[key];
     return typeof on === 'boolean' ? on : DEFAULT_SETTINGS[key];
   };
@@ -273,6 +287,8 @@ function parseSettings(value: unknown): Settings {
     doubleTap: toggle('doubleTap'),
     penPatterns: toggle('penPatterns'),
     boldLines: toggle('boldLines'),
+    relaxed: toggle('relaxed'),
+    reminder: isReminderTime(saved.reminder) ? saved.reminder : DEFAULT_SETTINGS.reminder,
     theme: choice(THEME_IDS, saved.theme, DEFAULT_SETTINGS.theme),
     benched: benched.length > 0 ? CHARACTER_IDS.filter((id) => benched.includes(id)) : DEFAULT_SETTINGS.benched,
     celebration: choice(CELEBRATION_IDS, saved.celebration, DEFAULT_SETTINGS.celebration),
@@ -289,6 +305,8 @@ function parseProgress(value: unknown): Progress {
     endless: parseMap(value.endless, parseEndlessRecord),
     recent: parseRecent(value.recent, completed),
     graduated: value.graduated === true,
+    reminderOffered: value.reminderOffered === true,
+    tricks: parseTricks(value.tricks),
     lessonsDone: Array.isArray(value.lessonsDone)
       ? value.lessonsDone.filter((id): id is string => typeof id === 'string')
       : [],

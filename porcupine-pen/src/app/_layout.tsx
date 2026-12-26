@@ -8,6 +8,7 @@ import { SquadContext } from '@/components/UI/CharacterIcon';
 import { THEMES, ThemeContext } from '@/constants/theme';
 import { squadOf } from '@/core/characters';
 import { unlockedCharacters } from '@/core/rewards';
+import { useReminderPlan } from '@/hooks/useReminder';
 import { useToday } from '@/hooks/useToday';
 import { ProgressProvider, useProgress } from '@/store/ProgressContext';
 
@@ -29,6 +30,7 @@ function ThemedApp() {
   const { ready, progress } = useProgress();
   const theme = THEMES[progress.settings.theme];
   const today = useToday();
+  useReminderPlan(progress, ready, today);
   const { completed, endless, lessonsDone, graduated, settings } = progress;
   // Counting every solved puzzle is only worth it when one was solved, not on every move.
   const unlocked = useMemo(
@@ -54,6 +56,7 @@ function ThemedApp() {
               */}
               <Stack.Screen name="play/[id]" options={{ gestureEnabled: false }} />
               <Stack.Screen name="academy/[lesson]" options={{ gestureEnabled: false }} />
+              <Stack.Screen name="practice/[trick]" options={{ gestureEnabled: false }} />
             </Stack>
           ) : (
             <View

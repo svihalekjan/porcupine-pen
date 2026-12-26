@@ -43,6 +43,8 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 | `npm run validate-pool` | fully re-check every bundled level (~1 min) |
 | `npm run generate-pool` | fill the level lists up to 1000 (append-only; ~3 hours of CPU per 300 hard Twins 12×12; parallel, resumable). `-- --only burrows` does one mode. `-- --cap twins-12-hard=300,…` stops lists early |
 | `npm run generate-dailies` | pre-compute dailies up to `LAST_DAY` (append-only, under a minute) |
+| `npm run generate-sundays` | the same for the Sunday Underpass, up to `LAST_SUNDAY` (append-only, seconds) |
+| `npm run generate-drills` | collect the practice positions (`pool/drills.ts`, seconds) |
 | `npx expo install <pkg>` | add a dependency (never plain `npm install`); must be Expo Go-compatible |
 | `npx expo start --web` | run in a browser to check UI (also regenerates typed-route types) |
 
@@ -59,7 +61,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     "repairs" until the solution is unique; optional target difficulty.
   - `levelRegistry.ts`: **every level is a string id** and is rebuilt from it:
     `classic-6-easy-12` (bundled level 12 of the Classic 6×6 easy list), `twins-9-hard-3`,
-    `daily-YYYY-MM-DD`, `daily-twins-YYYY-MM-DD`, `endless-<mode>-<size>-<difficulty>-<seed>`.
+    `daily-YYYY-MM-DD`, `sunday-YYYY-MM-DD`, `daily-twins-YYYY-MM-DD`, `endless-<mode>-<size>-<difficulty>-<seed>`.
     Old ids (`starter-5`, 30-level-pack ids like `classic-6-12`, `endless-6-123`) are migrated
     by `migrateLevelId`, also when saved progress loads.
   - `pool/`: the bundled levels: **up to 1000 per mode × size × difficulty** (Classic 5–10, Twins 9–12, Burrows 6–10; Twins 8 is retired),
@@ -97,9 +99,15 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
     `lessonForHint` links hints to lessons. "Start all lessons over" empties `lessonsDone` and sets `graduated`, which keeps the achievement
     (it takes `LESSONS_TO_GRADUATE`, seven, however many lessons there are).
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
+  - `practice.ts`: the trick trainer. `progress.tricks` counts hints per trick; after three, practice is offered (Home, Street School, the pill
+    under a hint once its lesson is done). A round is five positions from `pool/drills.ts`; questions and answers are worked out from the position,
+    `scripts/drillRules.ts` (also used by the tests) makes sure there is only one thing to find. Levels go up, never down.
+  - `reminder.ts`: when to remind (minutes after midnight in `settings.reminder`, null = off). `services/reminder.ts` plans the next 14 days as local
+    notifications (`expo-notifications`, fine in Expo Go, nothing on the web), replanned by `hooks/useReminder` when a daily is solved.
   - `burrows.ts`: Burrows, pens split into two parts with the **same pen id**, so solver, grader and hints need no
     changes. Finds the parts and tunnels for drawing (`Board/TunnelLayer`). `burrowGenerator.ts` makes the levels (bundled and
-    Endless; as frozen as `generator.ts`). No daily: use `DAILY_MODES` for dailies, `MODE_LIST` for everything else.
+    Endless; as frozen as `generator.ts`). No daily, but a Sunday Underpass (`sunday-YYYY-MM-DD`, kind `sunday`, `pool/sundays.ts`), which is extra: no streak, no daily count.
+    Use `DAILY_MODES` for dailies, `MODE_LIST` for everything else.
     The ids of the ten-level trial (`burrows-1`…`10`) are migrated to the first levels of the new lists.
   - `stats.ts`: numbers for the statistics screen, computed from the saved progress.
   - `zoom.ts`: pinch-to-zoom maths (`hooks/useBoardZoom` holds the zoom, `usePointerDrag` feeds it). One finger marks, two zoom and move.
@@ -142,6 +150,7 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 
 ## Things that are easy to break
 
+- **Relaxed.** With `settings.relaxed` no time is shown anywhere (nor shared). Check it wherever you add a time.
 - **React Compiler.** Inside a component, don't call a helper function above the line that declares it:
   the compiler turns it into a `const`, which crashes at runtime although `tsc`, lint and tests pass.
   Open changed screens in a browser (`npx expo start --web`) before a PR.

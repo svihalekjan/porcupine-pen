@@ -2,11 +2,13 @@ import { useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
 import { DailyCard } from '@/components/Home/DailyCard';
+import { SundayCard } from '@/components/Home/SundayCard';
+import { SundayStamp } from '@/components/Home/SundayStamp';
 import { ArrowButton } from '@/components/UI/ArrowButton';
 import { Icon } from '@/components/UI/Icon';
 import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { addMonths, compareMonths, monthOf, monthTitle, monthWeeks } from '@/core/calendar';
-import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel } from '@/core/levelRegistry';
+import { dailyIdForDay, dateKey, FIRST_DAILY, formatDayLabel, sundayIdForDay } from '@/core/levelRegistry';
 import { DAILY_MODES, MODES } from '@/core/packs';
 import { hasMoves } from '@/core/puzzle';
 import { computeStreak, onTimeIds } from '@/core/streak';
@@ -38,7 +40,10 @@ export default function CalendarScreen() {
     // Date keys sort like dates.
     const available = key >= FIRST_DAILY && key <= todayKey;
     const solved = DAILY_MODES.map((mode) => !!progress.completed[dailyIdForDay(mode, key)]);
-    const names = DAILY_MODES.filter((_, i) => solved[i]).map((mode) => MODES[mode].label);
+    const names: string[] = DAILY_MODES.filter((_, i) => solved[i]).map((mode) => MODES[mode].label);
+    const sunday = available ? sundayIdForDay(key) : null;
+    const sundaySolved = sunday !== null && !!progress.completed[sunday];
+    if (sundaySolved) names.push('Sunday Underpass');
     const isFrozen = frozen.has(key);
     const isSelected = key === selected;
     return (
@@ -80,6 +85,7 @@ export default function CalendarScreen() {
               />
             ))
           ) : null}
+          {sunday ? <SundayStamp solved={sundaySolved} color={isSelected ? theme.onAccent : theme.accent} /> : null}
         </View>
       </Pressable>
     );
@@ -133,6 +139,10 @@ export default function CalendarScreen() {
                   <Text style={styles.note}>{MODES[mode].label} solved</Text>
                 </View>
               ))}
+              <View style={styles.legendItem}>
+                <SundayStamp solved color={theme.accent} />
+                <Text style={styles.note}>Sunday solved</Text>
+              </View>
             </View>
           </View>
 
@@ -148,12 +158,14 @@ export default function CalendarScreen() {
                   mode={mode}
                   day={selected}
                   bestMs={progress.completed[id]?.bestMs ?? null}
+                  relaxed={progress.settings.relaxed}
                   started={hasMoves(progress.games[id]?.board ?? [])}
                   onPress={() => navigation.openLevel(id)}
                 />
               );
             })}
           </View>
+          <SundayCard day={selected} />
           {selected !== todayKey ? (
             <Text style={styles.note}>Past puzzles are just for fun: only today’s count for your streak.</Text>
           ) : null}
@@ -255,7 +267,9 @@ const useStyles = makeStyles((theme) => ({
   legend: {
     flexDirection: 'row',
     justifyContent: 'center',
-    gap: Spacing.md,
+    flexWrap: 'wrap',
+    columnGap: Spacing.md,
+    rowGap: Spacing.xs,
     paddingVertical: Spacing.xs,
   },
   legendItem: {

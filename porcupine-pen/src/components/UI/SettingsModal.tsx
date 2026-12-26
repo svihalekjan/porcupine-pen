@@ -1,9 +1,11 @@
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { makeStyles, Spacing, useTheme } from '@/constants/theme';
+import { makeStyles, Spacing } from '@/constants/theme';
 import type { Settings } from '@/services/storage';
 
 import { Looks } from './Looks';
+import { ReminderSetting } from './ReminderSetting';
+import { SettingRow } from './SettingRow';
 
 interface SettingsModalProps {
   readonly visible: boolean;
@@ -53,6 +55,13 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
               onValueChange={(boldLines) => onChange({ boldLines })}
             />
             <SettingRow
+              label="Relaxed"
+              description="Hide the timer and best times."
+              value={settings.relaxed}
+              onValueChange={(relaxed) => onChange({ relaxed })}
+            />
+            <ReminderSetting reminder={settings.reminder} onChange={(reminder) => onChange({ reminder })} />
+            <SettingRow
               label="Sounds"
               description="Soft sounds for your moves. Silent mode mutes them."
               value={settings.sounds}
@@ -87,41 +96,6 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
         </View>
       </View>
     </Modal>
-  );
-}
-
-interface SettingRowProps {
-  readonly label: string;
-  readonly description: string;
-  readonly value: boolean;
-  readonly onValueChange: (value: boolean) => void;
-}
-
-function SettingRow({ label, description, value, onValueChange }: SettingRowProps) {
-  const styles = useStyles();
-  const theme = useTheme();
-  return (
-    // The whole row is the switch: easier to hit, and one stop for screen readers instead of three.
-    <Pressable
-      style={styles.row}
-      onPress={() => onValueChange(!value)}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
-      accessibilityLabel={label}
-      accessibilityHint={description}>
-      <View style={styles.rowText}>
-        <Text style={styles.rowLabel}>{label}</Text>
-        <Text style={styles.rowDescription}>{description}</Text>
-      </View>
-      {/* Only shows the value; the row takes the touches. */}
-      <View aria-hidden style={styles.switch}>
-        <Switch
-          value={value}
-          trackColor={{ true: theme.accent, false: theme.well }}
-          thumbColor="#FFFFFF"
-        />
-      </View>
-    </Pressable>
   );
 }
 
@@ -162,27 +136,6 @@ const useStyles = makeStyles((theme) => ({
     fontSize: 24,
     fontWeight: '800',
     color: theme.text,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-  },
-  switch: {
-    pointerEvents: 'none',
-  },
-  rowText: {
-    flex: 1,
-    gap: 2,
-  },
-  rowLabel: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: theme.text,
-  },
-  rowDescription: {
-    fontSize: 14,
-    color: theme.textMuted,
   },
   sectionTitle: {
     fontSize: 17,

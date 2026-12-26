@@ -225,3 +225,18 @@ describe('what the win card offers', () => {
     assert.equal(after('burrows-7-hard-2', ['burrows-7-hard-2']).next?.label, 'Next: level 1');
   });
 });
+
+test('settings and records from before Relaxed, the reminder and practice load with defaults; odd values are dropped', async () => {
+  const load = (saved: unknown) =>
+    createProgressRepository({ getItem: async () => JSON.stringify(saved), setItem: async () => {} }).load();
+  const old = await load({ settings: { autoX: true } });
+  assert.equal(old.settings.relaxed, false);
+  assert.equal(old.settings.reminder, null);
+  assert.equal(old.reminderOffered, false);
+  assert.deepEqual(old.tricks, {});
+  const odd = await load({ settings: { relaxed: 1, reminder: 5000 }, reminderOffered: true, tricks: { fence: { hints: 4 } } });
+  assert.equal(odd.settings.relaxed, false);
+  assert.equal(odd.settings.reminder, null);
+  assert.equal(odd.reminderOffered, true);
+  assert.deepEqual(odd.tricks, { fence: { hints: 4, rounds: 0, level: 0 } });
+});

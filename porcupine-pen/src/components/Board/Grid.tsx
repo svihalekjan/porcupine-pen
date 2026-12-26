@@ -1,22 +1,22 @@
-import { useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { tunnelsOf } from '@/core/burrows';
 import { groupCells, type GroupRef } from '@/core/explain';
 import { porcupinesOf } from '@/core/puzzle';
+import { cellLabels, describeGroup } from '@/core/speech';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
 import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
 import { makeStyles, useTheme } from '@/constants/theme';
 import type { BoardZoom } from '@/hooks/useBoardZoom';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
+import { announce } from '@/hooks/useScreenReader';
 
-import { Cell } from './Cell';
+import { Cell, type CellAction } from './Cell';
 import { LineMarkers } from './LineMarkers';
 import { PenLayer } from './PenLayer';
 import { hopDelay } from '@/constants/winTiming';
 
-const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'];
 /** How much finer the drawings are on a zoomed board. */
 const ZOOM_DETAIL = 2;
 const THIN = StyleSheet.hairlineWidth;
@@ -49,6 +49,9 @@ interface GridProps {
   readonly onTap: (cell: CellIndex) => void;
   /** Activation by a screen reader, which can't double-tap quickly on one cell. */
   readonly onAccessibilityTap: (cell: CellIndex) => void;
+  /** Direct moves for screen readers, or null where only a tap makes sense (lessons). */
+  readonly onPlace?: ((cell: CellIndex) => void) | null;
+  readonly onToggleMark?: ((cell: CellIndex) => void) | null;
   readonly onDragMark: (cells: CellIndex[], strokeId: number) => void;
 }
 
@@ -115,6 +118,8 @@ export function Grid({
   zoom = null,
   onTap,
   onAccessibilityTap,
+  onPlace = null,
+  onToggleMark = null,
   onDragMark,
 }: GridProps) {
   const theme = useTheme();
@@ -128,13 +133,30 @@ export function Grid({
     () => [...Array(size - 1).keys()].map((k) => (k + 1) * cellSize - (boldLines ? BOLD / 2 : 0)),
     [size, cellSize, boldLines],
   );
-  const labels = useMemo(() => {
-    const split = new Set(tunnelsOf(puzzle).map(({ pen }) => pen));
-    return puzzle.regionOf.map(
-      (region, i) =>
-        `Row ${puzzle.rowOf[i] + 1}, column ${puzzle.colOf[i] + 1}, ${ORDINALS[region] ?? region + 1} garden${split.has(region) ? ' with a tunnel' : ''}`,
-    );
-  }, [puzzle]);
+  const labels = useMemo(() => cellLabels(puzzle), [puzzle]);
+  // Read from a ref, so the callback stays the same and only changed cells re-render.
+  const latest = useRef({ puzzle, board, autoMarks, onAccessibilityTap, onPlace, onToggleMark });
+  useEffect(() => {
+    latest.current = { puzzle, board, autoMarks, onAccessibilityTap, onPlace, onToggleMark };
+  });
+  const onAction = useCallback((cell: CellIndex, action: CellAction) => {
+    const now = latest.current;
+    const read = (group: GroupRef) => announce(describeGroup(now.puzzle, now.board, now.autoMarks, group));
+    switch (action) {
+      case 'activate':
+        return now.onAccessibilityTap(cell);
+      case 'place':
+        return now.onPlace?.(cell);
+      case 'unmark':
+        return now.onToggleMark?.(cell);
+      case 'readPen':
+        return read({ kind: 'pen', index: now.puzzle.regionOf[cell] });
+      case 'readRow':
+        return read({ kind: 'row', index: now.puzzle.rowOf[cell] });
+      case 'readColumn':
+        return read({ kind: 'column', index: now.puzzle.colOf[cell] });
+    }
+  }, []);
   // Twins: in each pen, the later porcupine (reading order) is the porcupette.
   const babies = useMemo(() => {
     const result = new Set<CellIndex>();
@@ -188,7 +210,8 @@ export function Grid({
               detail={detail}
               hopAfter={hopAfter(i)}
               accessibilityLabel={labels[i]}
-              onAccessibilityTap={onAccessibilityTap}
+              canPlace={onPlace !== null}
+              onAction={onAction}
             />
           ))}
 

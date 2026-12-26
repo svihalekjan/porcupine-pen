@@ -40,6 +40,8 @@ These couldn't be tested in the browser:
       bundled pool's labels and changes endless layouts (see CLAUDE.md).
 - [ ] **Shaded × tiles:** all crossed-out cells share one light overlay (no shadow, after feedback).
       Clear enough in every theme on a real screen?
+- [ ] **Screen reader:** play a small level with VoiceOver and, if possible, TalkBack. Checked in code and in the browser's
+      accessibility tree only: is each move said once, are hints read in full, does the win card get the focus?
 - [ ] **Share sheet:** opens from the win card and from Home, on iOS and Android?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
@@ -57,7 +59,7 @@ share**, where competitors (Queens, Star Battle apps) are mostly a bare grid.
 Tags: **[Go]** = pure JS, works in Expo Go. **[Build]** = needs a development/store build or a
 backend, so it's outside the current Expo Go workflow. Size: S / M / L.
 
-**Suggested next:** 4.4 Screen-reader pass, or 5.7 Fill Twins 12×12 hard.
+**Suggested next:** 5.7 Fill Twins 12×12 hard.
 
 ### 1. Teaching (our main edge)
 
@@ -105,7 +107,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
       don't rely on colour alone. Big win for colourblind players; competitors lack it.
 - [x] **4.2 High-contrast theme** [Go, S]. Thicker pen borders, strong colours.
 - [x] **4.3 Pinch-to-zoom** [Go, M]. Two fingers zoom and move the board (all sizes), one finger still marks.
-- [ ] **4.4 Screen-reader pass** [Go, S]. Cells already have labels; check VoiceOver/TalkBack flow.
+- [x] **4.4 Screen-reader pass** [Go, S]. Moves, conflicts and hints are read out; squares have an actions menu.
 
 ### 5. New content & modes
 

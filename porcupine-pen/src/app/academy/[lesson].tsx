@@ -10,6 +10,7 @@ import { ScreenHeader } from '@/components/UI/ScreenHeader';
 import { lessonById, LESSONS, type Lesson } from '@/core/academy';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useReaderFocus } from '@/hooks/useScreenReader';
 import { useProgress } from '@/store/ProgressContext';
 
 /** /academy/<lesson id>: plays one lesson, then offers the next one (or the way back to
@@ -33,6 +34,7 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
   const navigation = useLevelNavigation();
   const { finishLesson, news } = useProgress();
   const [finished, setFinished] = useState(false);
+  const title = useReaderFocus(finished);
 
   if (!finished) {
     return (
@@ -51,7 +53,7 @@ function LessonContent({ lesson, fromHint }: { readonly lesson: Lesson; readonly
   return (
     <View style={styles.finished}>
       <Mascot size={130} mood="happy" hops={3} delayMs={150} />
-      <Text style={styles.title} accessibilityRole="header">
+      <Text ref={title} style={styles.title} accessibilityRole="header">
         Lesson done!
       </Text>
       <Text style={styles.body}>

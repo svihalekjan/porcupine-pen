@@ -16,6 +16,7 @@ interface LineMarkersProps {
 /**
  * Bars just outside the board, at both ends of the rows and columns to look at. Fading the rest
  * or outlining a line on the board would cut pens in two; this leaves the board as it is.
+ * Screen readers hear about them in the hint and on the cells.
  */
 export function LineMarkers({ groups, cellSize }: LineMarkersProps) {
   const styles = useStyles();
@@ -29,8 +30,6 @@ export function LineMarkers({ groups, cellSize }: LineMarkersProps) {
       <View
         key={`${kind}${index}${side}`}
         style={[styles.bar, bar, { [side]: -GAP - WIDTH }]}
-        accessible={side === before}
-        accessibilityLabel={side === before ? `Look at ${kind} ${index + 1}` : undefined}
       />
     ));
   });

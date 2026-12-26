@@ -13,6 +13,7 @@ import { hasMoves } from '@/core/puzzle';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { useAnnouncement } from '@/hooks/useScreenReader';
 import { useToday } from '@/hooks/useToday';
 import { useProgress } from '@/store/ProgressContext';
 
@@ -28,6 +29,7 @@ export default function CalendarScreen() {
   const todayKey = dateKey(today);
   const [selected, setSelected] = useState(todayKey);
   const [month, setMonth] = useState(() => monthOf(todayKey));
+  useAnnouncement(monthTitle(month));
   const { frozen } = computeStreak(onTimeIds(progress.completed), today);
   const canGoBack = compareMonths(month, monthOf(FIRST_DAILY)) > 0;
   const canGoForward = compareMonths(month, monthOf(todayKey)) < 0;
@@ -96,7 +98,7 @@ export default function CalendarScreen() {
                 disabled={!canGoBack}
                 onPress={() => setMonth(addMonths(month, -1))}
               />
-              <Text style={styles.month} accessibilityLiveRegion="polite">
+              <Text style={styles.month}>
                 {monthTitle(month)}
               </Text>
               <ArrowButton

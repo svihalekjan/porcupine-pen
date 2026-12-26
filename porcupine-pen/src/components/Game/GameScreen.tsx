@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,11 +16,13 @@ import { dailyDateOf, levelInfo } from '@/core/levelRegistry';
 import { DIFFICULTY_LABEL, MODES } from '@/core/packs';
 import { hasMoves } from '@/core/puzzle';
 import { dailyShareText } from '@/core/share';
+import { describeMarks, describeMove } from '@/core/speech';
 import { computeStreak, onTimeIds } from '@/core/streak';
 import type { LevelDefinition } from '@/core/types';
 import { Spacing, makeStyles } from '@/constants/theme';
 import { useBoardZoom } from '@/hooks/useBoardZoom';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
+import { announce, useAnnouncement, useScreenReader } from '@/hooks/useScreenReader';
 import { useToday } from '@/hooks/useToday';
 import { shareText } from '@/services/share';
 import { useProgress } from '@/store/ProgressContext';
@@ -31,6 +33,9 @@ import { applyLabel, hintMessage, techniqueName } from './hintText';
 const MAX_BOARD = 480;
 /** From this size on, squares are small enough to mention zooming. */
 const ZOOM_TIP_SIZE = 9;
+/** Shown instead of the zoom tip while a screen reader is on. */
+const READER_TIP =
+  'Activate a square for ×, again for a hedgehog, and again to empty it. Its actions menu places a hedgehog at once, or reads the garden, row or column.';
 const NO_CELLS: readonly number[] = [];
 const NO_GROUPS: readonly GroupRef[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */
@@ -58,6 +63,15 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
   useEffect(() => {
     if (state.solved) showWholeBoard();
   }, [state.solved, showWholeBoard]);
+
+  // Screen readers: say what a move, undo or hint changed. The win card speaks for itself.
+  const spokenBoard = useRef(state.board);
+  useEffect(() => {
+    const change = describeMove(puzzle, spokenBoard.current, state.board);
+    spokenBoard.current = state.board;
+    if (change && !state.solved) announce(change);
+  }, [puzzle, state.board, state.solved]);
+  const screenReader = useScreenReader();
 
   function hint() {
     // The first tap points at places anywhere on the board; the second makes the move.
@@ -92,15 +106,21 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
 
   const hintLesson = state.hint && lessonForHint(state.hint.explanation);
   const technique = state.hint && techniqueName(state.hint.explanation);
+  const message = state.hint && hintMessage(state.hint.explanation, puzzle.quota);
+  const apply = state.hint && applyLabel(state.hint.explanation);
+  const spokenHint = state.hint && `${message} ${describeMarks(puzzle, state.hint.focus, state.hint.targets)} ${apply}`;
+  useAnnouncement(spokenHint);
   const status = state.hint
-    ? `${hintMessage(state.hint.explanation, puzzle.quota)} ${applyLabel(state.hint.explanation)}`
+    ? `${message} ${apply}`
     : state.solved
       ? 'Solved! Clear the board to play it again.'
       : zoom.zoomed
         ? 'Drag with two fingers to move the board.'
-        : puzzle.size >= ZOOM_TIP_SIZE
-          ? `${rule} Pinch to zoom in.`
-          : rule;
+        : screenReader
+          ? `${rule} ${READER_TIP}`
+          : puzzle.size >= ZOOM_TIP_SIZE
+            ? `${rule} Pinch to zoom in.`
+            : rule;
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -136,6 +156,8 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
           zoom={zoom}
           onTap={actions.tap}
           onAccessibilityTap={actions.cycle}
+          onPlace={actions.place}
+          onToggleMark={actions.toggleMark}
           onDragMark={actions.dragMark}
         />
 
@@ -179,7 +201,7 @@ export function GameScreen({ level }: { readonly level: LevelDefinition }) {
         <ScrollView style={styles.statusArea}>
           <Text
             style={[styles.status, state.hint && styles.statusHint, state.solved && styles.statusSolved]}
-            accessibilityLiveRegion="polite">
+            accessibilityLabel={spokenHint ?? undefined}>
             {status}
           </Text>
         </ScrollView>

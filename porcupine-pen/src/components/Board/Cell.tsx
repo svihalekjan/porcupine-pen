@@ -1,5 +1,5 @@
 import { memo, useEffect, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View, type AccessibilityActionEvent } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -15,6 +15,26 @@ import type { CellState } from '@/core/types';
 import { makeStyles } from '@/constants/theme';
 
 import { HOP_MS } from '@/constants/winTiming';
+
+/** What a screen reader can do on a square: activate it, or pick one of the others from its actions menu. */
+export type CellAction = 'activate' | 'place' | 'unmark' | 'readPen' | 'readRow' | 'readColumn';
+
+const READ_ACTIONS: readonly { readonly name: CellAction; readonly label: string }[] = [
+  { name: 'readPen', label: 'Read this garden' },
+  { name: 'readRow', label: 'Read this row' },
+  { name: 'readColumn', label: 'Read this column' },
+];
+const PLACE_ACTION = { name: 'place', label: 'Place a hedgehog' } as const;
+const UNMARK_ACTION = { name: 'unmark', label: 'Remove the ×' } as const;
+/** Android needs activation as an action (`onAccessibilityTap` is iOS only); iOS would list it in the menu. */
+const ACTIVATE = Platform.OS === 'android' ? [{ name: 'activate' }] : [];
+/** Fixed lists, so cells don't get new ones on every render. */
+const ACTIONS: Record<CellState, readonly { readonly name: string; readonly label?: string }[]> = {
+  empty: [...ACTIVATE, PLACE_ACTION, ...READ_ACTIONS],
+  marked: [...ACTIVATE, UNMARK_ACTION, ...READ_ACTIONS],
+  porcupine: [...ACTIVATE, ...READ_ACTIONS],
+};
+const LESSON_ACTIONS = [...ACTIVATE, ...READ_ACTIONS];
 
 interface CellProps {
   readonly index: number;
@@ -39,7 +59,9 @@ interface CellProps {
   /** Win animation: ms to wait before this porcupine hops, or null when there is none. */
   readonly hopAfter: number | null;
   readonly accessibilityLabel: string;
-  readonly onAccessibilityTap: (index: number) => void;
+  /** Screen readers get actions for direct moves (not in lessons). */
+  readonly canPlace: boolean;
+  readonly onAction: (index: number, action: CellAction) => void;
 }
 
 const STATE_LABEL: Record<CellState, string> = {
@@ -51,7 +73,7 @@ const STATE_LABEL: Record<CellState, string> = {
 /**
  * One grid square. Pen colours are drawn underneath by `PenLayer`. Borders are drawn by the grid's line layer; touches are
  * handled by the grid too (see `usePointerDrag`), so the cell ignores pointer
- * events and screen readers activate it through `onAccessibilityTap`.
+ * events and screen readers use it through `onAction`.
  * Memoized so a drag only re-renders cells that changed.
  */
 function CellView({
@@ -67,7 +89,8 @@ function CellView({
   detail,
   hopAfter,
   accessibilityLabel,
-  onAccessibilityTap,
+  canPlace,
+  onAction,
 }: CellProps) {
   const styles = useStyles();
   const drawn = size * detail;
@@ -77,7 +100,7 @@ function CellView({
     state === 'porcupine' && baby ? 'hoglet' : STATE_LABEL[state],
     state === 'empty' && autoMarked ? 'ruled out' : null,
     conflict ? 'conflict' : null,
-    hint === 'target' ? 'hint' : hint === 'focus' ? 'look here' : null,
+    hint === 'target' ? 'outlined' : hint === 'focus' ? 'highlighted' : null,
   ]
     .filter(Boolean)
     .join(', ');
@@ -88,7 +111,9 @@ function CellView({
       accessible
       accessibilityRole="button"
       accessibilityLabel={label}
-      onAccessibilityTap={() => onAccessibilityTap(index)}>
+      accessibilityActions={canPlace ? ACTIONS[state] : LESSON_ACTIONS}
+      onAccessibilityAction={(e: AccessibilityActionEvent) => onAction(index, e.nativeEvent.actionName as CellAction)}
+      onAccessibilityTap={() => onAction(index, 'activate')}>
       {faded && <View style={styles.fade} />}
       {state === 'porcupine' && (
         <Hop after={hopAfter} height={size * 0.16} startled={mood === 'puffed'}>

@@ -40,6 +40,13 @@ Where No Plus One (first called Porcupine Pen, then Hedge & Hog) stands, and wha
 
 These couldn't be tested in the browser:
 
+- [ ] **VoiceOver test (iPhone, about 2 minutes):** speech was only checked in code and in the browser.
+      1. Say "Hey Siri, turn on VoiceOver". One tap selects, a double-tap presses.
+      2. Open Classic 5×5, select a square and double-tap it: is the change read out once (not twice, not never)?
+      3. With a square selected, swipe up or down: are "Place a hedgehog" and "Read this garden / row / column" there, and do they work?
+      4. Press Hint: is the whole hint read out, with the garden and squares named?
+      5. Solve the puzzle: does it jump to "Solved!"?
+      6. Say "Hey Siri, turn off VoiceOver". On Android, the same with TalkBack, also with "Double-tap to place" on.
 - [ ] **Endless generation time:** Twins 9×9 Hard took ~0.5 s on a Mac; the phone may be 2–4×
       slower. If the "Preparing your puzzle…" spinner feels long, options: drop 9×9 Hard from
       Endless, or pre-generate a pool of endless puzzles.
@@ -48,8 +55,6 @@ These couldn't be tested in the browser:
       bundled pool's labels and changes endless layouts (see CLAUDE.md).
 - [ ] **Shaded × tiles:** all crossed-out cells share one light overlay (no shadow, after feedback).
       Clear enough in every theme on a real screen?
-- [ ] **Screen reader:** play a small level with VoiceOver and, if possible, TalkBack. Checked in code and in the browser's
-      accessibility tree only: is each move said once, are hints read in full, does the win card get the focus?
 - [ ] **Share sheet:** opens from the win card and from Home, on iOS and Android?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 

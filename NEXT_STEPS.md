@@ -32,24 +32,15 @@ Where Hedge & Hog (first called Porcupine Pen) stands, and what's open. Newest d
 
 These couldn't be tested in the browser:
 
-- [ ] **iOS edge swipe:** dragging across the board from the left edge should mark cells, not
-      go back to Home. (`gestureEnabled: false` on `play/[id]`.) Android's system back gesture
-      can't be disabled the same way; check whether it interferes there.
 - [ ] **Endless generation time:** Twins 9×9 Hard took ~0.5 s on a Mac; the phone may be 2–4×
       slower. If the "Preparing your puzzle…" spinner feels long, options: drop 9×9 Hard from
       Endless, or pre-generate a pool of endless puzzles.
-- [ ] **Haptics** on placing a porcupine and on solving.
 - [ ] **Difficulty feel:** do Easy / Medium / Hard match how hard levels actually feel? The
       thresholds are in `difficultyOf` in `src/core/grader.ts`. Changing them invalidates the
       bundled pool's labels and changes endless layouts (see CLAUDE.md).
 - [ ] **Shaded × tiles:** all crossed-out cells share one light overlay (no shadow, after feedback).
       Clear enough in every theme on a real screen?
-- [ ] **Explained hints:** do the texts make sense, is the spotlight clear in all themes?
-- [ ] **Pen glow and win animation:** smooth on the phone, also on 10×10? With the system's
-      "Reduce Motion" on, both should be skipped.
 - [ ] **Share sheet:** opens from the win card and from Home, on iOS and Android?
-- [ ] **Double-tap to place:** is 300 ms the right speed? (`DOUBLE_TAP_MS` in `useGameSession.ts`)
-- [ ] **Pen patterns** (softened after feedback): clear but not distracting on small 10×10 cells?
 - [ ] **Optional:** run `npm run validate-pool` in CI too (needs a workflow change; ~1 min).
 
 ## Code health (from the review on Dec 25, 2026)

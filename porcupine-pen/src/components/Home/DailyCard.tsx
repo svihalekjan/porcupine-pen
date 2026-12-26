@@ -17,7 +17,7 @@ interface DailyCardProps {
   readonly onPress: () => void;
 }
 
-/** One of a day's puzzles: a colourful poster with the porcupine and a big call to action. */
+/** One of a day's puzzles: a colourful poster with a character and a big call to action. */
 export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProps) {
   const theme = useTheme();
   const styles = useStyles();
@@ -56,7 +56,7 @@ export function DailyCard({ mode, day, bestMs, started, onPress }: DailyCardProp
         ) : (
           <View style={styles.pair}>
             <Mascot size={38} mood={mood} hops={hops} delayMs={650} />
-            <Mascot size={29} mood={mood} hops={hops} delayMs={800} baby />
+            <Mascot size={34} mood={mood} hops={hops} delayMs={800} />
           </View>
         )}
       </View>

@@ -1,8 +1,8 @@
 import type { Difficulty, Quota } from './types';
 
 /**
- * Classic: one porcupine per row, column and pen. Twins: two (porcupine + porcupette).
- * Burrows: one, but some pens have two parts joined by a tunnel.
+ * Classic: one porcupine per row, column and pen. Plus One: two (porcupine + porcupette).
+ * Underpass: one, but some pens have two parts joined by an underpass.
  */
 export type Mode = 'classic' | 'twins' | 'burrows';
 /** The modes with a daily puzzle. */
@@ -30,15 +30,15 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   classic: {
     quota: 1,
     label: 'Classic',
-    rule: 'One hedgehog in every row, column and garden. They can’t touch, not even diagonally.',
+    rule: 'One loner in every row, column and turf. They can’t touch, not even diagonally.',
     packSizes: [5, 6, 7, 8, 9, 10],
     endlessSizes: [5, 6, 7, 8, 9],
     retiredSizes: [],
   },
   twins: {
     quota: 2,
-    label: 'Twins',
-    rule: 'A hedgehog and its hoglet in every row, column and garden: two each. None may touch, not even diagonally.',
+    label: 'Plus One',
+    rule: 'Two loners in every row, column and turf. None may touch, not even diagonally.',
     // 8×8 has only two legal placements (mirror images), so every puzzle had the
     // same answer. 9×9 has 664 and 10×10 146,510. 13×13 takes about half a minute per level to generate.
     packSizes: [9, 10, 11, 12],
@@ -47,8 +47,8 @@ export const MODES: Readonly<Record<Mode, ModeInfo>> = {
   },
   burrows: {
     quota: 1,
-    label: 'Burrows',
-    rule: 'One hedgehog in every row, column and garden, and none may touch. Two parts joined by a tunnel are one garden.',
+    label: 'Underpass',
+    rule: 'One loner in every row, column and turf, and none may touch. Two parts joined by an underpass are one turf.',
     // On 5×5 there is no space for two parts that are clearly apart.
     packSizes: [6, 7, 8, 9, 10],
     endlessSizes: [6, 7, 8, 9],

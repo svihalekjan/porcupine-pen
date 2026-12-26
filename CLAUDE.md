@@ -1,14 +1,15 @@
-# Hedge & Hog
+# No Plus One
 
-A mobile logic puzzle (Expo / React Native, TypeScript). Place hedgehogs so every
-row, column and coloured garden holds its quota and none touch, not even diagonally.
-**Classic** = 1 per row/column/garden, **Twins** = 2 (a hedgehog and its hoglet),
-**Burrows** = 1, but some gardens have two parts joined by a tunnel.
+A mobile logic puzzle (Expo / React Native, TypeScript). Place loners so every
+row, column and coloured turf holds its quota and none touch, not even diagonally.
+**Classic** = 1 per row/column/turf, **Plus One** = 2 (mode id `twins`),
+**Underpass** = 1, but some turfs have two parts joined by an underpass (mode id `burrows`).
 
-**Names.** The game was first called Porcupine Pen. Everything the player reads or hears says *hedgehog*, *hoglet*,
-*garden*, *hedge* (the tricks Hedge / Big hedge) and *Hedgehog Academy*. The code (and this file, below)
-still says porcupine, porcupette, pen, fence. Never rename the storage key, the saved cell state `'porcupine'`, lesson
-ids or the Expo `slug`/`scheme`/project folder: saved progress and EAS Update depend on them.
+**Names.** The game was first called Porcupine Pen, then Hedge & Hog. The owner dropped the hedgehog on Dec 26, 2026: too childish,
+and two rivals use it. The look is edgy and indie: inked street misfits, then a cyberpunk crew. Everything the player reads or hears says
+*loner*, *turf*, *Plus One*, *Underpass*, *Takeover* (the tricks Takeover / Big takeover) and *Street School*. The code (and this file, below)
+still says porcupine, pen, fence, twins, burrows, academy. Never rename the storage key, the saved cell state `'porcupine'`, the theme id `meadow`
+(the Street theme), lesson ids or the Expo `slug`/`scheme`/project folder: saved progress and EAS Update depend on them.
 
 The Expo app lives in `porcupine-pen/`; run all commands there. The owner's rules
 for this project are imported below. They take precedence over anything else here.
@@ -85,11 +86,14 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
   - `streak.ts`: daily streak (a day counts if either daily was solved). One missed day per 7 is covered by
     a freeze; freezes are derived from the solved days, never stored. Dailies first solved after their day
     (3 h grace) are saved with `late: true` and don't count; always pass `onTimeIds(completed)`.
-  - `rewards.ts`: achievements, each unlocking one outfit, coat, theme or win celebration. Derived from saved progress, never stored; only
-    the choice is saved (`settings.theme`, `settings.outfit`, `settings.coat`, `settings.celebration`). Its counts never go down, so nothing earned is lost: don't raise a
+  - `characters.ts`: the characters. Players start with Hood alone; everyone unlocked joins the squad unless benched (`settings.benched`).
+    `characterFor` gives each pen one character, so both of a Plus One pen are the same. Append only.
+  - `rewards.ts`: achievements, each unlocking one character, theme or win celebration. Derived from saved progress, never stored; only
+    the choice is saved (`settings.theme`, `settings.benched`, `settings.celebration`). Its counts never go down, so nothing earned is lost: don't raise a
     `total` or change what counts. `ProgressContext.news` holds what the last win or lesson unlocked. Prizes stay a surprise:
     Settings shows only earned rewards (no celebrations), the Achievements screen shows goals but not the locked prizes (owner's wish).
-  - `academy.ts`: Porcupine Academy lessons (positions on bundled levels, answers, texts) and step logic.
+    The first unlocks come fast on purpose. The Neon theme needs the whole cyberpunk crew.
+  - `academy.ts`: Street School lessons (positions on bundled levels, answers, texts) and step logic.
     `lessonForHint` links hints to lessons. "Start all lessons over" empties `lessonsDone` and sets `graduated`, which keeps the achievement
     (it takes `LESSONS_TO_GRADUATE`, seven, however many lessons there are).
     `tests/academy.test.ts` proves every answer is right and complete; add lessons together with tests.
@@ -112,15 +116,15 @@ The owner works **from a phone only** and tests in **Expo Go**. They don't run a
 - `hooks/`: `useToday` (the date in components, see below), `useLevelNavigation`, `usePointerDrag` (taps and drags on the board).
 - `hooks/useScreenReader`: `useAnnouncement` reads out changes (not `accessibilityLiveRegion`, which is Android only), `useReaderFocus` moves to a
   heading. Squares need both `onAccessibilityTap` (iOS) and the `activate` action (Android). Texts that say "highlighted" or "outlined" need `describeMarks`.
-- `constants/theme.ts`: themes **Meadow / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter** (`REWARD_THEME_IDS`). Components get colours via
+- `constants/theme.ts`: themes **Street / Ocean / Night / Contrast** (high contrast) and the earned ones **Blossom / Autumn / Winter / Neon** (`REWARD_THEME_IDS`). Components get colours via
   `makeStyles((theme) => …)` / `useTheme()`. Never hard-code colours.
 - `components/`: `Board/` (`PenLayer` draws pen colours, optional `penPatterns` and the glow of full pens
   under the cells; `constants/winTiming.ts` times the win animation; Grid draws pen borders as an overlay of plain bars so corners join
   cleanly (the owner tried leafy hedges and chose plain lines); memoized `Cell`), `Home/*` (continue card, daily cards, streak strip, level tiles, Endless, links), `Game/GameScreen.tsx`, `Controls/ActionBar.tsx`, `UI/Icon.tsx` (line icons for buttons; no emoji or text glyphs there), `UI/*`.
   `UI/CrashScreen` replaces a screen that failed (`screenErrorBoundary` in `app/_layout.tsx`).
-  The porcupine is a character: `UI/PorcupineIcon` has moods (calm, puffed, asleep, happy) and uses the logo's own outlines, so the two always match, `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (outlines in `UI/logoArt.ts`, colours in `theme.logo`);
-  it wears the chosen outfit (`UI/Outfit`, drawn in the same coordinates) everywhere but in the logo, through `OutfitContext`; the coat (quill colour, or rings of colour around the face with `rings`, plus `decor` and `halo`; `theme.coats`, own set for Night and Contrast) goes through `CoatContext`.
-  Outfits have up to two layers (`OutfitBehind` is under the face) and can react to the mood; keep the eye or another sign of the mood visible.
+  `UI/CharacterArt` draws the characters in a 100 × 100 box: an `outline` for the white sticker edge, which keeps them visible on every pen colour, and `draw(mood)`.
+  All show moods the same way through `Eyes` (calm, clash, asleep, happy). Their colours are `CAST` in `theme.ts`, the same in every theme.
+  `UI/CharacterIcon` shows one (the first of `SquadContext` by default), `UI/Mascot` makes it hop, `UI/Logo` is the icon and name on Home (`UI/logoArt.ts` has the name's outlines).
   `UI/Celebration` plays leaves, confetti, fireflies or disco once when a puzzle is solved (plain animated views; off with Reduce Motion).
   It starts on the board and lies in front of the win card, so it carries over. Picked in Achievements, not in Settings (owner's wish).
 - App icon, Android icon layers, start screen image and favicon are PNGs in `assets/images/`, rendered from the artwork in

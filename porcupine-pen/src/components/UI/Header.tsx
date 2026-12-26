@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Spacing, makeStyles } from '@/constants/theme';
 
 import { ArrowButton } from './ArrowButton';
-import { PorcupineIcon } from './PorcupineIcon';
+import { CharacterIcon } from './CharacterIcon';
 import { SettingsButton } from './SettingsButton';
 import { Timer } from './Timer';
 
@@ -45,8 +45,8 @@ export function Header({
       <View style={styles.infoRow}>
         <Timer elapsedMs={elapsedMs} resumedAt={resumedAt} />
         {difficulty ? <Text style={styles.difficulty}>{difficulty}</Text> : null}
-        <View style={styles.counter} accessible accessibilityLabel={`${placed} of ${total} hedgehogs placed`}>
-          <PorcupineIcon size={24} outfit="none" />
+        <View style={styles.counter} accessible accessibilityLabel={`${placed} of ${total} loners placed`}>
+          <CharacterIcon size={26} />
           <Text style={styles.count}>
             {placed}/{total}
           </Text>

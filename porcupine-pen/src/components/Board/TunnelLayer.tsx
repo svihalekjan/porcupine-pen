@@ -13,7 +13,7 @@ interface TunnelLayerProps {
 }
 
 /**
- * Burrows: a tunnel in the pen's colour from one part to the other, with a
+ * Underpass: an underpass in the pen's colour from one part to the other, with a
  * burrow entrance at both ends. Drawn under the cells, so porcupines and × stay on top.
  */
 export function TunnelLayer({ tunnels, size, cellSize, detail }: TunnelLayerProps) {

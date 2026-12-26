@@ -30,25 +30,25 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
 
             <SettingRow
               label="Auto-X"
-              description="Softly mark cells a placed hedgehog rules out."
+              description="Softly mark cells a placed loner rules out."
               value={settings.autoX}
               onValueChange={(autoX) => onChange({ autoX })}
             />
             <SettingRow
               label="Double-tap to place"
-              description="Tap for ×, double-tap for a hedgehog."
+              description="Tap for ×, double-tap for a loner."
               value={settings.doubleTap}
               onValueChange={(doubleTap) => onChange({ doubleTap })}
             />
             <SettingRow
-              label="Garden patterns"
-              description="Add dots and stripes, so gardens don’t rely on colour."
+              label="Turf patterns"
+              description="Add dots and stripes, so turfs don’t rely on colour."
               value={settings.penPatterns}
               onValueChange={(penPatterns) => onChange({ penPatterns })}
             />
             <SettingRow
               label="Bolder squares"
-              description="Thicker lines between the squares. Garden borders stay the same."
+              description="Thicker lines between the squares. Turf borders stay the same."
               value={settings.boldLines}
               onValueChange={(boldLines) => onChange({ boldLines })}
             />
@@ -68,11 +68,11 @@ export function SettingsModal({ visible, settings, onChange, onClose, rule }: Se
             <Text style={styles.sectionTitle} accessibilityRole="header">How to play</Text>
             <Text style={styles.body}>
               {rule ??
-                'Classic: one hedgehog in every row, column and garden. Twins: a hedgehog and its hoglet, two in each. Hedgehogs can’t touch, not even diagonally.'}
+                'Classic: one loner in every row, column and turf. Plus One: two in each. Loners can’t touch, not even diagonally.'}
               {'\n\n'}
               {settings.doubleTap
-                ? 'Tap a cell to add or remove ×. Double-tap to place a hedgehog, tap it to pick it up.'
-                : 'Tap a cell to cycle × → hedgehog → empty.'}{' '}
+                ? 'Tap a cell to add or remove ×. Double-tap to place a loner, tap it to pick it up.'
+                : 'Tap a cell to cycle × → loner → empty.'}{' '}
               Drag across cells to mark many × at once. Pinch the board to zoom in, and drag with two fingers to move it.
             </Text>
           </ScrollView>

@@ -1,9 +1,12 @@
 # Next steps
 
-Where Hedge & Hog (first called Porcupine Pen) stands, and what's open. Newest decisions at the top of each section.
+Where No Plus One (first called Porcupine Pen, then Hedge & Hog) stands, and what's open. Newest decisions at the top of each section.
 
 ## Done so far
 
+- New theme: No Plus One. Loners on turfs instead of hedgehogs in gardens, a squad that grows from one character to twelve through achievements,
+  Street and Neon looks. Twins is now Plus One, Burrows is Underpass, the Academy is Street School. Outfits and coats are gone.
+  Older items below use the old names.
 - Classic (1 per pen), Twins (2 per pen: porcupine + porcupette) and Burrows (pens in two parts) modes
 - 47,300 bundled levels: 1000 per size and difficulty, Classic 5×5–10×10, Twins 9×9–12×12, Burrows 6×6–10×10
   (except Twins 12×12 hard: 300 so far), plus the retired Twins 8×8
@@ -78,7 +81,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 ### 2. Daily & sharing (growth)
 
 - [x] **2.1 Spoiler-free share card** [Go, S]. Wordle-style text via the built-in `Share` API:
-      `🦔 Hedge & Hog #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
+      `🚷 No Plus One #142 · 1:37 · no hints 🔥12`. Needs a hints-used flag per game.
 - [x] **2.2 Streak freeze** [Go, S]. One missed day per week is forgiven. Change
       `core/streak.ts` + tests. (Done without storing anything: freezes follow from the solved days.)
 - [x] **2.3 Daily calendar / archive** [Go, M]. Month view of solved dailies; play missed days.
@@ -88,7 +91,7 @@ Explained hints already exist (`core/explain.ts`, `components/Game/hintText.ts`)
 - [x] **2.6 Pre-computed dailies** [Go, M]. 18 months of dailies ship with the app (Dec 22, 2026 to June 21, 2028)
       and then repeat, so everyone has the same puzzle on the same day whatever their app version.
       To add more, see `scripts/generate-dailies.ts`; do it before the repeats start.
-- [ ] **2.7 Sunday Burrows** [Go, S]. One special Burrows puzzle each Sunday, the same for everyone, with its own stamp in
+- [ ] **2.7 Sunday Underpass** [Go, S]. One special Burrows puzzle each Sunday, the same for everyone, with its own stamp in
       the calendar. The published dailies stay unchanged.
 - [ ] **2.8 Daily reminder** [Go, S]. Off by default, offered after the second daily, at a time the player picks; skipped once
       that day's puzzle is solved. Local notifications (`expo-notifications`); check first that they work in Expo Go on iOS.

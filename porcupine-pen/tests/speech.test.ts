@@ -20,38 +20,38 @@ const withCells = (cells: Readonly<Record<number, CellState>>): Board => empty.m
 const NONE: ReadonlySet<number> = new Set();
 
 describe('screen reader texts', () => {
-  test('a square says where it is and in which garden', () => {
-    assert.equal(cellLabels(puzzle)[5], 'Row 2, column 2, third garden');
+  test('a square says where it is and in which turf', () => {
+    assert.equal(cellLabels(puzzle)[5], 'Row 2, column 2, third turf');
     const burrow = cellLabels(createPuzzle(resolveLevel('burrows-6-easy-1')!));
-    assert.ok(burrow.some((label) => label.endsWith('garden with a tunnel')));
+    assert.ok(burrow.some((label) => label.endsWith('turf with an underpass')));
   });
 
-  test('a garden is read row by row, with only its open squares', () => {
+  test('a turf is read row by row, with only its open squares', () => {
     assert.equal(
       describeGroup(puzzle, empty, NONE, { kind: 'pen', index: 2 }),
-      'Third garden, 5 squares. 0 of 1 hedgehog. Open: row 2, column 2; row 3, columns 1 to 3; row 4, column 1.',
+      'Third turf, 5 squares. 0 of 1 loner. Open: row 2, column 2; row 3, columns 1 to 3; row 4, column 1.',
     );
     assert.equal(
       describeGroup(puzzle, withCells({ 5: 'marked', 9: 'marked' }), new Set([12]), { kind: 'pen', index: 2 }),
-      'Third garden, 5 squares. 0 of 1 hedgehog. Open: row 3, columns 1 and 3.',
+      'Third turf, 5 squares. 0 of 1 loner. Open: row 3, columns 1 and 3.',
     );
   });
 
-  test('a row or column is read garden by garden', () => {
+  test('a row or column is read turf by turf', () => {
     assert.equal(
       describeGroup(puzzle, withCells({ 1: 'porcupine' }), new Set([0, 2, 3]), { kind: 'row', index: 0 }),
-      'Row 1, 4 squares. 1 of 1 hedgehog: column 2 in the first garden. Nothing open.',
+      'Row 1, 4 squares. 1 of 1 loner: column 2 in the first turf. Nothing open.',
     );
     assert.equal(
       describeGroup(puzzle, empty, NONE, { kind: 'column', index: 0 }),
-      'Column 1, 4 squares. 0 of 1 hedgehog. Open: rows 1 to 2 in the first garden; rows 3 to 4 in the third garden.',
+      'Column 1, 4 squares. 0 of 1 loner. Open: rows 1 to 2 in the first turf; rows 3 to 4 in the third turf.',
     );
   });
 
   test('highlights and outlines are named', () => {
     assert.equal(
       describeMarks(puzzle, [{ kind: 'pen', index: 0 }, { kind: 'row', index: 2 }], [5, 6]),
-      'Highlighted: first garden, row 3. Outlined: row 2, column 2; row 2, column 3.',
+      'Highlighted: first turf, row 3. Outlined: row 2, column 2; row 2, column 3.',
     );
     assert.equal(describeMarks(puzzle, [], []), '');
   });
@@ -61,10 +61,10 @@ describe('screen reader texts', () => {
     assert.equal(describeMove(puzzle, empty, withCells({ 5: 'marked' })), '×. Row 2, column 2.');
     assert.equal(describeMove(puzzle, withCells({ 5: 'marked' }), empty), 'Empty. Row 2, column 2.');
     const one = withCells({ 1: 'porcupine' });
-    assert.equal(describeMove(puzzle, empty, one), 'Hedgehog. Row 1, column 2.');
+    assert.equal(describeMove(puzzle, empty, one), 'Loner. Row 1, column 2.');
     assert.equal(
       describeMove(puzzle, one, withCells({ 1: 'porcupine', 0: 'porcupine' })),
-      'Hedgehog. Row 1, column 1. Conflict: too many in row 1, too many in the first garden, touches another hedgehog.',
+      'Loner. Row 1, column 1. Conflict: too many in row 1, too many in the first turf, touches another loner.',
     );
     assert.equal(describeMove(puzzle, empty, withCells({ 5: 'marked', 6: 'marked' })), '2 squares changed.');
     assert.equal(describeMove(puzzle, withCells({ 5: 'marked', 6: 'marked' }), empty), 'Board cleared.');

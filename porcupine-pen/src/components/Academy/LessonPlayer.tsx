@@ -131,7 +131,7 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         <Mascot
           key={`${stepIndex}-${done}`}
           size={56}
-          mood={done ? 'happy' : missed ? 'puffed' : 'calm'}
+          mood={done ? 'happy' : missed ? 'clash' : 'calm'}
           hops={done ? 2 : 0}
         />
         <View style={styles.words}>

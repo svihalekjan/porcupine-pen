@@ -1,4 +1,4 @@
-/** The Burrows trial: levels whose pens can have two parts joined by a tunnel. */
+/** The Underpass trial: levels whose pens can have two parts joined by an underpass. */
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
@@ -41,7 +41,7 @@ describe('burrows', () => {
     }
   });
 
-  test('a tunnel joins the two parts of its pen; normal boards have none', () => {
+  test('an underpass joins the two parts of its pen; normal boards have none', () => {
     for (const puzzle of puzzles) {
       for (const { pen, from, to } of tunnelsOf(puzzle)) {
         const [first, second] = penParts(puzzle.regionOf, puzzle.size, pen);

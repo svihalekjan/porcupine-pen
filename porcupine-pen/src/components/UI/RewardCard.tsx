@@ -1,14 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Reward } from '@/core/rewards';
+import { toggleBench } from '@/core/characters';
+import { unlockedCharacters, type Reward } from '@/core/rewards';
 import { makeStyles, Spacing, THEMES } from '@/constants/theme';
+import { useToday } from '@/hooks/useToday';
 import { DEFAULT_SETTINGS } from '@/services/storage';
 import { useProgress } from '@/store/ProgressContext';
 
 import { CelebrationPicture } from './Celebration';
-import { PorcupineIcon } from './PorcupineIcon';
+import { CharacterIcon } from './CharacterIcon';
 
-/** The hedgehog in an earned outfit or coat, a theme's garden colours, or a celebration. */
+/** An unlocked character, a theme's turf colours, or a celebration. */
 export function RewardPicture({ reward, size }: { readonly reward: Reward; readonly size: number }) {
   if (reward.kind === 'theme') {
     const { regions, penBorder } = THEMES[reward.id];
@@ -21,12 +23,7 @@ export function RewardPicture({ reward, size }: { readonly reward: Reward; reado
     );
   }
   if (reward.kind === 'celebration') return <CelebrationPicture id={reward.id} size={size} />;
-  // A coat is shown without the outfit, which can hide it.
-  return reward.kind === 'coat' ? (
-    <PorcupineIcon size={size} mood="happy" coat={reward.id} outfit="none" />
-  ) : (
-    <PorcupineIcon size={size} mood="happy" outfit={reward.id} />
-  );
+  return <CharacterIcon size={size} character={reward.id} />;
 }
 
 interface UseRewardButtonProps {
@@ -34,19 +31,19 @@ interface UseRewardButtonProps {
   readonly onUse?: () => void;
 }
 
-/** Puts on an earned outfit, coat, theme or celebration, or takes it off again. */
+/** Uses an earned theme or celebration, or benches a character; a second tap undoes it. */
 export function UseRewardButton({ reward, onUse }: UseRewardButtonProps) {
   const styles = useStyles();
+  const today = useToday();
   const { progress, updateSettings } = useProgress();
   const { settings } = progress;
-  const inUse = settings[reward.kind] === reward.id;
+  const isCharacter = reward.kind === 'character';
+  const inUse = isCharacter ? !settings.benched.includes(reward.id) : settings[reward.kind] === reward.id;
   const onPress = () => {
     onUse?.();
     switch (reward.kind) {
-      case 'outfit':
-        return updateSettings({ outfit: inUse ? DEFAULT_SETTINGS.outfit : reward.id });
-      case 'coat':
-        return updateSettings({ coat: inUse ? DEFAULT_SETTINGS.coat : reward.id });
+      case 'character':
+        return updateSettings({ benched: toggleBench(unlockedCharacters(progress, today), settings.benched, reward.id) });
       case 'celebration':
         return updateSettings({ celebration: inUse ? DEFAULT_SETTINGS.celebration : reward.id });
       case 'theme':
@@ -58,11 +55,11 @@ export function UseRewardButton({ reward, onUse }: UseRewardButtonProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: inUse }}
-      accessibilityLabel={`${inUse ? 'Stop using' : 'Use'} ${reward.name}`}
+      accessibilityLabel={isCharacter ? `${reward.name} in the squad` : `${inUse ? 'Stop using' : 'Use'} ${reward.name}`}
       hitSlop={8}
       style={({ pressed }) => [styles.use, inUse && styles.inUse, pressed && styles.pressed]}>
       <Text style={[styles.useLabel, inUse && styles.inUseLabel]}>
-        {reward.kind === 'theme' || reward.kind === 'celebration' ? (inUse ? 'In use' : 'Use') : inUse ? 'Wearing' : 'Wear'}
+        {isCharacter ? (inUse ? 'In squad' : 'Benched') : inUse ? 'In use' : 'Use'}
       </Text>
     </Pressable>
   );
@@ -78,10 +75,11 @@ export function RewardCard({ rewards }: { readonly rewards: readonly Reward[] })
       <View style={styles.row}>
         <RewardPicture reward={reward} size={52} />
         <View style={styles.text}>
-          <Text style={styles.detail}>{reward.title}! You unlocked</Text>
+          <Text style={styles.detail}>{reward.title}! {reward.kind === 'character' ? 'New in your squad' : 'You unlocked'}</Text>
           <Text style={styles.name}>{reward.name}</Text>
         </View>
-        <UseRewardButton reward={reward} />
+        {/* A new character is on the board already. */}
+        {reward.kind === 'character' ? null : <UseRewardButton reward={reward} />}
       </View>
       {more.length > 0 ? (
         <Text style={styles.detail}>Also unlocked: {more.map(({ name }) => name).join(', ')}. See Achievements.</Text>

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { use, useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
@@ -6,7 +6,9 @@ import { groupCells, type GroupRef } from '@/core/explain';
 import { porcupinesOf } from '@/core/puzzle';
 import { cellLabels, describeGroup } from '@/core/speech';
 import type { Board, CellIndex, Puzzle } from '@/core/types';
-import type { PorcupineMood } from '@/components/UI/PorcupineIcon';
+import type { Mood } from '@/components/UI/CharacterArt';
+import { SquadContext } from '@/components/UI/CharacterIcon';
+import { characterFor } from '@/core/characters';
 import { makeStyles, useTheme } from '@/constants/theme';
 import type { BoardZoom } from '@/hooks/useBoardZoom';
 import { usePointerDrag } from '@/hooks/usePointerDrag';
@@ -41,7 +43,7 @@ interface GridProps {
   /** The level was just solved: porcupines hop one by one. */
   readonly celebrating: boolean;
   /** Expression of the porcupines that aren't in a conflict. */
-  readonly mood: PorcupineMood;
+  readonly mood: Mood;
   /** Side length of the whole board in points. */
   readonly boardSize: number;
   /** Pinch-to-zoom, or null where the board can't be zoomed. */
@@ -157,19 +159,7 @@ export function Grid({
         return read({ kind: 'column', index: now.puzzle.colOf[cell] });
     }
   }, []);
-  // Twins: in each pen, the later porcupine (reading order) is the porcupette.
-  const babies = useMemo(() => {
-    const result = new Set<CellIndex>();
-    if (puzzle.quota < 2) return result;
-    const seen = new Set<number>();
-    board.forEach((state, i) => {
-      if (state !== 'porcupine') return;
-      const region = puzzle.regionOf[i];
-      if (seen.has(region)) result.add(i);
-      else seen.add(region);
-    });
-    return result;
-  }, [puzzle, board]);
+  const squad = use(SquadContext);
   // Win animation: each porcupine's place in the wave (reading order).
   const hopOrder = useMemo(() => {
     const order = new Map<CellIndex, number>();
@@ -204,8 +194,8 @@ export function Grid({
               autoMarked={autoMarks.has(i)}
               hint={targetSet.has(i) ? 'target' : focusSet.has(i) ? 'focus' : null}
               faded={fadeOthers && !focusSet.has(i)}
-              baby={babies.has(i)}
-              mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'puffed' : mood}
+              character={characterFor(squad, puzzle.regionOf[i])}
+              mood={state !== 'porcupine' ? 'calm' : conflicts.has(i) ? 'clash' : mood}
               size={cellSize}
               detail={detail}
               hopAfter={hopAfter(i)}

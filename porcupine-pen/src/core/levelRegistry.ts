@@ -13,14 +13,14 @@ import type { Difficulty, LevelDefinition } from './types';
  * dailies are looked up in src/core/pool/, endless ones are generated.
  *
  *   classic-6-easy-12                     level 12 of the Classic 6×6 easy list
- *   twins-9-hard-3                        level 3 of the Twins 9×9 hard list
+ *   twins-9-hard-3                        level 3 of the Plus One 9×9 hard list
  *   daily-2026-12-22                      Classic daily challenge for that local date
- *   daily-twins-2026-12-22                Twins daily challenge
+ *   daily-twins-2026-12-22                Plus One daily challenge
  *   endless-classic-8-hard-123456789      endless puzzle: mode, size, difficulty, seed
  *
  * Older ids are still understood and migrated (see `migrateLevelId`):
  * starter-5/6/7, the 30-level packs (classic-6-12), endless-6-123 and the ten
- * levels of the Burrows trial (burrows-3).
+ * levels of the Underpass trial (burrows-3).
  */
 export type LevelKind = 'pack' | 'daily' | 'endless';
 
@@ -33,7 +33,7 @@ const DAILY_PATTERN = /^daily-(?:(twins)-)?(\d{4})-(\d{2})-(\d{2})$/;
 const ENDLESS_PATTERN = /^endless-(classic|twins|burrows)-(\d{1,2})-(easy|medium|hard)-(\d{1,10})$/;
 const LEGACY_ENDLESS_PATTERN = /^endless-([5-7])-(\d{1,10})$/;
 const LEGACY_STARTER_PATTERN = /^starter-([5-7])$/;
-/** The Burrows trial, burrows-1 to burrows-10: now the first levels of these lists. */
+/** The Underpass trial, burrows-1 to burrows-10: now the first levels of these lists. */
 const LEGACY_BURROWS: readonly string[] = [
   'burrows-6-easy-1',
   'burrows-6-easy-2',
@@ -240,7 +240,7 @@ function build(id: string): LevelDefinition | null {
     if (!regions) return null;
     return {
       id,
-      name: `${mode === 'classic' ? 'Daily' : 'Daily Twins'} · ${formatDayLabel(key)}`,
+      name: `${mode === 'classic' ? 'Daily' : 'Daily Plus One'} · ${formatDayLabel(key)}`,
       size,
       ...(quota === 1 ? {} : { quota }),
       difficulty: DAILY_DIFFICULTY,

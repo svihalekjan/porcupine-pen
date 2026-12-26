@@ -35,7 +35,7 @@ const MAX_BOARD = 480;
 const ZOOM_TIP_SIZE = 9;
 /** Shown instead of the zoom tip while a screen reader is on. */
 const READER_TIP =
-  'Activate a square for ×, again for a hedgehog, and again to empty it. Its actions menu places a hedgehog at once, or reads the garden, row or column.';
+  'Activate a square for ×, again for a loner, and again to empty it. Its actions menu places a loner at once, or reads the turf, row or column.';
 const NO_CELLS: readonly number[] = [];
 const NO_GROUPS: readonly GroupRef[] = [];
 /** Height needed by everything except the board (header, actions, status, gaps). */

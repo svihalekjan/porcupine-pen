@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react';
+import { use, useEffect, type ReactNode } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -18,7 +18,9 @@ import { Spacing, makeStyles } from '@/constants/theme';
 
 import { useReaderFocus } from '@/hooks/useScreenReader';
 
+import { SquadContext } from './CharacterIcon';
 import { Mascot } from './Mascot';
+import { MOVE_ROOM } from './moves';
 import { RewardCard } from './RewardCard';
 
 export interface WinAction {
@@ -58,6 +60,9 @@ const DOCKED_PADDING = 10;
 const DOCKED_HEIGHT = HANDLE_HEIGHT + BUTTON_HEIGHT + DOCKED_PADDING;
 /** Large system fonts must still fit the fixed button height. */
 const MAX_FONT_SCALE = 1.25;
+const MASCOT_SIZE = 110;
+/** The space above the character. Inside the part that folds away, as that cuts off what sticks out. */
+const MASCOT_ROOM = MASCOT_SIZE * MOVE_ROOM;
 
 /**
  * The result of a solved puzzle, over the game screen. "View board" moves it to
@@ -90,6 +95,10 @@ export function WinCard(props: WinCardProps) {
     return () => subscription.remove();
   }, [docked, onDock]);
 
+  // Everyone in the squad gets a turn. The time stays the same while the card is open.
+  const squad = use(SquadContext);
+  const character = squad[Math.floor(timeMs / 1000) % squad.length];
+
   const isBest = bestMs !== null && timeMs <= bestMs;
   // There is always a button to go on with, also when the card is docked.
   const primary = props.primary ?? (challenge ? null : { label: 'Back to menu', onPress: onMenu });
@@ -103,7 +112,6 @@ export function WinCard(props: WinCardProps) {
     const d = dock.get();
     return {
       width: interpolate(d, [0, 1], [openWidth, dockedWidth]),
-      paddingTop: interpolate(d, [0, 1], [Spacing.lg, 0]),
       paddingBottom: interpolate(d, [0, 1], [Spacing.md, DOCKED_PADDING]),
       // The card is centred, so this is how far its middle moves.
       transform: [{ translateY: d * (screenHeight.get() / 2 - DOCKED_HEIGHT / 2 - bottomGap) }],
@@ -172,7 +180,9 @@ export function WinCard(props: WinCardProps) {
         </Animated.View>
 
         <Collapsible dock={dock} docked={docked} width={openWidth - Spacing.lg * 2}>
-          <Mascot size={110} mood="happy" hops={3} delayMs={250} />
+          <View style={styles.mascot}>
+            <Mascot size={MASCOT_SIZE} character={character} mood="happy" hops={2} delayMs={250} />
+          </View>
           <Text ref={title} style={styles.title} accessibilityRole="header">
             Solved!
           </Text>
@@ -317,6 +327,9 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: 3,
     backgroundColor: theme.textMuted,
     opacity: 0.6,
+  },
+  mascot: {
+    paddingTop: MASCOT_ROOM,
   },
   collapsible: {
     overflow: 'hidden',

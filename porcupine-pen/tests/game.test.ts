@@ -24,6 +24,7 @@ import { computeStreak, isLateDaily, onTimeIds, recentDays } from '@/core/streak
 import { conflictCells, validate } from '@/core/validator';
 import { techniqueName } from '@/components/Game/hintText';
 import { hopDelay, winWaveMs } from '@/constants/winTiming';
+import { celebrationPose, MOVE_ROOM } from '@/components/UI/moves';
 import { boardPattern, PATTERN_COUNT } from '@/components/Board/penPatterns';
 import { createProgressRepository } from '@/services/storage';
 import { elapsedAt, gameReducer, initialGameState, toSavedGame, type GameState } from '@/store/gameStore';
@@ -241,6 +242,25 @@ describe('board drawing', () => {
     assert.equal(hopDelay(0, 5), 0);
     assert.ok(hopDelay(2, 5) > hopDelay(1, 5));
     assert.ok(winWaveMs(20) < 2000);
+  });
+
+  test('every character has its own celebration move, which ends as it began and stays in its room', () => {
+    const still = { x: 0, y: 0, turn: 0, scaleX: 1, scaleY: 1, opacity: 1 };
+    const moves = CHARACTER_IDS.map((id) => {
+      assert.deepEqual(celebrationPose(id, 0), still);
+      assert.deepEqual(celebrationPose(id, 1), still);
+      const poses = Array.from({ length: 101 }, (_, i) => celebrationPose(id, i / 100));
+      for (const { x, y, turn, scaleX, scaleY, opacity } of poses) {
+        const values = [x, y, turn, scaleX, scaleY, opacity];
+        assert.ok(values.every(Number.isFinite), id);
+        // How far the top of its box rises, turned as it is.
+        const angle = (turn * Math.PI) / 180;
+        const top = (Math.abs(Math.cos(angle)) * scaleY + Math.abs(Math.sin(angle)) * scaleX) / 2 - y - 0.5;
+        assert.ok(top <= MOVE_ROOM, `${id} rises ${top}`);
+      }
+      return JSON.stringify(poses);
+    });
+    assert.equal(new Set(moves).size, CHARACTER_IDS.length);
   });
 
   test('each of the 12 possible pens has its own pattern', () => {

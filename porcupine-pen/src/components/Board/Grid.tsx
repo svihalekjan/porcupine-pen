@@ -40,7 +40,7 @@ interface GridProps {
   readonly penPatterns: boolean;
   /** Thicker lines between the squares. */
   readonly boldLines: boolean;
-  /** The level was just solved: porcupines hop one by one. */
+  /** The level was just solved: porcupines do their moves one by one. */
   readonly celebrating: boolean;
   /** Expression of the porcupines that aren't in a conflict. */
   readonly mood: Mood;
@@ -179,12 +179,14 @@ export function Grid({
   return (
     <View>
       <View
-        style={[styles.grid, { width: side, height: side }]}
+        style={[styles.grid, { width: side, height: side }, celebrating && !zoom?.zoomed && styles.open]}
         accessibilityLabel="Puzzle board"
         {...handlers}>
         {/* No touch may land on it, as positions are measured from the grid; screen readers still reach the cells. */}
         <Animated.View pointerEvents="box-none" style={[styles.surface, zoom?.style]}>
-          <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} detail={detail} />
+          <View style={[styles.pens, celebrating && styles.rounded]}>
+            <PenLayer puzzle={puzzle} cellSize={cellSize} complete={completePens} patterns={penPatterns} detail={detail} />
+          </View>
           {board.map((state, i) => (
             <Cell
               key={i}
@@ -206,7 +208,7 @@ export function Grid({
           ))}
 
           {/* Lines layer: thin cell lines, then thick pen borders. */}
-          <View style={styles.overlay}>
+          <View style={[styles.overlay, celebrating && styles.rounded]}>
             {gridLines.map((offset) => (
               <View
                 key={`x${offset}`}
@@ -240,6 +242,18 @@ const useStyles = makeStyles((theme) => ({
     borderRadius: 6,
     overflow: 'hidden',
     ...(theme.neon ? { boxShadow: `0 0 10px ${theme.neon}88` } : null),
+  },
+  /** Loners at the edge may leave the board in their celebration move; then the layers under and over them are cut to the board instead. */
+  open: {
+    overflow: 'visible',
+  },
+  pens: {
+    ...StyleSheet.absoluteFill,
+    pointerEvents: 'none',
+  },
+  rounded: {
+    borderRadius: 6,
+    overflow: 'hidden',
   },
   surface: {
     ...StyleSheet.absoluteFill,

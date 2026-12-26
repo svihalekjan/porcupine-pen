@@ -49,7 +49,6 @@ const useStyles = makeStyles((theme) => ({
   },
   selected: {
     backgroundColor: theme.surface,
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.18)',
   },
   pressed: {
     opacity: 0.7,

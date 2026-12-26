@@ -6,7 +6,6 @@ import { GameScreen } from '@/components/Game/GameScreen';
 import { isInstant, resolveLevel } from '@/core/levelRegistry';
 import type { LevelDefinition } from '@/core/types';
 import { Screen } from '@/components/UI/Screen';
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing, useTheme } from '@/constants/theme';
 import { useLevelNavigation } from '@/hooks/useLevelNavigation';
 
@@ -45,7 +44,6 @@ export default function PlayRoute() {
       <Screen style={styles.screen}>
         <Text style={styles.message}>This puzzle couldn’t be found.</Text>
         <Pressable onPress={navigation.back} accessibilityRole="button" style={styles.button}>
-          <Shade radius={14} lit />
           <Text style={styles.buttonLabel}>Go back</Text>
         </Pressable>
       </Screen>

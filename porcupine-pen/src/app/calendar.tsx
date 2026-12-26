@@ -74,8 +74,8 @@ export default function CalendarScreen() {
                 key={mode}
                 style={[
                   styles.dot,
-                  { borderColor: isSelected ? theme.onAccent : theme.daily[mode][0] },
-                  solved[i] && { backgroundColor: isSelected ? theme.onAccent : theme.daily[mode][0] },
+                  { borderColor: isSelected ? theme.onAccent : theme.daily[mode].dot },
+                  solved[i] && { backgroundColor: isSelected ? theme.onAccent : theme.daily[mode].dot },
                 ]}
               />
             ))
@@ -128,7 +128,7 @@ export default function CalendarScreen() {
               {DAILY_MODES.map((mode) => (
                 <View key={mode} style={styles.legendItem}>
                   <View
-                    style={[styles.dot, { borderColor: theme.daily[mode][0], backgroundColor: theme.daily[mode][0] }]}
+                    style={[styles.dot, { borderColor: theme.daily[mode].dot, backgroundColor: theme.daily[mode].dot }]}
                   />
                   <Text style={styles.note}>{MODES[mode].label} solved</Text>
                 </View>
@@ -183,8 +183,6 @@ const useStyles = makeStyles((theme) => ({
     padding: Spacing.sm,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   monthRow: {
     flexDirection: 'row',

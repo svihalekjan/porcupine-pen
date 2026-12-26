@@ -1,6 +1,5 @@
 import { Pressable, Text } from 'react-native';
 
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 
 interface LinkCardProps {
@@ -9,7 +8,7 @@ interface LinkCardProps {
   readonly status?: string;
   /** What a screen reader says, if the title isn't enough. */
   readonly label?: string;
-  /** Draws attention to it with a coloured border. */
+  /** Draws attention to it with a coloured status. */
   readonly highlighted?: boolean;
   readonly onPress: () => void;
 }
@@ -22,12 +21,11 @@ export function LinkCard({ title, status, label = title, highlighted = false, on
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.link, highlighted && styles.linkOpen, pressed && styles.pressed]}>
-      <Shade radius={16} />
+      style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
       <Text style={styles.linkTitle} numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </Text>
-      {status ? <Text style={styles.linkStatus}>{status}</Text> : null}
+      {status ? <Text style={[styles.linkStatus, highlighted && styles.statusOpen]}>{status}</Text> : null}
     </Pressable>
   );
 }
@@ -42,20 +40,19 @@ const useStyles = makeStyles((theme) => ({
     paddingHorizontal: 12,
     borderRadius: 16,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
-  },
-  linkOpen: {
-    borderColor: theme.accent,
   },
   linkStatus: {
     fontSize: 14,
     color: theme.textMuted,
   },
+  statusOpen: {
+    fontWeight: '700',
+    color: theme.accent,
+  },
   linkTitle: {
     flex: 1,
     fontSize: 16,
-    fontWeight: '800',
+    fontWeight: '700',
     color: theme.text,
   },
   pressed: {

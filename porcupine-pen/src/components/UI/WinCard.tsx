@@ -20,7 +20,6 @@ import { useReaderFocus } from '@/hooks/useScreenReader';
 
 import { Mascot } from './Mascot';
 import { RewardCard } from './RewardCard';
-import { Shade } from './Shade';
 
 export interface WinAction {
   readonly label: string;
@@ -194,7 +193,6 @@ export function WinCard(props: WinCardProps) {
                 onPress={primary.onPress}
                 accessibilityRole="button"
                 style={({ pressed }) => [styles.fill, styles.primary, pressed && styles.pressed]}>
-                <Shade radius={14} lit />
                 <Text
                   style={styles.primaryLabel}
                   numberOfLines={1}
@@ -212,7 +210,6 @@ export function WinCard(props: WinCardProps) {
                 accessibilityRole="button"
                 accessibilityLabel={`Challenge me: ${challenge.label}`}
                 style={({ pressed }) => [styles.fill, styles.challenge, pressed && styles.pressed]}>
-                <Shade radius={14} />
                 <Text style={styles.challengeLabel} numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                   Challenge me
                 </Text>
@@ -346,8 +343,7 @@ const useStyles = makeStyles((theme) => ({
     backgroundColor: theme.accent,
   },
   challenge: {
-    borderWidth: 2,
-    borderColor: theme.accent,
+    backgroundColor: theme.well,
   },
   // Above the buttons; the gap before it does the rest.
   space: {
@@ -387,17 +383,16 @@ const useStyles = makeStyles((theme) => ({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
-    backgroundColor: theme.well,
   },
   shareLabel: {
-    fontSize: 17,
-    fontWeight: '700',
-    color: theme.text,
+    fontSize: 16,
+    fontWeight: '600',
+    color: theme.accent,
   },
   challengeLabel: {
     fontSize: 17,
-    fontWeight: '800',
-    color: theme.accent,
+    fontWeight: '700',
+    color: theme.text,
   },
   challengeDetail: {
     fontSize: 13,

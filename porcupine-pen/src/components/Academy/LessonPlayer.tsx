@@ -22,7 +22,6 @@ import { resolveLevel } from '@/core/levelRegistry';
 import { createPuzzle } from '@/core/puzzle';
 import { describeMarks } from '@/core/speech';
 import type { CellIndex } from '@/core/types';
-import { Shade } from '@/components/UI/Shade';
 import { makeStyles, Spacing } from '@/constants/theme';
 import { useAnnouncement } from '@/hooks/useScreenReader';
 import { feedback } from '@/services/feedback';
@@ -148,7 +147,6 @@ export function LessonPlayer({ lesson, onFinish }: LessonPlayerProps) {
         accessibilityRole="button"
         accessibilityState={{ disabled: !done }}
         style={({ pressed }) => [styles.next, !done && styles.nextOff, pressed && styles.pressed]}>
-        <Shade radius={14} lit />
         <Text style={styles.nextLabel}>{isLast ? 'Finish lesson' : 'Next'}</Text>
       </Pressable>
     </View>
@@ -190,8 +188,6 @@ const useStyles = makeStyles((theme) => ({
     padding: 12,
     borderRadius: 20,
     backgroundColor: theme.surface,
-    borderWidth: 1,
-    borderColor: theme.well,
   },
   words: {
     flex: 1,

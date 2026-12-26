@@ -239,7 +239,7 @@ const useStyles = makeStyles((theme) => ({
     userSelect: 'none',
     borderRadius: 6,
     overflow: 'hidden',
-    ...(theme.neon ? { boxShadow: `0 0 18px ${theme.neon}` } : null),
+    ...(theme.neon ? { boxShadow: `0 0 10px ${theme.neon}88` } : null),
   },
   surface: {
     ...StyleSheet.absoluteFill,
